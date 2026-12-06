@@ -60,7 +60,7 @@ if(!window.claude&&(!c||(q!=='4253S'&&q!=='4253Z'&&q!=='guest')||(q==='4253Z'&&!
 .sq button{min-height:40px;padding:4px 9px;border:0;background:var(--bg);font-weight:800;font-size:14px;cursor:pointer;color:var(--mute)}
 .sq button+button{border-left:1.5px solid var(--line)}
 .sq button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-@media(max-width:600px){#nav .goto{display:none}#nav{gap:6px}.sq button{padding:4px 6px;font-size:13px}#nav select{padding-right:28px}}
+@media(max-width:600px){#nav .goto{display:none}#nav{gap:6px;flex-wrap:wrap}#nav .sq{order:3;width:100%}#nav .sq button{flex:1;font-size:14px}#nav select{padding-right:28px}}
 #nav select{min-height:44px;padding:6px 36px 6px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);font-size:16px;font-weight:600;cursor:pointer}
 .wrap{max-width:980px;margin:0 auto;padding:18px max(4vw,12px) 48px}
 .muted{color:var(--mute)}.small{font-size:14px}
@@ -127,12 +127,11 @@ if(!window.claude&&(!c||(q!=='4253S'&&q!=='4253Z'&&q!=='guest')||(q==='4253Z'&&!
 <div id="v-event" class="view" hidden>
 <style>
 .eh{margin:4px 0 6px;font:600 clamp(24px,5vw,34px)/1.15 Fredoka,Figtree,sans-serif;text-wrap:balance}
-.tr{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;text-align:left;padding:12px 6px;border:0;border-top:1px solid var(--line);background:none;cursor:pointer}
+.tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;text-align:left;padding:12px 6px;border:0;border-top:1px solid var(--line);background:none;cursor:pointer}
 .tr:hover{background:var(--soft)}
-.tr .n{font-weight:800;font-size:18px}
-.tr .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tr .org{grid-column:2;font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tr .st{grid-row:1/3;grid-column:3;text-align:right;font-weight:700;white-space:nowrap}
+.tr .nm{font-weight:800;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tr .sub{grid-column:1;font-size:14px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tr .sub b{color:var(--ink);font-weight:800}
+.tr .st{grid-row:1/3;grid-column:2;text-align:right;font-weight:700;white-space:nowrap}
 .tr .st small{display:block;font-size:12px;color:var(--mute);font-weight:600}
 .tr.me{background:color-mix(in srgb,var(--green) 18%,transparent)}
 .ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
@@ -158,6 +157,7 @@ if(!window.claude&&(!c||(q!=='4253S'&&q!=='4253Z'&&q!=='guest')||(q==='4253Z'&&!
 </div>
 </div>
 
+<div id="lb" hidden role="dialog" aria-label="Photo"><img alt=""></div>
 <div id="v-team" class="view" hidden>
 <style>
 .th{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;margin:2px 0 8px}
@@ -174,7 +174,15 @@ table.tb{width:100%;border-collapse:collapse;font-size:15px}
 .tb th{font-size:13px;color:var(--mute);border-top:0}
 .tb th:first-child,.tb td:first-child{text-align:left;white-space:normal}
 .scroll{overflow-x:auto}
-.sc{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:18px;align-items:start;margin-bottom:8px}
+.sc{margin-bottom:8px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin:12px 0 6px}
+.gal .ph{position:relative;max-width:none}
+.gal .ph button.view{position:absolute;inset:0;border:0;background:none;cursor:zoom-in;border-radius:4px}
+.gal .pdel{position:absolute;top:6px;right:6px;min-width:32px;height:32px;padding:0 8px;border:0;border-radius:4px;background:rgba(0,0,0,.6);color:#fff;font-weight:800;font-size:14px;cursor:pointer;z-index:1}
+.gal .pdel.arm{background:#d8352b}
+.ph.add{cursor:pointer;border-style:dashed}
+#lb{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.86);display:grid;place-items:center;padding:16px;cursor:zoom-out}
+#lb img{max-width:100%;max-height:100%;border-radius:4px}
 .ph{aspect-ratio:1;border-radius:4px;background:var(--soft) center/cover no-repeat;display:grid;place-items:center;color:var(--mute);font-weight:600;text-align:center;padding:10px;border:1.5px dashed var(--line)}
 .ph.has{border-style:solid}
 .cat{padding:14px 0;border-top:1px solid var(--line)}
@@ -187,7 +195,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:15px}
 .cat .lvl{font-weight:800;min-width:34px}
 .cat textarea{width:100%;margin-top:10px;min-height:52px;padding:8px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--card);font:16px/1.4 Figtree,sans-serif;resize:vertical}
 .ovr{font-weight:800;font-size:18px}
-@media(max-width:600px){.sc{grid-template-columns:1fr}.ph{max-width:220px}.bub{max-width:none}.cat h4{width:auto;flex:1 0 100%}}
+@media(max-width:600px){.gal{grid-template-columns:repeat(3,minmax(0,1fr))}.bub{max-width:none}.cat h4{width:auto;flex:1 0 100%}}
 </style>
 <header><h1 id="tHead">Team</h1></header>
 <div class="wrap">
@@ -672,7 +680,7 @@ function renderEvent(id){clearTimeout(evTimer);
  const opts=[['rank','Event rank'],['opr','Season OPR'],['skills','Best skills'],['num','Team number']].map(([v,l])=>'<option value="'+v+'"'+(v===sort?' selected':'')+'>'+l+'</option>').join('');
  $('#eBody').innerHTML='<div class="ctl"><input id="eQ" type="search" placeholder="Find a team" value="'+esc(eQ)+'" aria-label="Find a team"><label class="small muted" for="eSort">Sort</label><select id="eSort">'+opts+'</select></div>'+note+
   rows.map(x=>{const st=x.r&&(x.r[2]+x.r[3]+x.r[4])?'#'+x.r[1]+'<small>'+x.r[2]+'-'+x.r[3]+'-'+x.r[4]+' · OPR '+f1(O(x.t).e[k]?O(x.t).e[k][0]:null)+'</small>':f1(x.o.s&&x.o.s[0])+'<small>season OPR · '+rec(x.t)+'</small>';
-   return '<button class="tr'+(x.t===ME?' me':'')+'" data-go="team-'+esc(x.n)+'-'+id+'"><span class="n">'+esc(x.n)+'</span><span class="nm">'+esc(T(x.t)[1]||'')+'</span><span class="st">'+st+'</span><span class="org">'+esc(T(x.t)[2]||'')+'</span></button>'}).join('');
+   return '<button class="tr'+(x.t===ME?' me':'')+'" data-go="team-'+esc(x.n)+'-'+id+'"><span class="nm">'+esc(T(x.t)[1]||x.n)+'</span><span class="st">'+st+'</span><span class="sub"><b>'+esc(x.n)+'</b>'+(T(x.t)[2]?' · '+esc(T(x.t)[2]):'')+'</span></button>'}).join('');
  $('#eSort').onchange=e=>{eSort=e.target.value;renderEvent(id)};
  const q=$('#eQ');q.oninput=()=>{eQ=q.value.trim().toLowerCase();const p=q.selectionStart;renderEvent(id);const n=$('#eQ');n.focus();n.setSelectionRange(p,p)}}
 $('#eTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;eTab=b.dataset.t;route()});
@@ -690,7 +698,7 @@ function renderTeam(n,eid){clearTimeout(evTimer);
  if(t==null||D.MISS[n]){body.innerHTML='<p class="muted">'+(D.MISS[n]?'No V5RC team '+esc(n)+' found.':liveOK()?'Loading '+esc(n)+' from VEX…':'This team isn\'t in the saved snapshot.')+'</p>';return}
  if(T(t).length<2&&!liveOK()){body.innerHTML='<p class="muted">Only match results are in the pulled data for this team.</p>'+mOf(t).map(m=>matchRow(m,t)).join('');return}
  if(tTab==='stats'){const o=O(t),rs=R(t),s=(D.S[t]||[])[0];
-  let h='<div class="tiles"><div class="tile"><span>OPR</span><strong>'+f1(o.s&&o.s[0])+'</strong><em>'+(o.s?o.s[3]+' qual matches':'no matches yet')+'</em></div><div class="tile"><span>DPR</span><strong>'+f1(o.s&&o.s[1])+'</strong><em>lower is better</em></div><div class="tile"><span>CCWM</span><strong>'+f1(o.s&&o.s[2])+'</strong><em>OPR minus DPR</em></div><div class="tile"><span>Qual record</span><strong>'+rec(t)+'</strong><em>'+rs.length+' events</em></div><div class="tile"><span>Best skills</span><strong>'+(s?s[1]+s[2]:'–')+'</strong><em>'+(s?'driver '+s[1]+' · auton '+s[2]:'no runs')+'</em></div></div>';
+  let h='<div class="tiles"><div class="tile"><span>OPR</span><strong>'+f1(o.s&&o.s[0])+'</strong><em>'+(o.s?o.s[3]+' qual matches':'no matches yet')+'</em></div><div class="tile"><span>DPR</span><strong>'+f1(o.s&&o.s[1])+'</strong><em>lower is better</em></div><div class="tile"><span>CCWM</span><strong>'+f1(o.s&&o.s[2])+'</strong><em>OPR minus DPR</em></div><div class="tile"><span>Qual record</span><strong>'+rec(t)+'</strong><em>'+rs.length+' events</em></div><div class="tile"><span>'+esc(skLabel(t))+'</span><strong>'+skNow(t)+'</strong><em>'+esc(wsLine(n))+'</em></div></div>';
   h+='<div class="scroll"><table class="tb"><thead><tr><th>Event</th><th>Rank</th><th>W-L-T</th><th>WP</th><th>AP</th><th>SP</th><th>Avg</th><th>OPR</th></tr></thead><tbody>'+
    (rs.length?rs.map(r=>{const E=ev(r[0]),go=r[2]+r[3]+r[4]>0;return '<tr><td><a href="#event-'+E[0]+'">'+esc(short(E[2]))+'</a><div class="small muted">'+esc(dfmt(E[3],E[4]))+'</div></td><td>'+(go?'#'+r[1]:'–')+'</td><td>'+(go?r[2]+'-'+r[3]+'-'+r[4]:'–')+'</td><td>'+r[5]+'</td><td>'+r[6]+'</td><td>'+r[7]+'</td><td>'+(go?r[9]:'–')+'</td><td>'+f1(o.e[r[0]]?o.e[r[0]][0]:null)+'</td></tr>'}).join(''):'<tr><td colspan="8" class="muted">No ranked events yet.</td></tr>')+'</tbody></table></div>';
   body.innerHTML=h;return}
@@ -723,22 +731,43 @@ function writeS(id,patch){if(readOnly)return;
  else{store.set('sc.'+id,next);sNote='Saved on this device only';paintNote()}}
 function paintNote(){const n=$('#sNote');if(n)n.textContent=sNote}
 function bubbles(k,v){let h='';for(let i=1;i<=7;i++)h+='<button data-c="'+k+'" data-v="'+i+'" aria-label="'+i+' of 7" aria-pressed="'+(i<=v)+'" style="'+(i<=v?'background:hsl('+hue(v)+' 72% 48%)':'')+'"></button>';return h}
-function imgFor(id,s){if(mode==='sb'){if(imgCache[id])return imgCache[id];if(hasImg[id]&&!imgCache[id+'?']){imgCache[id+'?']=1;rpc('scout_img_get',{code,sid:id}).then(u=>{if(typeof u==='string'&&u.startsWith('data:image/jpeg;base64,')){imgCache[id]=u;if(sid()===id&&tTab==='scout')renderScout()}}).catch(()=>{})}return''}
- return s.img?(String(s.img).startsWith('data:image/')?s.img:'/_blob/'+encodeURIComponent(s.img)):''}
+const photos={},phAt={};
+const srcOf=v=>String(v).startsWith('data:image/')?v:'/_blob/'+encodeURIComponent(v);
+function photoList(id,s){
+ if(mode==='sb'){if(!phAt[id]||Date.now()-phAt[id]>6e4){phAt[id]=Date.now();rpc('photo_list',{code,sid:id}).then(rows=>{photos[id]=(rows||[]).filter(r=>typeof r.img==='string'&&r.img.startsWith('data:image/jpeg;base64,')).map(r=>({id:r.id,src:r.img}));if(sid()===id&&scoutOpen())renderScout()}).catch(e=>{if(e.bad)lostCode()})}return photos[id]||[]}
+ const list=(s.imgs||[]).slice();if(s.img&&!list.includes(s.img))list.unshift(s.img);return list.map(v=>({id:v,src:srcOf(v)}))}
+/* skills: this event's runs as driver/auton, world skills underneath */
+function skEvent(t){const S=D.S[t]||[];if(!S.length)return null;const ctx=cur.e!=null?evIx[cur.e]:null;const at=S.find(x=>x[0]===ctx);if(at)return at;return S.slice().sort((a,b)=>D.E[b[0]][3]<D.E[a[0]][3]?-1:1)[0]}
+function skLabel(t){const x=skEvent(t);return x?'Skills · '+short(D.E[x[0]][2]):'Skills'}
+function skNow(t){const x=skEvent(t);return x?x[1]+'/'+x[2]:'–'}
+let WS=store.get('vx.ws',null),wsBusy=false;
+function wsLine(n){if(!WS||!WS.t){if(liveOK()&&!wsBusy){wsBusy=true;fetch(VXF+'?ws=1',{headers:{'x-team-code':code}}).then(r=>r.ok?r.json():null).then(j=>{wsBusy=false;if(j&&j.t){WS={at:Date.now(),t:j.t,total:j.total};store.set('vx.ws',WS);if(!$('#v-team').hidden&&tTab==='stats')route()}}).catch(()=>{wsBusy=false})}return liveOK()?'World skills loading…':'World skills needs live data'}
+ if(Date.now()-WS.at>36e5&&liveOK()&&!wsBusy){WS.at=Date.now();wsBusy=true;fetch(VXF+'?ws=1',{headers:{'x-team-code':code}}).then(r=>r.ok?r.json():null).then(j=>{wsBusy=false;if(j&&j.t){WS={at:Date.now(),t:j.t,total:j.total};store.set('vx.ws',WS)}}).catch(()=>{wsBusy=false})}
+ const w=WS.t[n];return w?'World skills #'+w[0]+' of '+WS.total+' · '+w[1]+' ('+w[2]+'/'+w[3]+')':'Not ranked in world skills (HS) yet'}
 function renderScout(){const body=$('#tBody');
  if(mode==='needcode'){body.innerHTML='<form id="cForm" class="card" style="max-width:420px"><h2>Team code</h2><p class="small muted">Scouting is shared with your team. Enter the code once on this device.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="cIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Team code" aria-label="Team code" style="flex:1 1 180px;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);font-size:16px"><button class="btn">Join</button></div><p class="small" id="cMsg" role="alert" style="color:#b3261e;min-height:1.4em;margin:8px 0 0"></p></form>';
   $('#cForm').onsubmit=e=>{e.preventDefault();const c=$('#cIn').value.trim();if(!c)return;$('#cMsg').textContent='Checking…';rpc('scout_check',{code:c}).then(ok=>{if(ok===true){code=c;store.set('sc.code',c);startSb();window.dispatchEvent(new Event('vx-code'))}else $('#cMsg').textContent='That code isn\'t right. Ask your team captain for it.'}).catch(()=>{$('#cMsg').textContent='Couldn\'t reach the scouting server. Check your connection.'})};return}
  const id=sid(),s=getS(id),r=s.r||{},nt=s.n||{};
- const vals=CATS.map(([k])=>r[k]).filter(Boolean),avg=vals.length?(vals.reduce((a,b)=>a+b,0)/vals.length):0,img=imgFor(id,s);
- let h='<div class="sc"><div><p class="ovr">Overall '+(avg?avg.toFixed(1)+' / 7':'–')+'</p><p class="small muted">'+'One sheet for this robot, shared across every event. <span id="sNote">'+esc(sNote)+'</span></p></div>'+
-  '<label class="ph'+(img?' has':'')+'" id="sPh" style="'+(img?'background-image:url(&quot;'+esc(img)+'&quot;)':'')+'">'+(img?'':'Add image<br><span class="small">robot photo</span>')+(readOnly?'':'<input type="file" accept="image/*" id="sImg" hidden>')+'</label></div>';
+ const vals=CATS.map(([k])=>r[k]).filter(Boolean),avg=vals.length?(vals.reduce((a,b)=>a+b,0)/vals.length):0,ph=photoList(id,s);
+ let h='<div class="sc"><div><p class="ovr">Overall '+(avg?avg.toFixed(1)+' / 7':'–')+'</p><p class="small muted">'+'One sheet for this robot, shared across every event. <span id="sNote">'+esc(sNote)+'</span></p>'+
+  '<div class="gal">'+ph.map(p=>'<div class="ph has" style="background-image:url(&quot;'+esc(p.src)+'&quot;)"><button class="view" data-view="'+esc(p.src)+'" aria-label="View photo"></button>'+(readOnly?'':'<button class="pdel" data-pid="'+esc(p.id)+'" aria-label="Delete photo">×</button>')+'</div>').join('')+
+  (readOnly||ph.length>=12?'':'<label class="ph add">+ Add photo<input type="file" accept="image/*" multiple id="sImg" hidden></label>')+'</div></div>';
  for(const[k,l]of CATS){const v=r[k]||0;h+='<div class="cat"><div class="row"><h4>'+l+'</h4><div class="bub">'+bubbles(k,v)+'</div><span class="lvl">'+(v?v+'/7':'')+'</span></div><textarea data-n="'+k+'" placeholder="'+l+' notes"'+(readOnly?' readonly':'')+'>'+esc(nt[k]||'')+'</textarea></div>'}
  body.innerHTML=h;
- const f=$('#sImg');if(f)f.onchange=e=>{const file=e.target.files[0];if(file)saveImg(id,file);e.target.value=''}}
+ const f=$('#sImg');if(f)f.onchange=e=>{const fs=[...e.target.files].slice(0,12-ph.length);fs.forEach(file=>saveImg(id,file));e.target.value=''}}
 function saveImg(id,file){const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const sc=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
- if(mode==='sb'){const d=c.toDataURL('image/jpeg',.8);imgCache[id]=d;hasImg[id]=true;renderScout();sNote='Uploading photo…';paintNote();queue(id,()=>rpc('scout_img_save',{code,sid:id,img:d})).then(()=>{sNote='Photo shared with your team';paintNote()}).catch(e=>{if(e.bad)lostCode();else{sNote='Photo upload failed.';paintNote()}})}
- else if(mode==='claude'&&assets){c.toBlob(b=>{sNote='Uploading photo…';paintNote();assets.upload(b).then(a=>{writeS(id,{img:a.id});renderScout()}).catch(()=>{sNote='Photo upload failed.';paintNote()})},'image/jpeg',.82)}
- else{writeS(id,{img:c.toDataURL('image/jpeg',.75)});renderScout()}};im.src=u}
+ const addLocal=v=>{const cur=getS(id),l=(cur.imgs||[]).slice();if(cur.img&&!l.includes(cur.img))l.unshift(cur.img);l.push(v);writeS(id,{imgs:l,img:null});renderScout()};
+ if(mode==='sb'){const d=c.toDataURL('image/jpeg',.8),tmp={id:'tmp'+Math.random(),src:d};(photos[id]=photos[id]||[]).push(tmp);renderScout();sNote='Uploading photo…';paintNote();
+  rpc('photo_add',{code,sid:id,img:d}).then(pid=>{tmp.id=pid;sNote='Photo shared with your team';paintNote();renderScout()}).catch(e=>{photos[id]=(photos[id]||[]).filter(x=>x!==tmp);renderScout();if(e.bad)lostCode();else{sNote=/limit/.test(e.message)?'12 photos max per robot.':'Photo upload failed.';paintNote()}})}
+ else if(mode==='claude'&&assets){c.toBlob(b=>{sNote='Uploading photo…';paintNote();assets.upload(b).then(a=>addLocal(a.id)).catch(()=>{sNote='Photo upload failed.';paintNote()})},'image/jpeg',.82)}
+ else addLocal(c.toDataURL('image/jpeg',.7))};im.src=u}
+function delPhoto(id,pid){if(mode==='sb'){const keep=photos[id]||[];photos[id]=keep.filter(x=>String(x.id)!==pid);renderScout();if(String(pid).startsWith('tmp'))return;
+  rpc('photo_delete',{code,pid}).then(()=>{sNote='Photo deleted';paintNote()}).catch(e=>{photos[id]=keep;renderScout();if(e.bad)lostCode();else{sNote='Couldn\'t delete the photo. Try again.';paintNote()}});return}
+ const cur=getS(id),l=(cur.imgs||[]).slice();if(cur.img&&!l.includes(cur.img))l.unshift(cur.img);writeS(id,{imgs:l.filter(x=>x!==pid),img:null});renderScout()}
+$('#tBody').addEventListener('click',e=>{const d=e.target.closest('.pdel');if(d){e.preventDefault();if(!d.classList.contains('arm')){d.classList.add('arm');d.textContent='Delete?';setTimeout(()=>{if(d.isConnected){d.classList.remove('arm');d.textContent='×'}},3000);return}delPhoto(sid(),d.dataset.pid);return}
+ const v=e.target.closest('[data-view]');if(v){$('#lb img').src=v.dataset.view;$('#lb').hidden=false}});
+$('#lb').addEventListener('click',()=>{$('#lb').hidden=true;$('#lb img').removeAttribute('src')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#lb').hidden)$('#lb').click()});
 $('#tBody').addEventListener('click',e=>{const b=e.target.closest('.bub button');if(!b||readOnly)return;const id=sid(),k=b.dataset.c,v=+b.dataset.v,curV=(getS(id).r||{})[k]||0;writeS(id,{r:{[k]:v===curV?0:v}});renderScout()});
 const timers={};
 $('#tBody').addEventListener('input',e=>{const ta=e.target.closest('textarea[data-n]');if(!ta||readOnly)return;const id=sid(),k=ta.dataset.n;clearTimeout(timers[id+k]);timers[id+k]=setTimeout(()=>writeS(id,{n:{[k]:ta.value}}),800)});
@@ -846,7 +875,7 @@ window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#event'))
 $('#navSel').addEventListener('change',e=>{location.hash=e.target.value});
 
 /* stale-page guard: GitHub Pages and phone browsers cache the page for a while; reload once when a newer build is live */
-const APPV='2026-12-06.14';
+const APPV='2026-12-06.15';
 if(location.protocol.startsWith('http')&&!window.claude){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{if(t&&!t.includes(APPV)){let n=0;try{n=+sessionStorage.getItem('vx.rl')||0}catch(e){}if(n<1){try{sessionStorage.setItem('vx.rl',n+1)}catch(e){}location.reload()}}}).catch(()=>{})}
 fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;Object.assign(D,{TID:{},DIV:{},ETL:{},TE:{},MISS:{}});D.T.forEach((x,i)=>{if(!(x[0]in numIx))numIx[x[0]]=i});D.E.forEach((E,k)=>evIx[E[0]]=k);ME=numIx[MYN];$('#hTeam').textContent=MYQ==='guest'?'Scouting':MYN;$('#hSeason').textContent=MYQ==='guest'?'Raid Zero\'s season':MYN+"'s season";route()})
  .catch(()=>{$('#hCards').innerHTML='<p class="muted">Couldn\'t load the event data file. Reload the page.</p>'});
