@@ -726,13 +726,14 @@ function showGate(){if(window.claude)return;$('#gate').hidden=false;document.bod
 function stage(n){for(const[id,k]of[['#gForm','code'],['#gPick','pick'],['#gZ','z']])$(id).hidden=k!==n;$('#gMsg').textContent='';$('#gZMsg').textContent='';showGate();const f={code:'#gIn',z:'#gZIn'}[n];if(f)setTimeout(()=>{$(f).value='';$(f).focus()},50)}
 function needStage(){if(!code)return'code';if(!SQS.includes(squad))return'pick';if(squad==='4253Z'&&!zpw)return'z';return null}
 function initGate(){if(window.claude)return;const n=needStage();if(n)stage(n);else hideGate()}
-function setSquad(q,pw){store.set('sc.squad',q);store.set('sc.zpw',q==='4253Z'?pw:'');location.reload()}
+/* the Z password is remembered on this device once unlocked; switching to S keeps it */
+function setSquad(q,pw){store.set('sc.squad',q);if(q==='4253Z')store.set('sc.zpw',pw);location.reload()}
 function lostSquad(){zpw='';store.set('sc.zpw','');if(squad==='4253Z'&&!window.claude)stage('z')}
-$('#gPick').addEventListener('click',e=>{const b=e.target.closest('[data-sq]');if(!b)return;if(b.dataset.sq==='4253S')setSquad('4253S','');else stage('z')});
+$('#gPick').addEventListener('click',e=>{const b=e.target.closest('[data-sq]');if(!b)return;if(b.dataset.sq==='4253S')setSquad('4253S','');else if(zpw)setSquad('4253Z',zpw);else stage('z')});
 $('#gZ').addEventListener('submit',e=>{e.preventDefault();const pw=$('#gZIn').value,m=$('#gZMsg');if(!pw){m.textContent='Type the 4253Z password.';return}m.textContent='Checking…';
  rpc('squad_check',{code,squad:'4253Z',pw}).then(ok=>{if(ok===true)setSquad('4253Z',pw);else m.textContent='Wrong 4253Z password.'}).catch(e=>{if(e.bad)lostCode();else m.textContent='Can\'t reach the team server. Check your connection and try again.'})});
 $('#gBack').addEventListener('click',()=>{if(switching&&squad==='4253S'){switching=false;hideGate()}else stage('pick')});
-$('#sqSw').addEventListener('click',e=>{const b=e.target.closest('[data-sq]');if(!b||b.dataset.sq===squad)return;if(b.dataset.sq==='4253S')setSquad('4253S','');else{switching=true;stage('z')}});
+$('#sqSw').addEventListener('click',e=>{const b=e.target.closest('[data-sq]');if(!b||b.dataset.sq===squad)return;if(b.dataset.sq==='4253S')setSquad('4253S','');else if(zpw)setSquad('4253Z',zpw);else{switching=true;stage('z')}});
 if(!window.claude){$('#sqSw').hidden=false;$('#sqSw').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sq===squad))}
 function hideGate(){$('#gate').hidden=true;document.body.classList.remove('locked')}
 $('#gForm').addEventListener('submit',e=>{e.preventDefault();const c=$('#gIn').value.trim(),m=$('#gMsg');if(!c){m.textContent='Type the team code first.';return}m.textContent='Checking…';
@@ -762,7 +763,7 @@ window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#event'))
 $('#navSel').addEventListener('change',e=>{location.hash=e.target.value});
 
 /* stale-page guard: GitHub Pages and phone browsers cache the page for a while; reload once when a newer build is live */
-const APPV='2026-12-06.7';
+const APPV='2026-12-06.8';
 if(location.protocol.startsWith('http')&&!window.claude){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{if(t&&!t.includes(APPV)){let n=0;try{n=+sessionStorage.getItem('vx.rl')||0}catch(e){}if(n<1){try{sessionStorage.setItem('vx.rl',n+1)}catch(e){}location.reload()}}}).catch(()=>{})}
 fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;D.T.forEach((x,i)=>{if(!(x[0]in numIx))numIx[x[0]]=i});D.E.forEach((E,k)=>evIx[E[0]]=k);ME=numIx[MYN];$('#hTeam').textContent=MYN;$('#hSeason').textContent=MYN+"'s season";route()})
  .catch(()=>{$('#hCards').innerHTML='<p class="muted">Couldn\'t load the event data file. Reload the page.</p>'});
