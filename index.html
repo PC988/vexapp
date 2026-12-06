@@ -144,6 +144,7 @@ if(!window.claude&&(!c||(q!=='4253S'&&q!=='4253Z'&&q!=='guest')||(q==='4253Z'&&!
 .mr .side.r{background:color-mix(in srgb,#d8352b 14%,transparent)}.mr .side.b{background:color-mix(in srgb,#2a6be0 14%,transparent)}
 .mr .side.win{outline:2px solid currentColor}
 .mr .side span:last-child{font-variant-numeric:tabular-nums}
+.mr .tm{white-space:nowrap;margin-right:6px}.mr .rt{font-size:12px;font-weight:800;margin-left:4px;padding:1px 4px;border-radius:3px;background:color-mix(in srgb,currentColor 14%,transparent);font-variant-numeric:tabular-nums}.mr .rt.none{opacity:.55}
 .mr a{text-decoration:none}.mr a:hover{text-decoration:underline}.mr .me{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;font-weight:800}
 .eg{font:600 18px/1.2 Fredoka,Figtree,sans-serif;margin:20px 0 6px}
 </style>
@@ -615,7 +616,9 @@ function rec(t){let w=0,l=0,x=0;for(const r of D.R[t]||[]){w+=r[2];l+=r[3];x+=r[
 function evTeams(k){if(D.ETL&&D.ETL[k])return D.ETL[k];if(D.ET[k])return D.ET[k];const s=new Set();for(const m of D.M)if(m[0]===k)[...m[4],...m[5]].forEach(t=>t>=0&&s.add(t));return[...s]}
 function upcoming(t){const ks=new Set([...Object.keys(D.ET).map(Number).filter(k=>D.ET[k].includes(t)),...((D.TE&&D.TE[t])||[])]);return[...ks].filter(k=>D.E[k]&&D.E[k][4]>=TODAY).sort((a,b)=>D.E[a][3]<D.E[b][3]?-1:1)}
 function outcome(m,t){const red=m[4].includes(t);const my=red?m[6]:m[7],op=red?m[7]:m[6];return!played(m)?'':my>op?'W':my<op?'L':'T'}
-function alliance(ts,t){return ts.map(x=>{const n=esc(num(x));return x===t?'<span class="me">'+n+'</span>':x>=0&&n!=='?'?'<a href="#team-'+n+'">'+n+'</a>':n}).join(' ')}
+function scoutAvg(n){try{const r=(getS(n).r)||{},v=CATS.map(([c])=>r[c]).filter(Boolean);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0}catch(e){return 0}}
+function rtag(n){const a=scoutAvg(n);return '<small class="rt'+(a?'':' none')+'" title="Scout rating out of 7">'+(a?a.toFixed(1):'–')+'</small>'}
+function alliance(ts,t){return ts.map(x=>{const n=esc(num(x)),raw=num(x),rt=x>=0&&raw!=='?'?rtag(raw):'';return '<span class="tm">'+(x===t?'<span class="me">'+n+'</span>':x>=0&&raw!=='?'?'<a href="#team-'+n+'">'+n+'</a>':n)+rt+'</span>'}).join(' ')}
 function matchRow(m,t){const rw=played(m)&&m[6]>m[7],bw=played(m)&&m[7]>m[6];
  const when=!played(m)&&m[9]?'<small class="muted" style="display:block;font-weight:600;font-size:12px">'+esc(new Date(m[9]).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))+(m[8]?' · '+esc(m[8]):'')+'</small>':'';
  return '<div class="mr"><span class="lb">'+esc(label(m))+when+'</span><div class="side r red'+(rw?' win':'')+'"><span>'+alliance(m[4],t)+'</span><span>'+(played(m)?m[6]:'')+'</span></div><div class="side b blue'+(bw?' win':'')+'"><span>'+alliance(m[5],t)+'</span><span>'+(played(m)?m[7]:'')+'</span></div></div>'}
@@ -675,7 +678,7 @@ function renderEvent(id){clearTimeout(evTimer);
  const sort=eSort||'num';
  const rk=t=>(D.R[t]||[]).find(r=>r[0]===k);
  const sk=t=>{const s=(D.S[t]||[])[0];return s?s[1]+s[2]:-1};
- const sc=n=>{const r=(getS(n).r)||{},v=CATS.map(([c])=>r[c]).filter(Boolean);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0};
+ const sc=scoutAvg;
  let rows=ts.map(t=>({t,n:num(t),r:rk(t),o:O(t),s:sk(t),sc:sc(num(t))})).filter(x=>!eQ||(x.n+' '+(T(x.t)[1]||'')+' '+(T(x.t)[2]||'')).toLowerCase().includes(eQ));
  const by={rank:(a,b)=>(a.r?a.r[1]:999)-(b.r?b.r[1]:999),num:(a,b)=>a.n.localeCompare(b.n,undefined,{numeric:true}),opr:(a,b)=>((b.o.s||[-99])[0])-((a.o.s||[-99])[0]),skills:(a,b)=>b.s-a.s,scout:(a,b)=>(b.sc-a.sc)||a.n.localeCompare(b.n,undefined,{numeric:true})};
  rows.sort(by[sort]);
@@ -774,7 +777,8 @@ $('#tBody').addEventListener('click',e=>{const b=e.target.closest('.bub button')
 const timers={};
 $('#tBody').addEventListener('input',e=>{const ta=e.target.closest('textarea[data-n]');if(!ta||readOnly)return;const id=sid(),k=ta.dataset.n;clearTimeout(timers[id+k]);timers[id+k]=setTimeout(()=>writeS(id,{n:{[k]:ta.value}}),800)});
 const scoutOpen=()=>!$('#v-team').hidden&&tTab==='scout';
-function refresh(){if(scoutOpen()&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('textarea,input')))renderScout();else paintNote()}
+function refresh(){if(!$('#v-event').hidden&&!(document.activeElement&&document.activeElement.id==='eQ')&&(eTab==='matches'||eSort==='scout'))route();else if(!$('#v-team').hidden&&tTab==='matches')route();
+ if(scoutOpen()&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('textarea,input')))renderScout();else paintNote()}
 function lostCode(){code='';store.set('sc.code','');clearInterval(poll);if(mode!=='claude'){mode='needcode';stage('code')}if(scoutOpen())renderScout();window.dispatchEvent(new Event('vx-code'))}
 window.VXSB={code:()=>code,squad:()=>squad,zpw:()=>zpw,lostSquad:()=>lostSquad(),rpc,lost:()=>lostCode(),join:c=>rpc('scout_check',{code:c}).then(ok=>{if(ok===true){code=c;store.set('sc.code',c);if(mode!=='claude')startSb();window.dispatchEvent(new Event('vx-code'))}return ok===true})};
 const SQS=['4253Z','4253S','guest'];const GUEST=store.get('sc.squad','')==='guest';
@@ -877,7 +881,7 @@ window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#event'))
 $('#navSel').addEventListener('change',e=>{location.hash=e.target.value});
 
 /* stale-page guard: GitHub Pages and phone browsers cache the page for a while; reload once when a newer build is live */
-const APPV='2026-12-06.17';
+const APPV='2026-12-06.18';
 if(location.protocol.startsWith('http')&&!window.claude){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{if(t&&!t.includes(APPV)){let n=0;try{n=+sessionStorage.getItem('vx.rl')||0}catch(e){}if(n<1){try{sessionStorage.setItem('vx.rl',n+1)}catch(e){}location.reload()}}}).catch(()=>{})}
 fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;Object.assign(D,{TID:{},DIV:{},ETL:{},TE:{},MISS:{}});D.T.forEach((x,i)=>{if(!(x[0]in numIx))numIx[x[0]]=i});D.E.forEach((E,k)=>evIx[E[0]]=k);ME=numIx[MYN];$('#hTeam').textContent=MYQ==='guest'?'Scouting':MYN;$('#hSeason').textContent=MYQ==='guest'?'Raid Zero\'s season':MYN+"'s season";route()})
  .catch(()=>{$('#hCards').innerHTML='<p class="muted">Couldn\'t load the event data file. Reload the page.</p>'});
