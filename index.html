@@ -624,8 +624,14 @@ $('#tTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 const SB='https://hnzaunfebluluecfkazn.supabase.co/rest/v1/rpc/',SBK='sb_publishable_MmRL_ZS29p1u_mvJYUoM3Q_PO5wuuRb';
 let db=null,assets=null,mode='connecting',scout={},hasImg={},imgCache={},sNote='Connecting…',readOnly=false,code=store.get('sc.code',''),since=null,poll=0;
 const hue=k=>Math.round((k-1)/6*125);
-const sid=()=>(cur.e||'season')+'_'+$('#tNum').textContent;
-const getS=id=>scout[id]||(mode==='local'?store.get('sc.'+id,null):null)||{};
+/* one scouting sheet per robot, shared across every event; older per-event sheets fold in */
+const sid=()=>$('#tNum').textContent;
+function legacy(id){let best=null;const re=new RegExp('^([0-9]+|season)_'+id.replace(/[^A-Za-z0-9]/g,'')+'$');
+ const pick=v=>{if(v&&(!best||(v.at||0)>(best.at||0)))best=v};
+ for(const[k,v]of Object.entries(scout))if(re.test(k))pick(v);
+ if(mode==='local')try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('sc.')&&re.test(k.slice(3)))pick(store.get(k,null))}}catch(e){}
+ return best}
+const getS=id=>scout[id]||(mode==='local'?store.get('sc.'+id,null):null)||(mode!=='sb'?legacy(id):null)||{};
 async function rpc(fn,body){const r=await fetch(SB+fn,{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});
  if(!r.ok){const t=await r.text();const e=new Error(t);e.bad=/bad team code/.test(t);throw e}const t=await r.text();return t?JSON.parse(t):null}
 function merge(base,patch){const b=JSON.parse(JSON.stringify(base||{}));for(const[k,v]of Object.entries(patch)){if(v&&typeof v==='object'&&!Array.isArray(v))b[k]=Object.assign(b[k]||{},v);else b[k]=v}return b}
@@ -645,7 +651,7 @@ function renderScout(){const body=$('#tBody');
   $('#cForm').onsubmit=e=>{e.preventDefault();const c=$('#cIn').value.trim();if(!c)return;$('#cMsg').textContent='Checking…';rpc('scout_check',{code:c}).then(ok=>{if(ok===true){code=c;store.set('sc.code',c);startSb();window.dispatchEvent(new Event('vx-code'))}else $('#cMsg').textContent='That code isn\'t right. Ask your team captain for it.'}).catch(()=>{$('#cMsg').textContent='Couldn\'t reach the scouting server. Check your connection.'})};return}
  const id=sid(),s=getS(id),r=s.r||{},nt=s.n||{};
  const vals=CATS.map(([k])=>r[k]).filter(Boolean),avg=vals.length?(vals.reduce((a,b)=>a+b,0)/vals.length):0,img=imgFor(id,s);
- let h='<div class="sc"><div><p class="ovr">Overall '+(avg?avg.toFixed(1)+' / 7':'–')+'</p><p class="small muted">'+(cur.e&&evIx[cur.e]!=null?'Scouting for '+esc(short(ev(evIx[cur.e])[2])):'Season scouting')+'. <span id="sNote">'+esc(sNote)+'</span></p></div>'+
+ let h='<div class="sc"><div><p class="ovr">Overall '+(avg?avg.toFixed(1)+' / 7':'–')+'</p><p class="small muted">'+'One sheet for this robot, shared across every event. <span id="sNote">'+esc(sNote)+'</span></p></div>'+
   '<label class="ph'+(img?' has':'')+'" id="sPh" style="'+(img?'background-image:url(&quot;'+esc(img)+'&quot;)':'')+'">'+(img?'':'Add image<br><span class="small">robot photo</span>')+(readOnly?'':'<input type="file" accept="image/*" id="sImg" hidden>')+'</label></div>';
  for(const[k,l]of CATS){const v=r[k]||0;h+='<div class="cat"><div class="row"><h4>'+l+'</h4><div class="bub">'+bubbles(k,v)+'</div><span class="lvl">'+(v?v+'/7':'')+'</span></div><textarea data-n="'+k+'" placeholder="'+l+' notes"'+(readOnly?' readonly':'')+'>'+esc(nt[k]||'')+'</textarea></div>'}
  body.innerHTML=h;
