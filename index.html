@@ -47,14 +47,15 @@ body.locked{overflow:hidden}
 </style>
 <div id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gT">
 <form id="gForm" class="gc"><h1 id="gT">Raid Zero Scouting</h1><p>Enter the team code. Everything you scout then syncs with 4253S and 4253Z.</p><input id="gIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Team code" aria-label="Team code"><button class="btn">Enter</button><p class="gm" id="gMsg" role="alert"></p></form>
-<div id="gPick" class="gc" hidden><h1>Which team are you?</h1><p>Scouting is shared by both teams. Each team's whiteboard plays stay private to that team.</p><div class="gp"><button type="button" data-sq="4253Z"><strong>4253Z</strong><span>Raid Zero Z · needs the Z password</span></button><button type="button" data-sq="4253S"><strong>4253S</strong><span>Raid Zero S</span></button></div></div>
+<div id="gPick" class="gc" hidden><h1>Which team are you?</h1><p>Scouting is shared by both teams. Each team's whiteboard plays stay private to that team.</p><div class="gp"><button type="button" data-sq="4253Z"><strong>4253Z</strong><span>Raid Zero Z · needs the Z password</span></button><button type="button" data-sq="4253S"><strong>4253S</strong><span>Raid Zero S</span></button><button type="button" data-sq="guest"><strong>Guest</strong><span>Scouting only, no whiteboard</span></button></div></div>
 <form id="gZ" class="gc" hidden><h1>4253Z</h1><p>Enter the 4253Z password to open Z's plays.</p><input id="gZIn" type="password" autocomplete="off" placeholder="4253Z password" aria-label="4253Z password"><button class="btn">Unlock 4253Z</button><button type="button" class="btn ghost" id="gBack" style="margin-top:8px">Back</button><p class="gm" id="gZMsg" role="alert"></p></form>
 </div>
 <script>{const g=k=>{try{return JSON.parse(localStorage.getItem(k)||'""')}catch(e){return''}};const c=g('sc.code'),q=g('sc.squad'),z=g('sc.zpw');
-if(!window.claude&&(!c||(q!=='4253S'&&q!=='4253Z')||(q==='4253Z'&&!z))){document.getElementById('gate').hidden=false;document.body.classList.add('locked')}}</script>
+if(!window.claude&&(!c||(q!=='4253S'&&q!=='4253Z'&&q!=='guest')||(q==='4253Z'&&!z))){document.getElementById('gate').hidden=false;document.body.classList.add('locked')}}</script>
 <style>
 #nav{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:8px max(4vw,12px);background:var(--card);border-bottom:1px solid var(--line)}
 #nav b{font:600 18px/1 Fredoka,Figtree,sans-serif;margin-right:auto;white-space:nowrap}
+.gb{font-size:13px;font-weight:800;padding:6px 10px;border:1.5px solid var(--line);border-radius:6px;color:var(--mute);white-space:nowrap}
 .sq{display:flex;border:1.5px solid var(--line);border-radius:6px;overflow:hidden}
 .sq button{min-height:40px;padding:4px 10px;border:0;background:var(--bg);font-weight:800;font-size:14px;cursor:pointer;color:var(--mute)}
 .sq button+button{border-left:1.5px solid var(--line)}
@@ -71,6 +72,7 @@ if(!window.claude&&(!c||(q!=='4253S'&&q!=='4253Z')||(q==='4253Z'&&!z))){document
 .foot{margin-top:28px;font-size:14px;color:var(--mute)}
 </style>
 <nav id="nav"><b>Raid Zero</b>
+ <span class="gb" id="gBadge" hidden>Guest scout</span>
  <div class="sq" id="sqSw" role="group" aria-label="Team" hidden><button data-sq="4253Z" aria-pressed="false">4253Z</button><button data-sq="4253S" aria-pressed="false">4253S</button></div>
  <label class="small muted goto" for="navSel">Go to</label>
  <select id="navSel" aria-label="Go to"><option value="home">Home</option><option value="whiteboard">Whiteboard</option></select>
@@ -538,7 +540,7 @@ async function teamSync(){const T=window.VXSB;if(!T||!T.code()||syncing)return;s
   if(ch){saved.sort((a,b)=>b.at-a.at);LS.set(K('vwb.saved'),saved);renderList()}teamSync.ok=true}
  catch(e){if(e.bad)T.lost();else if(e.badSquad)T.lostSquad();else teamSync.ok=false}
  syncing=false;shareUI()}
-function startSync(){tSince=null;clearInterval(tSync);shareUI();if(window.VXSB&&window.VXSB.code()){teamSync();tSync=setInterval(()=>{if(!document.hidden)teamSync()},8000)}}
+function startSync(){tSince=null;clearInterval(tSync);if(window.VXSB&&!['4253Z','4253S'].includes(window.VXSB.squad()))return;shareUI();if(window.VXSB&&window.VXSB.code()){teamSync();tSync=setInterval(()=>{if(!document.hidden)teamSync()},8000)}}
 window.addEventListener('vx-code',startSync);
 $('#wbJoin').addEventListener('submit',e=>{e.preventDefault();const c=$('#wbCode').value.trim();if(!c||!window.VXSB)return;$('#wbShare').textContent='Checking…';
  window.VXSB.join(c).then(ok=>{if(!ok)$('#wbShare').textContent='That code isn\'t right.'}).catch(()=>{$('#wbShare').textContent='Couldn\'t reach the team server.'})});
@@ -611,8 +613,8 @@ function matchRow(m,t){const rw=played(m)&&m[6]>m[7],bw=played(m)&&m[7]>m[6];
  return '<div class="mr"><span class="lb">'+esc(label(m))+when+'</span><div class="side r red'+(rw?' win':'')+'"><span>'+alliance(m[4],t)+'</span><span>'+(played(m)?m[6]:'')+'</span></div><div class="side b blue'+(bw?' win':'')+'"><span>'+alliance(m[5],t)+'</span><span>'+(played(m)?m[7]:'')+'</span></div></div>'}
 
 /* ---------- home ---------- */
-const MYN=(()=>{const q=store.get('sc.squad','');return q==='4253S'?'4253S':'4253Z'})();
-let follow=store.get('sc.follow',[MYN]);follow=[MYN,...follow.filter(x=>x!==MYN)];
+const MYQ=store.get('sc.squad',''),MYN=MYQ==='4253S'?'4253S':'4253Z';
+let follow=store.get('sc.follow',MYQ==='guest'?['4253Z','4253S']:[MYN]);if(MYQ!=='guest')follow=[MYN,...follow.filter(x=>x!==MYN)];
 function card(t,removable){
  const up=upcoming(t)[0],rs=R(t).filter(r=>r[2]+r[3]+r[4]>0),last=rs[0],o=O(t);
  const target=up!=null?up:last?last[0]:null;
@@ -745,7 +747,7 @@ const scoutOpen=()=>!$('#v-team').hidden&&tTab==='scout';
 function refresh(){if(scoutOpen()&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('textarea,input')))renderScout();else paintNote()}
 function lostCode(){code='';store.set('sc.code','');clearInterval(poll);if(mode!=='claude'){mode='needcode';stage('code')}if(scoutOpen())renderScout();window.dispatchEvent(new Event('vx-code'))}
 window.VXSB={code:()=>code,squad:()=>squad,zpw:()=>zpw,lostSquad:()=>lostSquad(),rpc,lost:()=>lostCode(),join:c=>rpc('scout_check',{code:c}).then(ok=>{if(ok===true){code=c;store.set('sc.code',c);if(mode!=='claude')startSb();window.dispatchEvent(new Event('vx-code'))}return ok===true})};
-const SQS=['4253Z','4253S'];
+const SQS=['4253Z','4253S','guest'];const GUEST=store.get('sc.squad','')==='guest';
 let squad=store.get('sc.squad',''),zpw=store.get('sc.zpw',''),switching=false;
 function showGate(){if(window.claude)return;$('#gate').hidden=false;document.body.classList.add('locked')}
 function stage(n){for(const[id,k]of[['#gForm','code'],['#gPick','pick'],['#gZ','z']])$(id).hidden=k!==n;$('#gMsg').textContent='';$('#gZMsg').textContent='';showGate();const f={code:'#gIn',z:'#gZIn'}[n];if(f)setTimeout(()=>{if(n==='z')$(f).value='';$(f).focus()},50)}
@@ -754,12 +756,13 @@ function initGate(){if(window.claude)return;const n=needStage();if(n)stage(n);el
 /* the Z password is remembered on this device once unlocked; switching to S keeps it */
 function setSquad(q,pw){store.set('sc.squad',q);if(q==='4253Z')store.set('sc.zpw',pw);location.reload()}
 function lostSquad(){zpw='';store.set('sc.zpw','');if(squad==='4253Z'&&!window.claude)stage('z')}
-$('#gPick').addEventListener('click',e=>{const b=e.target.closest('[data-sq]');if(!b)return;if(b.dataset.sq==='4253S')setSquad('4253S','');else if(zpw)setSquad('4253Z',zpw);else stage('z')});
+$('#gPick').addEventListener('click',e=>{const b=e.target.closest('[data-sq]');if(!b)return;if(b.dataset.sq==='guest')setSquad('guest','');else if(b.dataset.sq==='4253S')setSquad('4253S','');else if(zpw)setSquad('4253Z',zpw);else stage('z')});
 $('#gZ').addEventListener('submit',e=>{e.preventDefault();const pw=$('#gZIn').value,m=$('#gZMsg');if(!pw){m.textContent='Type the 4253Z password.';return}m.textContent='Checking…';
  rpc('squad_check',{code,squad:'4253Z',pw}).then(ok=>{if(ok===true)setSquad('4253Z',pw);else m.textContent='Wrong 4253Z password.'}).catch(e=>{if(e.bad)lostCode();else m.textContent='Can\'t reach the team server. Check your connection and try again.'})});
 $('#gBack').addEventListener('click',()=>{if(switching&&squad==='4253S'){switching=false;hideGate()}else stage('pick')});
 $('#sqSw').addEventListener('click',e=>{const b=e.target.closest('[data-sq]');if(!b||b.dataset.sq===squad)return;if(b.dataset.sq==='4253S')setSquad('4253S','');else if(zpw)setSquad('4253Z',zpw);else{switching=true;stage('z')}});
-if(!window.claude){$('#sqSw').hidden=false;$('#sqSw').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sq===squad))}
+if(GUEST){$('#gBadge').hidden=false;$('#navSel').querySelector('[value=whiteboard]').remove()}
+else if(!window.claude){$('#sqSw').hidden=false;$('#sqSw').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sq===squad))}
 function hideGate(){$('#gate').hidden=true;document.body.classList.remove('locked')}
 $('#gForm').addEventListener('submit',e=>{e.preventDefault();const c=$('#gIn').value.trim(),m=$('#gMsg');if(!c){m.textContent='Type the team code first.';return}m.textContent='Checking…';
  window.VXSB.join(c).then(ok=>{if(ok){m.textContent='';initGate()}else m.textContent='That code isn\'t right. Ask your team captain.'}).catch(()=>{m.textContent='Can\'t reach the team server. Check your connection and try again.'})});
@@ -834,7 +837,7 @@ function seasonEvents(){if(SEASON_EV&&Date.now()-SEASON_EV.at<864e5)return Promi
 /* ---------- routing ---------- */
 const views={home:'#v-home',event:'#v-event',team:'#v-team',whiteboard:'#v-wb'};
 let lastView='';
-function route(){const h=(location.hash||'#home').slice(1);const[v,a,b]=h.split('-');const view=views[v]?v:'home';
+function route(){const h=(location.hash||'#home').slice(1);const[v,a,b]=h.split('-');let view=views[v]?v:'home';if(view==='whiteboard'&&store.get('sc.squad','')==='guest')view='home';
  for(const[k,s]of Object.entries(views))$(s).hidden=k!==view;
  $('#navSel').value=view==='whiteboard'?'whiteboard':'home';
  if(view!==lastView||view==='event'||view==='team'){if(h!==route.prev)window.scrollTo(0,0)}route.prev=h;lastView=view;
@@ -844,9 +847,9 @@ window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#event'))
 $('#navSel').addEventListener('change',e=>{location.hash=e.target.value});
 
 /* stale-page guard: GitHub Pages and phone browsers cache the page for a while; reload once when a newer build is live */
-const APPV='2026-12-06.12';
+const APPV='2026-12-06.13';
 if(location.protocol.startsWith('http')&&!window.claude){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{if(t&&!t.includes(APPV)){let n=0;try{n=+sessionStorage.getItem('vx.rl')||0}catch(e){}if(n<1){try{sessionStorage.setItem('vx.rl',n+1)}catch(e){}location.reload()}}}).catch(()=>{})}
-fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;Object.assign(D,{TID:{},DIV:{},ETL:{},TE:{},MISS:{}});D.T.forEach((x,i)=>{if(!(x[0]in numIx))numIx[x[0]]=i});D.E.forEach((E,k)=>evIx[E[0]]=k);ME=numIx[MYN];$('#hTeam').textContent=MYN;$('#hSeason').textContent=MYN+"'s season";route()})
+fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;Object.assign(D,{TID:{},DIV:{},ETL:{},TE:{},MISS:{}});D.T.forEach((x,i)=>{if(!(x[0]in numIx))numIx[x[0]]=i});D.E.forEach((E,k)=>evIx[E[0]]=k);ME=numIx[MYN];$('#hTeam').textContent=MYQ==='guest'?'Scouting':MYN;$('#hSeason').textContent=MYQ==='guest'?'Raid Zero\'s season':MYN+"'s season";route()})
  .catch(()=>{$('#hCards').innerHTML='<p class="muted">Couldn\'t load the event data file. Reload the page.</p>'});
 route();
 }
