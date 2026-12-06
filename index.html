@@ -278,7 +278,8 @@ ul#list{list-style:none;margin:0;padding:0}
 <div class="card">
  <h2>Saved strategies</h2>
  <ul id="list"></ul>
- <p class="hint">Saved in this browser only, on this device.</p>
+ <p class="hint" id="wbShare">Saved in this browser only, on this device.</p>
+ <form id="wbJoin" hidden style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input id="wbCode" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Team code" aria-label="Team code" style="flex:1 1 150px;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);font-size:16px"><button class="btn">Share with team</button></form>
 </div>
 
 <div class="card">
@@ -447,7 +448,27 @@ $('#saveForm').addEventListener('submit',e=>{e.preventDefault();const name=$('#s
  if(ex){ex.s=data.s;ex.r=data.r;ex.at=Date.now();onBoard=ex.id;tell('Updated "'+name+'".')}
  else{const id='s'+Date.now();saved.unshift({id,name,at:Date.now(),s:data.s,r:data.r});onBoard=id;tell('Saved "'+name+'".')}
  if(!LS.set('vwb.saved',saved))tell('Could not save: browser storage is full or blocked.');
- box.hidden=true;after()});
+ box.hidden=true;after();teamPush(saved.find(x=>x.id===onBoard))});
+
+/* team sharing: saved strategies sync through the team code */
+let tSince=null,syncing=false,tSync=0;
+function shareUI(){const T=window.VXSB,on=!!(T&&T.code());$('#wbShare').textContent=on?(teamSync.ok===false?'Team code set, but the team server can\'t be reached here. Saving on this device.':'Shared with your team. Saved plays sync for everyone with the code.'):'Saved in this browser only. Enter the team code to share plays with your team.';$('#wbJoin').hidden=on||!T}
+function teamPush(x){const T=window.VXSB;if(!x||!T||!T.code())return;T.rpc('strat_save',{code:T.code(),sid:x.id,sname:x.name,sdata:{s:x.s,r:x.r}}).then(()=>{x.sh=true;LS.set('vwb.saved',saved);teamSync.ok=true;shareUI()}).catch(e=>{if(e.bad)T.lost();else{teamSync.ok=false;shareUI()}})}
+async function teamSync(){const T=window.VXSB;if(!T||!T.code()||syncing)return;syncing=true;
+ try{const rows=await T.rpc('strat_list',{code:T.code(),since:tSince});let ch=false;
+  if(tSince===null){for(const x of saved)if(!x.sh&&x.id!=='s1')teamPush(x)}
+  for(const r of rows||[]){const i=saved.findIndex(x=>x.id===r.id);
+   if(r.deleted){if(i>=0){saved.splice(i,1);if(onBoard===r.id)onBoard=null;ch=true}}
+   else{const v={id:r.id,name:r.name,at:Date.parse(r.updated_at)||Date.now(),s:(r.data&&r.data.s)||[],r:(r.data&&r.data.r)||[],sh:true};if(i>=0)saved[i]=v;else saved.unshift(v);ch=true}
+   if(!tSince||r.updated_at>tSince)tSince=r.updated_at}
+  if(ch){saved.sort((a,b)=>b.at-a.at);LS.set('vwb.saved',saved);renderList()}teamSync.ok=true}
+ catch(e){if(e.bad)T.lost();else teamSync.ok=false}
+ syncing=false;shareUI()}
+function startSync(){tSince=null;clearInterval(tSync);shareUI();if(window.VXSB&&window.VXSB.code()){teamSync();tSync=setInterval(()=>{if(!document.hidden)teamSync()},8000)}}
+window.addEventListener('vx-code',startSync);
+$('#wbJoin').addEventListener('submit',e=>{e.preventDefault();const c=$('#wbCode').value.trim();if(!c||!window.VXSB)return;$('#wbShare').textContent='Checking…';
+ window.VXSB.join(c).then(ok=>{if(!ok)$('#wbShare').textContent='That code isn\'t right.'}).catch(()=>{$('#wbShare').textContent='Couldn\'t reach the team server.'})});
+setTimeout(startSync,0);
 
 /* saved list */
 function renderList(){const ul=$('#list');ul.textContent='';
@@ -460,7 +481,8 @@ function renderList(){const ul=$('#list');ul.textContent='';
   b.addEventListener('click',()=>{snap();st=norm(clone(s));fades=[];onBoard=s.id;closePop();after();tell('Loaded "'+s.name+'". Undo to go back.');board.scrollIntoView({block:'nearest',behavior:'smooth'})});
   const d=mk('button','del','Delete');d.setAttribute('aria-label','Delete '+s.name);
   d.addEventListener('click',()=>{if(!d.classList.contains('arm')){d.classList.add('arm');d.textContent='Sure?';setTimeout(()=>{d.classList.remove('arm');d.textContent='Delete'},3000);return}
-   saved=saved.filter(x=>x.id!==s.id);if(onBoard===s.id)onBoard=null;LS.set('vwb.saved',saved);after();tell('Deleted "'+s.name+'".')});
+   saved=saved.filter(x=>x.id!==s.id);if(onBoard===s.id)onBoard=null;LS.set('vwb.saved',saved);after();tell('Deleted "'+s.name+'".');
+   const T=window.VXSB;if(T&&T.code()&&s.sh)T.rpc('strat_delete',{code:T.code(),sid:s.id}).catch(e=>{if(e.bad)T.lost()})});
   li.append(b,d);ul.append(li)}}
 
 /* pen options */
@@ -608,7 +630,7 @@ function imgFor(id,s){if(mode==='sb'){if(imgCache[id])return imgCache[id];if(has
  return s.img?(String(s.img).startsWith('data:image/')?s.img:'/_blob/'+encodeURIComponent(s.img)):''}
 function renderScout(){const body=$('#tBody');
  if(mode==='needcode'){body.innerHTML='<form id="cForm" class="card" style="max-width:420px"><h2>Team code</h2><p class="small muted">Scouting is shared with your team. Enter the code once on this device.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="cIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Team code" aria-label="Team code" style="flex:1 1 180px;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);font-size:16px"><button class="btn">Join</button></div><p class="small" id="cMsg" role="alert" style="color:#b3261e;min-height:1.4em;margin:8px 0 0"></p></form>';
-  $('#cForm').onsubmit=e=>{e.preventDefault();const c=$('#cIn').value.trim();if(!c)return;$('#cMsg').textContent='Checking…';rpc('scout_check',{code:c}).then(ok=>{if(ok===true){code=c;store.set('sc.code',c);startSb()}else $('#cMsg').textContent='That code isn\'t right. Ask Preston for it.'}).catch(()=>{$('#cMsg').textContent='Couldn\'t reach the scouting server. Check your connection.'})};return}
+  $('#cForm').onsubmit=e=>{e.preventDefault();const c=$('#cIn').value.trim();if(!c)return;$('#cMsg').textContent='Checking…';rpc('scout_check',{code:c}).then(ok=>{if(ok===true){code=c;store.set('sc.code',c);startSb();window.dispatchEvent(new Event('vx-code'))}else $('#cMsg').textContent='That code isn\'t right. Ask your team captain for it.'}).catch(()=>{$('#cMsg').textContent='Couldn\'t reach the scouting server. Check your connection.'})};return}
  const id=sid(),s=getS(id),r=s.r||{},nt=s.n||{};
  const vals=CATS.map(([k])=>r[k]).filter(Boolean),avg=vals.length?(vals.reduce((a,b)=>a+b,0)/vals.length):0,img=imgFor(id,s);
  let h='<div class="sc"><div><p class="ovr">Overall '+(avg?avg.toFixed(1)+' / 7':'–')+'</p><p class="small muted">'+(cur.e&&evIx[cur.e]!=null?'Scouting for '+esc(short(ev(evIx[cur.e])[2])):'Season scouting')+'. <span id="sNote">'+esc(sNote)+'</span></p></div>'+
@@ -625,7 +647,9 @@ const timers={};
 $('#tBody').addEventListener('input',e=>{const ta=e.target.closest('textarea[data-n]');if(!ta||readOnly)return;const id=sid(),k=ta.dataset.n;clearTimeout(timers[id+k]);timers[id+k]=setTimeout(()=>writeS(id,{n:{[k]:ta.value}}),800)});
 const scoutOpen=()=>!$('#v-team').hidden&&tTab==='scout';
 function refresh(){if(scoutOpen()&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('textarea,input')))renderScout();else paintNote()}
-function lostCode(){code='';store.set('sc.code','');clearInterval(poll);mode='needcode';if(scoutOpen())renderScout()}
+function lostCode(){code='';store.set('sc.code','');clearInterval(poll);if(mode!=='claude')mode='needcode';if(scoutOpen())renderScout();window.dispatchEvent(new Event('vx-code'))}
+window.VXSB={code:()=>code,rpc,lost:()=>lostCode(),join:c=>rpc('scout_check',{code:c}).then(ok=>{if(ok===true){code=c;store.set('sc.code',c);if(mode!=='claude')startSb();window.dispatchEvent(new Event('vx-code'))}return ok===true})};
+window.dispatchEvent(new Event('vx-code'));
 async function pull(){try{const rows=await rpc('scout_list',{code,since});for(const x of rows||[]){scout[x.id]=x.data;hasImg[x.id]=x.has_img;if(x.has_img)delete imgCache[x.id+"?"];if(!since||x.updated_at>since)since=x.updated_at}
   if(mode!=='sb'){mode='sb';sNote='Shared with your team'}if(rows&&rows.length)refresh();else if(mode==='sb')paintNote()}
  catch(e){if(e.bad)lostCode();else{sNote='Can\'t reach the scouting server. Edits will retry when you\'re back online.';paintNote()}}}
