@@ -695,7 +695,10 @@ function route(){const h=(location.hash||'#home').slice(1);const[v,a,b]=h.split(
 window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#event'))eQ='';route()});
 $('#navSel').addEventListener('change',e=>{location.hash=e.target.value});
 
-fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;D.T.forEach((x,i)=>{if(!(x[0]in numIx))numIx[x[0]]=i});D.E.forEach((E,k)=>evIx[E[0]]=k);ME=numIx['4253Z'];route()})
+/* stale-page guard: GitHub Pages and phone browsers cache the page for a while; reload once when a newer build is live */
+const APPV='2026-12-06.5';
+if(location.protocol.startsWith('http')&&!window.claude){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{if(t&&!t.includes(APPV)){let n=0;try{n=+sessionStorage.getItem('vx.rl')||0}catch(e){}if(n<1){try{sessionStorage.setItem('vx.rl',n+1)}catch(e){}location.reload()}}}).catch(()=>{})}
+fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;D.T.forEach((x,i)=>{if(!(x[0]in numIx))numIx[x[0]]=i});D.E.forEach((E,k)=>evIx[E[0]]=k);ME=numIx['4253Z'];route()})
  .catch(()=>{$('#hCards').innerHTML='<p class="muted">Couldn\'t load the event data file. Reload the page.</p>'});
 route();
 }
