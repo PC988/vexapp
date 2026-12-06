@@ -23,6 +23,18 @@ button{transition:transform .1s ease-out}button:active:not(:disabled){transform:
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
+#gate{position:fixed;inset:0;z-index:100;background:var(--green);display:grid;place-items:center;padding:20px}
+#gate form{width:min(400px,100%);background:var(--card);border-radius:8px;padding:28px 24px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+#gate h1{margin:0 0 6px;font:600 34px/1.05 Fredoka,Figtree,sans-serif}
+#gate p{margin:0 0 18px;color:var(--mute)}
+#gate input{width:100%;min-height:50px;padding:10px 14px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);font-size:18px;margin-bottom:10px}
+#gate .btn{width:100%;min-height:50px;font-size:17px}
+#gMsg{min-height:1.4em;margin:10px 0 0!important;color:#b3261e!important;font-weight:600}
+body.locked{overflow:hidden}
+</style>
+<div id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gT"><form id="gForm"><h1 id="gT">4253Z Scouting</h1><p>Enter the team code. Everything you scout and save then syncs with your team.</p><input id="gIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Team code" aria-label="Team code"><button class="btn">Enter</button><p id="gMsg" role="alert"></p></form></div>
+<script>{let v=null;try{v=localStorage.getItem('sc.code')}catch(e){}if(!window.claude&&(!v||v==='""')){document.getElementById('gate').hidden=false;document.body.classList.add('locked')}}</script>
+<style>
 #nav{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:8px max(4vw,12px);background:var(--card);border-bottom:1px solid var(--line)}
 #nav b{font:600 18px/1 Fredoka,Figtree,sans-serif;margin-right:auto}
 #nav select{min-height:44px;padding:6px 36px 6px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);font-size:16px;font-weight:600;cursor:pointer}
@@ -647,8 +659,13 @@ const timers={};
 $('#tBody').addEventListener('input',e=>{const ta=e.target.closest('textarea[data-n]');if(!ta||readOnly)return;const id=sid(),k=ta.dataset.n;clearTimeout(timers[id+k]);timers[id+k]=setTimeout(()=>writeS(id,{n:{[k]:ta.value}}),800)});
 const scoutOpen=()=>!$('#v-team').hidden&&tTab==='scout';
 function refresh(){if(scoutOpen()&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('textarea,input')))renderScout();else paintNote()}
-function lostCode(){code='';store.set('sc.code','');clearInterval(poll);if(mode!=='claude')mode='needcode';if(scoutOpen())renderScout();window.dispatchEvent(new Event('vx-code'))}
+function lostCode(){code='';store.set('sc.code','');clearInterval(poll);if(mode!=='claude'){mode='needcode';showGate()}if(scoutOpen())renderScout();window.dispatchEvent(new Event('vx-code'))}
 window.VXSB={code:()=>code,rpc,lost:()=>lostCode(),join:c=>rpc('scout_check',{code:c}).then(ok=>{if(ok===true){code=c;store.set('sc.code',c);if(mode!=='claude')startSb();window.dispatchEvent(new Event('vx-code'))}return ok===true})};
+function showGate(){if(window.claude)return;$('#gate').hidden=false;document.body.classList.add('locked');$('#gIn').focus()}
+function hideGate(){$('#gate').hidden=true;document.body.classList.remove('locked')}
+$('#gForm').addEventListener('submit',e=>{e.preventDefault();const c=$('#gIn').value.trim(),m=$('#gMsg');if(!c){m.textContent='Type the team code first.';return}m.textContent='Checking…';
+ window.VXSB.join(c).then(ok=>{if(ok){m.textContent='';hideGate()}else m.textContent='That code isn\'t right. Ask your team captain.'}).catch(()=>{m.textContent='Can\'t reach the team server. Check your connection and try again.'})});
+if(!$('#gate').hidden)setTimeout(()=>$('#gIn').focus(),50);
 window.dispatchEvent(new Event('vx-code'));
 async function pull(){try{const rows=await rpc('scout_list',{code,since});for(const x of rows||[]){scout[x.id]=x.data;hasImg[x.id]=x.has_img;if(x.has_img)delete imgCache[x.id+"?"];if(!since||x.updated_at>since)since=x.updated_at}
   if(mode!=='sb'){mode='sb';sNote='Shared with your team'}if(rows&&rows.length)refresh();else if(mode==='sb')paintNote()}
