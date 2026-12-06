@@ -24,19 +24,35 @@ button{transition:transform .1s ease-out}button:active:not(:disabled){transform:
 </style></head><body>
 <style>
 #gate{position:fixed;inset:0;z-index:100;background:var(--green);display:grid;place-items:center;padding:20px}
-#gate form{width:min(400px,100%);background:var(--card);border-radius:8px;padding:28px 24px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+#gate .gc{width:min(420px,100%);background:var(--card);border-radius:8px;padding:28px 24px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
 #gate h1{margin:0 0 6px;font:600 34px/1.05 Fredoka,Figtree,sans-serif}
 #gate p{margin:0 0 18px;color:var(--mute)}
 #gate input{width:100%;min-height:50px;padding:10px 14px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);font-size:18px;margin-bottom:10px}
 #gate .btn{width:100%;min-height:50px;font-size:17px}
-#gMsg{min-height:1.4em;margin:10px 0 0!important;color:#b3261e!important;font-weight:600}
+#gate .gm{min-height:1.4em;margin:10px 0 0!important;color:#b3261e!important;font-weight:600}
+#gate .gp{display:grid;gap:10px}
+#gate .gp button{display:grid;gap:2px;text-align:left;padding:16px 18px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer}
+#gate .gp button:hover{border-color:var(--ink)}
+#gate .gp strong{font:600 28px/1 Fredoka,Figtree,sans-serif}
+#gate .gp span{font-size:14px;color:var(--mute)}
+#gate .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
 body.locked{overflow:hidden}
 </style>
-<div id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gT"><form id="gForm"><h1 id="gT">4253Z Scouting</h1><p>Enter the team code. Everything you scout and save then syncs with your team.</p><input id="gIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Team code" aria-label="Team code"><button class="btn">Enter</button><p id="gMsg" role="alert"></p></form></div>
-<script>{let v=null;try{v=localStorage.getItem('sc.code')}catch(e){}if(!window.claude&&(!v||v==='""')){document.getElementById('gate').hidden=false;document.body.classList.add('locked')}}</script>
+<div id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gT">
+<form id="gForm" class="gc"><h1 id="gT">Raid Zero Scouting</h1><p>Enter the team code. Everything you scout then syncs with 4253S and 4253Z.</p><input id="gIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Team code" aria-label="Team code"><button class="btn">Enter</button><p class="gm" id="gMsg" role="alert"></p></form>
+<div id="gPick" class="gc" hidden><h1>Which team are you?</h1><p>Scouting is shared by both teams. Each team's whiteboard plays stay private to that team.</p><div class="gp"><button type="button" data-sq="4253Z"><strong>4253Z</strong><span>Raid Zero Z · needs the Z password</span></button><button type="button" data-sq="4253S"><strong>4253S</strong><span>Raid Zero S</span></button></div></div>
+<form id="gZ" class="gc" hidden><h1>4253Z</h1><p>Enter the 4253Z password to open Z's plays.</p><input id="gZIn" type="password" autocomplete="off" placeholder="4253Z password" aria-label="4253Z password"><button class="btn">Unlock 4253Z</button><button type="button" class="btn ghost" id="gBack" style="margin-top:8px">Back</button><p class="gm" id="gZMsg" role="alert"></p></form>
+</div>
+<script>{const g=k=>{try{return JSON.parse(localStorage.getItem(k)||'""')}catch(e){return''}};const c=g('sc.code'),q=g('sc.squad'),z=g('sc.zpw');
+if(!window.claude&&(!c||(q!=='4253S'&&q!=='4253Z')||(q==='4253Z'&&!z))){document.getElementById('gate').hidden=false;document.body.classList.add('locked')}}</script>
 <style>
 #nav{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:8px max(4vw,12px);background:var(--card);border-bottom:1px solid var(--line)}
-#nav b{font:600 18px/1 Fredoka,Figtree,sans-serif;margin-right:auto}
+#nav b{font:600 18px/1 Fredoka,Figtree,sans-serif;margin-right:auto;white-space:nowrap}
+.sq{display:flex;border:1.5px solid var(--line);border-radius:6px;overflow:hidden}
+.sq button{min-height:40px;padding:4px 10px;border:0;background:var(--bg);font-weight:800;font-size:14px;cursor:pointer;color:var(--mute)}
+.sq button+button{border-left:1.5px solid var(--line)}
+.sq button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media(max-width:600px){#nav .goto{display:none}#nav select{padding-right:28px}}
 #nav select{min-height:44px;padding:6px 36px 6px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);font-size:16px;font-weight:600;cursor:pointer}
 .wrap{max-width:980px;margin:0 auto;padding:18px max(4vw,12px) 48px}
 .muted{color:var(--mute)}.small{font-size:14px}
@@ -47,9 +63,10 @@ body.locked{overflow:hidden}
 .back{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--ink);text-decoration:none}
 .foot{margin-top:28px;font-size:14px;color:var(--mute)}
 </style>
-<nav id="nav"><b>4253Z Scouting</b>
- <label class="small muted" for="navSel">Go to</label>
- <select id="navSel"><option value="home">Home</option><option value="whiteboard">Whiteboard</option></select>
+<nav id="nav"><b>Raid Zero</b>
+ <div class="sq" id="sqSw" role="group" aria-label="Team" hidden><button data-sq="4253Z" aria-pressed="false">4253Z</button><button data-sq="4253S" aria-pressed="false">4253S</button></div>
+ <label class="small muted goto" for="navSel">Go to</label>
+ <select id="navSel" aria-label="Go to"><option value="home">Home</option><option value="whiteboard">Whiteboard</option></select>
 </nav>
 
 <div id="v-home" class="view">
@@ -93,7 +110,7 @@ body.locked{overflow:hidden}
   <form id="hAddForm" hidden style="display:flex;gap:8px;flex-wrap:wrap"><input id="hAddIn" placeholder="e.g. 4253S" aria-label="Team number" autocomplete="off"><button class="btn">Add</button></form>
  </div>
  <p class="small muted" id="hAddMsg"></p>
- <h2 class="sec">4253Z's season</h2>
+ <h2 class="sec" id="hSeason">4253Z's season</h2>
  <div id="hEvents"></div>
  <p class="foot" id="hFoot"></p>
 </div>
@@ -324,16 +341,20 @@ const SAMPLE={id:'s1',name:'Example: red opening (sample)',at:Date.now(),s:[{kin
 
 const norm=v=>Array.isArray(v)?{s:v,r:[]}:{s:(v&&v.s)||[],r:(v&&v.r)||[]};
 const opt=Object.assign({mode:'draw',fade:5,arrow:false,color:'#d8352b',size:2},LS.get('vwb.opt',{}));
-let saved=LS.get('vwb.saved',null),first=!saved;
-if(first){saved=[SAMPLE];LS.set('vwb.saved',saved)}
+const SQ=(()=>{try{const q=JSON.parse(localStorage.getItem('sc.squad')||'""');return q==='4253S'?'4253S':'4253Z'}catch(e){return'4253Z'}})();
+const K=k=>k+'.'+SQ;
+try{if(SQ==='4253Z'&&localStorage.getItem('vwb.saved')!=null&&localStorage.getItem(K('vwb.saved'))==null){for(const k of['vwb.saved','vwb.cur','vwb.on']){const v=localStorage.getItem(k);if(v!=null)localStorage.setItem(K(k),v)}}
+ for(const k of['vwb.saved','vwb.cur','vwb.on'])localStorage.removeItem(k)}catch(e){}
+let saved=LS.get(K('vwb.saved'),null),first=!saved;
+if(first){saved=[SAMPLE];LS.set(K('vwb.saved'),saved)}
 saved=saved.map(x=>x.strokes?{id:x.id,name:x.name,at:x.at,s:x.strokes,r:[]}:x);
-let st=norm(LS.get('vwb.cur',first?{s:clone(SAMPLE.s),r:clone(SAMPLE.r)}:null));
-let onBoard=LS.get('vwb.on',first?'s1':null);
+let st=norm(LS.get(K('vwb.cur'),first?{s:clone(SAMPLE.s),r:clone(SAMPLE.r)}:null));
+let onBoard=LS.get(K('vwb.on'),first?'s1':null);
 let undo=[],redo=[],fades=[],cur=null,W=0,raf=0;
 
 function tell(m){say.textContent=m;clearTimeout(tell.t);tell.t=setTimeout(()=>say.textContent='',3500)}
 function snap(){undo.push(JSON.stringify(st));if(undo.length>150)undo.shift();redo=[]}
-function save(){LS.set('vwb.cur',st);LS.set('vwb.on',onBoard)}
+function save(){LS.set(K('vwb.cur'),st);LS.set(K('vwb.on'),onBoard)}
 function after(){save();renderTags();renderBots();draw();sync();renderList()}
 function sync(){$('#bUndo').disabled=!undo.length;$('#bRedo').disabled=!redo.length;$('#bClear').disabled=!st.s.length&&!st.r.length}
 
@@ -490,22 +511,22 @@ $('#saveForm').addEventListener('submit',e=>{e.preventDefault();const name=$('#s
  const ex=saved.find(x=>x.name.toLowerCase()===name.toLowerCase()),data=clone(st);
  if(ex){ex.s=data.s;ex.r=data.r;ex.at=Date.now();onBoard=ex.id;tell('Updated "'+name+'".')}
  else{const id='s'+Date.now();saved.unshift({id,name,at:Date.now(),s:data.s,r:data.r});onBoard=id;tell('Saved "'+name+'".')}
- if(!LS.set('vwb.saved',saved))tell('Could not save: browser storage is full or blocked.');
+ if(!LS.set(K('vwb.saved'),saved))tell('Could not save: browser storage is full or blocked.');
  box.hidden=true;after();teamPush(saved.find(x=>x.id===onBoard))});
 
 /* team sharing: saved strategies sync through the team code */
 let tSince=null,syncing=false,tSync=0;
-function shareUI(){const T=window.VXSB,on=!!(T&&T.code());$('#wbShare').textContent=on?(teamSync.ok===false?'Team code set, but the team server can\'t be reached here. Saving on this device.':'Shared with your team. Saved plays sync for everyone with the code.'):'Saved in this browser only. Enter the team code to share plays with your team.';$('#wbJoin').hidden=on||!T}
-function teamPush(x){const T=window.VXSB;if(!x||!T||!T.code())return;T.rpc('strat_save',{code:T.code(),sid:x.id,sname:x.name,sdata:{s:x.s,r:x.r}}).then(()=>{x.sh=true;LS.set('vwb.saved',saved);teamSync.ok=true;shareUI()}).catch(e=>{if(e.bad)T.lost();else{teamSync.ok=false;shareUI()}})}
+function shareUI(){const T=window.VXSB,on=!!(T&&T.code());$('#wbShare').textContent=on?(teamSync.ok===false?'Team code set, but the team server can\'t be reached here. Saving on this device.':SQ+' plays: saved plays sync for '+SQ+' only. The other team can\'t see them.'):'Saved in this browser only. Enter the team code to share plays with your team.';$('#wbJoin').hidden=on||!T}
+function teamPush(x){const T=window.VXSB;if(!x||!T||!T.code())return;T.rpc('strat_save',{code:T.code(),squad:SQ,pw:T.zpw()||null,sid:x.id,sname:x.name,sdata:{s:x.s,r:x.r}}).then(()=>{x.sh=true;LS.set(K('vwb.saved'),saved);teamSync.ok=true;shareUI()}).catch(e=>{if(e.bad)T.lost();else if(e.badSquad)T.lostSquad();else{teamSync.ok=false;shareUI()}})}
 async function teamSync(){const T=window.VXSB;if(!T||!T.code()||syncing)return;syncing=true;
- try{const rows=await T.rpc('strat_list',{code:T.code(),since:tSince});let ch=false;
+ try{const rows=await T.rpc('strat_list',{code:T.code(),squad:SQ,pw:T.zpw()||null,since:tSince});let ch=false;
   if(tSince===null){for(const x of saved)if(!x.sh&&x.id!=='s1')teamPush(x)}
   for(const r of rows||[]){const i=saved.findIndex(x=>x.id===r.id);
    if(r.deleted){if(i>=0){saved.splice(i,1);if(onBoard===r.id)onBoard=null;ch=true}}
    else{const v={id:r.id,name:r.name,at:Date.parse(r.updated_at)||Date.now(),s:(r.data&&r.data.s)||[],r:(r.data&&r.data.r)||[],sh:true};if(i>=0)saved[i]=v;else saved.unshift(v);ch=true}
    if(!tSince||r.updated_at>tSince)tSince=r.updated_at}
-  if(ch){saved.sort((a,b)=>b.at-a.at);LS.set('vwb.saved',saved);renderList()}teamSync.ok=true}
- catch(e){if(e.bad)T.lost();else teamSync.ok=false}
+  if(ch){saved.sort((a,b)=>b.at-a.at);LS.set(K('vwb.saved'),saved);renderList()}teamSync.ok=true}
+ catch(e){if(e.bad)T.lost();else if(e.badSquad)T.lostSquad();else teamSync.ok=false}
  syncing=false;shareUI()}
 function startSync(){tSince=null;clearInterval(tSync);shareUI();if(window.VXSB&&window.VXSB.code()){teamSync();tSync=setInterval(()=>{if(!document.hidden)teamSync()},8000)}}
 window.addEventListener('vx-code',startSync);
@@ -524,8 +545,8 @@ function renderList(){const ul=$('#list');ul.textContent='';
   b.addEventListener('click',()=>{snap();st=norm(clone(s));fades=[];onBoard=s.id;closePop();after();tell('Loaded "'+s.name+'". Undo to go back.');board.scrollIntoView({block:'nearest',behavior:'smooth'})});
   const d=mk('button','del','Delete');d.setAttribute('aria-label','Delete '+s.name);
   d.addEventListener('click',()=>{if(!d.classList.contains('arm')){d.classList.add('arm');d.textContent='Sure?';setTimeout(()=>{d.classList.remove('arm');d.textContent='Delete'},3000);return}
-   saved=saved.filter(x=>x.id!==s.id);if(onBoard===s.id)onBoard=null;LS.set('vwb.saved',saved);after();tell('Deleted "'+s.name+'".');
-   const T=window.VXSB;if(T&&T.code()&&s.sh)T.rpc('strat_delete',{code:T.code(),sid:s.id}).catch(e=>{if(e.bad)T.lost()})});
+   saved=saved.filter(x=>x.id!==s.id);if(onBoard===s.id)onBoard=null;LS.set(K('vwb.saved'),saved);after();tell('Deleted "'+s.name+'".');
+   const T=window.VXSB;if(T&&T.code()&&s.sh)T.rpc('strat_delete',{code:T.code(),squad:SQ,pw:T.zpw()||null,sid:s.id}).catch(e=>{if(e.bad)T.lost();else if(e.badSquad)T.lostSquad()})});
   li.append(b,d);ul.append(li)}}
 
 /* pen options */
@@ -579,7 +600,8 @@ function matchRow(m,t){const rw=played(m)&&m[6]>m[7],bw=played(m)&&m[7]>m[6];
  return '<div class="mr"><span class="lb">'+esc(label(m))+'</span><div class="side r red'+(rw?' win':'')+'"><span>'+alliance(m[4],t)+'</span><span>'+(played(m)?m[6]:'')+'</span></div><div class="side b blue'+(bw?' win':'')+'"><span>'+alliance(m[5],t)+'</span><span>'+(played(m)?m[7]:'')+'</span></div></div>'}
 
 /* ---------- home ---------- */
-let follow=store.get('sc.follow',['4253Z']);
+const MYN=(()=>{const q=store.get('sc.squad','');return q==='4253S'?'4253S':'4253Z'})();
+let follow=store.get('sc.follow',[MYN]);follow=[MYN,...follow.filter(x=>x!==MYN)];
 function card(t,removable){
  const up=upcoming(t)[0],rs=R(t).filter(r=>r[2]+r[3]+r[4]>0),last=rs[0],o=O(t);
  const target=up!=null?up:last?last[0]:null;
@@ -664,7 +686,7 @@ function legacy(id){let best=null;const re=new RegExp('^([0-9]+|season)_'+id.rep
  return best}
 const getS=id=>scout[id]||(mode==='local'?store.get('sc.'+id,null):null)||(mode!=='sb'?legacy(id):null)||{};
 async function rpc(fn,body){const r=await fetch(SB+fn,{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});
- if(!r.ok){const t=await r.text();const e=new Error(t);e.bad=/bad team code/.test(t);throw e}const t=await r.text();return t?JSON.parse(t):null}
+ if(!r.ok){const t=await r.text();const e=new Error(t);e.bad=/bad team code/.test(t);e.badSquad=/bad squad password/.test(t);throw e}const t=await r.text();return t?JSON.parse(t):null}
 function merge(base,patch){const b=JSON.parse(JSON.stringify(base||{}));for(const[k,v]of Object.entries(patch)){if(v&&typeof v==='object'&&!Array.isArray(v))b[k]=Object.assign(b[k]||{},v);else b[k]=v}return b}
 const chains={};
 function queue(id,fn){chains[id]=(chains[id]||Promise.resolve()).then(fn);return chains[id]}
@@ -696,13 +718,26 @@ const timers={};
 $('#tBody').addEventListener('input',e=>{const ta=e.target.closest('textarea[data-n]');if(!ta||readOnly)return;const id=sid(),k=ta.dataset.n;clearTimeout(timers[id+k]);timers[id+k]=setTimeout(()=>writeS(id,{n:{[k]:ta.value}}),800)});
 const scoutOpen=()=>!$('#v-team').hidden&&tTab==='scout';
 function refresh(){if(scoutOpen()&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('textarea,input')))renderScout();else paintNote()}
-function lostCode(){code='';store.set('sc.code','');clearInterval(poll);if(mode!=='claude'){mode='needcode';showGate()}if(scoutOpen())renderScout();window.dispatchEvent(new Event('vx-code'))}
-window.VXSB={code:()=>code,rpc,lost:()=>lostCode(),join:c=>rpc('scout_check',{code:c}).then(ok=>{if(ok===true){code=c;store.set('sc.code',c);if(mode!=='claude')startSb();window.dispatchEvent(new Event('vx-code'))}return ok===true})};
-function showGate(){if(window.claude)return;$('#gate').hidden=false;document.body.classList.add('locked');$('#gIn').focus()}
+function lostCode(){code='';store.set('sc.code','');clearInterval(poll);if(mode!=='claude'){mode='needcode';stage('code')}if(scoutOpen())renderScout();window.dispatchEvent(new Event('vx-code'))}
+window.VXSB={code:()=>code,squad:()=>squad,zpw:()=>zpw,lostSquad:()=>lostSquad(),rpc,lost:()=>lostCode(),join:c=>rpc('scout_check',{code:c}).then(ok=>{if(ok===true){code=c;store.set('sc.code',c);if(mode!=='claude')startSb();window.dispatchEvent(new Event('vx-code'))}return ok===true})};
+const SQS=['4253Z','4253S'];
+let squad=store.get('sc.squad',''),zpw=store.get('sc.zpw',''),switching=false;
+function showGate(){if(window.claude)return;$('#gate').hidden=false;document.body.classList.add('locked')}
+function stage(n){for(const[id,k]of[['#gForm','code'],['#gPick','pick'],['#gZ','z']])$(id).hidden=k!==n;$('#gMsg').textContent='';$('#gZMsg').textContent='';showGate();const f={code:'#gIn',z:'#gZIn'}[n];if(f)setTimeout(()=>{$(f).value='';$(f).focus()},50)}
+function needStage(){if(!code)return'code';if(!SQS.includes(squad))return'pick';if(squad==='4253Z'&&!zpw)return'z';return null}
+function initGate(){if(window.claude)return;const n=needStage();if(n)stage(n);else hideGate()}
+function setSquad(q,pw){store.set('sc.squad',q);store.set('sc.zpw',q==='4253Z'?pw:'');location.reload()}
+function lostSquad(){zpw='';store.set('sc.zpw','');if(squad==='4253Z'&&!window.claude)stage('z')}
+$('#gPick').addEventListener('click',e=>{const b=e.target.closest('[data-sq]');if(!b)return;if(b.dataset.sq==='4253S')setSquad('4253S','');else stage('z')});
+$('#gZ').addEventListener('submit',e=>{e.preventDefault();const pw=$('#gZIn').value,m=$('#gZMsg');if(!pw){m.textContent='Type the 4253Z password.';return}m.textContent='Checking…';
+ rpc('squad_check',{code,squad:'4253Z',pw}).then(ok=>{if(ok===true)setSquad('4253Z',pw);else m.textContent='Wrong 4253Z password.'}).catch(e=>{if(e.bad)lostCode();else m.textContent='Can\'t reach the team server. Check your connection and try again.'})});
+$('#gBack').addEventListener('click',()=>{if(switching&&squad==='4253S'){switching=false;hideGate()}else stage('pick')});
+$('#sqSw').addEventListener('click',e=>{const b=e.target.closest('[data-sq]');if(!b||b.dataset.sq===squad)return;if(b.dataset.sq==='4253S')setSquad('4253S','');else{switching=true;stage('z')}});
+if(!window.claude){$('#sqSw').hidden=false;$('#sqSw').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sq===squad))}
 function hideGate(){$('#gate').hidden=true;document.body.classList.remove('locked')}
 $('#gForm').addEventListener('submit',e=>{e.preventDefault();const c=$('#gIn').value.trim(),m=$('#gMsg');if(!c){m.textContent='Type the team code first.';return}m.textContent='Checking…';
- window.VXSB.join(c).then(ok=>{if(ok){m.textContent='';hideGate()}else m.textContent='That code isn\'t right. Ask your team captain.'}).catch(()=>{m.textContent='Can\'t reach the team server. Check your connection and try again.'})});
-if(!$('#gate').hidden)setTimeout(()=>$('#gIn').focus(),50);
+ window.VXSB.join(c).then(ok=>{if(ok){m.textContent='';initGate()}else m.textContent='That code isn\'t right. Ask your team captain.'}).catch(()=>{m.textContent='Can\'t reach the team server. Check your connection and try again.'})});
+initGate();
 window.dispatchEvent(new Event('vx-code'));
 async function pull(){try{const rows=await rpc('scout_list',{code,since});for(const x of rows||[]){scout[x.id]=x.data;hasImg[x.id]=x.has_img;if(x.has_img)delete imgCache[x.id+"?"];if(!since||x.updated_at>since)since=x.updated_at}
   if(mode!=='sb'){mode='sb';sNote='Shared with your team'}if(rows&&rows.length)refresh();else if(mode==='sb')paintNote()}
@@ -727,9 +762,9 @@ window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#event'))
 $('#navSel').addEventListener('change',e=>{location.hash=e.target.value});
 
 /* stale-page guard: GitHub Pages and phone browsers cache the page for a while; reload once when a newer build is live */
-const APPV='2026-12-06.6';
+const APPV='2026-12-06.7';
 if(location.protocol.startsWith('http')&&!window.claude){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{if(t&&!t.includes(APPV)){let n=0;try{n=+sessionStorage.getItem('vx.rl')||0}catch(e){}if(n<1){try{sessionStorage.setItem('vx.rl',n+1)}catch(e){}location.reload()}}}).catch(()=>{})}
-fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;D.T.forEach((x,i)=>{if(!(x[0]in numIx))numIx[x[0]]=i});D.E.forEach((E,k)=>evIx[E[0]]=k);ME=numIx['4253Z'];route()})
+fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;D.T.forEach((x,i)=>{if(!(x[0]in numIx))numIx[x[0]]=i});D.E.forEach((E,k)=>evIx[E[0]]=k);ME=numIx[MYN];$('#hTeam').textContent=MYN;$('#hSeason').textContent=MYN+"'s season";route()})
  .catch(()=>{$('#hCards').innerHTML='<p class="muted">Couldn\'t load the event data file. Reload the page.</p>'});
 route();
 }
