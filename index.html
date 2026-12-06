@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>4253Z Scouting</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: drive coach's clipboard, quick and loud
+   IDEA: a pit scouting binder: team cards, match sheets, a dry-erase field mat
+   PICTURE: the upcoming-event card on Home; the field on the Whiteboard
+   COLOUR+TYPE: turf green headers from the plan, alliance red/blue; Fredoka titles, Figtree UI
+   LAYOUT: one column on phones; dropdown nav at the very top */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f2,#111411);--card:light-dark(#fff,#1a1f1a);--ink:light-dark(#121612,#eef2ec);--mute:light-dark(#596257,#9ba696);--line:light-dark(#dce1d8,#2d342c);--green:light-dark(#7bab74,#355f31);--gink:light-dark(#0d180c,#ecf6e9);--soft:light-dark(#eef3ec,#222a21);--focus:#2a6be0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+[hidden]{display:none!important}
+button{transition:transform .1s ease-out}button:active:not(:disabled){transform:scale(.97)}
+::selection{background:color-mix(in srgb,var(--green) 55%,transparent)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#nav{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:8px max(4vw,12px);background:var(--card);border-bottom:1px solid var(--line)}
+#nav b{font:600 18px/1 Fredoka,Figtree,sans-serif;margin-right:auto}
+#nav select{min-height:44px;padding:6px 36px 6px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);font-size:16px;font-weight:600;cursor:pointer}
+.wrap{max-width:980px;margin:0 auto;padding:18px max(4vw,12px) 48px}
+.muted{color:var(--mute)}.small{font-size:14px}
+.tabs{display:flex;gap:2px;margin:6px 0 18px;overflow-x:auto;border-bottom:1px solid var(--line)}
+.tabs button{min-height:44px;padding:8px 14px;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;background:none;font-weight:700;color:var(--mute);cursor:pointer;white-space:nowrap}.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.red{color:#d8352b}.blue{color:#2a6be0}
+.back{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--ink);text-decoration:none}
+.foot{margin-top:28px;font-size:14px;color:var(--mute)}
+</style>
+<nav id="nav"><b>4253Z Scouting</b>
+ <label class="small muted" for="navSel">Go to</label>
+ <select id="navSel"><option value="home">Home</option><option value="whiteboard">Whiteboard</option></select>
+</nav>
+
+<div id="v-home" class="view">
+<style>
+.hero{font:600 clamp(40px,9vw,56px)/1 Fredoka,Figtree,sans-serif;margin:6px 0 16px}
+.search{width:100%;min-height:48px;padding:10px 14px;border:1.5px solid var(--line);border-radius:6px;background:var(--card);font-size:16px}
+.sec{font:600 22px/1.1 Fredoka,Figtree,sans-serif;margin:26px 0 10px}
+.tc{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px;cursor:pointer;margin-bottom:14px;position:relative}
+.tc:hover{border-color:var(--ink)}
+.tc .top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start}
+.tc h3{margin:0;font:700 20px/1.2 Figtree,sans-serif}
+.tc .rk{font:700 20px/1 Figtree,sans-serif;white-space:nowrap}
+.tc .rk small{font-size:13px;color:var(--mute);font-weight:600;display:block;text-align:right;margin-top:4px}
+.tc .ml{margin:12px 0 0;font-weight:700}
+.al{display:flex;flex-wrap:wrap;gap:4px 14px;font-weight:700;font-size:17px;margin-top:4px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px;border-top:1px solid var(--line)}
+.nums div{padding:10px 12px 0}.nums div+div{border-left:1px solid var(--line)}.nums div:first-child{padding-left:0}
+.nums span{display:block;font-size:12px;font-weight:700;color:var(--mute)}
+.nums strong{font-size:24px;font-variant-numeric:tabular-nums}
+.tc .x{position:absolute;top:8px;right:8px;width:36px;height:36px;border:0;background:none;font-size:22px;color:var(--mute);cursor:pointer;border-radius:4px}
+.addT{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.addT button.big{font:600 26px/1 Fredoka,Figtree,sans-serif;background:none;border:0;padding:8px 0;cursor:pointer;color:var(--ink)}
+.addT input{min-height:44px;width:150px;padding:8px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--card);font-size:16px}
+.ev{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center;width:100%;text-align:left;padding:12px;border:0;border-top:1px solid var(--line);background:none;cursor:pointer}
+.ev:hover{background:var(--soft)}
+.ev time{font-weight:700;font-size:14px;white-space:nowrap;min-width:74px}
+.ev .nm{font-weight:600}
+.ev .meta{grid-column:2;font-size:13px;color:var(--mute)}
+.chip{font-size:13px;font-weight:800;color:light-dark(#3c6b35,#9ccf93);margin-left:8px;white-space:nowrap}
+</style>
+<header><h1>Home</h1></header>
+<div class="wrap">
+ <div class="hero" id="hTeam">4253Z</div>
+ <label class="small muted" for="hSearch">Search events</label>
+ <input id="hSearch" class="search" type="search" placeholder="Event name, city or code (e.g. PAS, Formosa)" autocomplete="off">
+ <div id="hResults"></div>
+ <h2 class="sec">Upcoming events</h2>
+ <div id="hCards"><p class="muted">Loading event data…</p></div>
+ <div class="addT">
+  <button class="big" id="hAddBtn" aria-expanded="false">Add team +</button>
+  <form id="hAddForm" hidden style="display:flex;gap:8px;flex-wrap:wrap"><input id="hAddIn" placeholder="e.g. 4253S" aria-label="Team number" autocomplete="off"><button class="btn">Add</button></form>
+ </div>
+ <p class="small muted" id="hAddMsg"></p>
+ <h2 class="sec">4253Z's season</h2>
+ <div id="hEvents"></div>
+ <p class="foot" id="hFoot"></p>
+</div>
+</div>
+
+<div id="v-event" class="view" hidden>
+<style>
+.eh{margin:4px 0 6px;font:600 clamp(24px,5vw,34px)/1.15 Fredoka,Figtree,sans-serif;text-wrap:balance}
+.tr{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;text-align:left;padding:12px 6px;border:0;border-top:1px solid var(--line);background:none;cursor:pointer}
+.tr:hover{background:var(--soft)}
+.tr .n{font-weight:800;font-size:18px}
+.tr .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tr .org{grid-column:2;font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tr .st{grid-row:1/3;grid-column:3;text-align:right;font-weight:700;white-space:nowrap}
+.tr .st small{display:block;font-size:12px;color:var(--mute);font-weight:600}
+.tr.me{background:color-mix(in srgb,var(--green) 18%,transparent)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.ctl select,.ctl input{min-height:44px;padding:6px 10px;border:1.5px solid var(--line);border-radius:6px;background:var(--card);font-size:16px}
+.ctl input{flex:1 1 160px}
+.mr{display:grid;grid-template-columns:62px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;padding:10px 4px;border-top:1px solid var(--line)}
+.mr .lb{font-weight:800;font-size:14px}
+.mr .side{display:flex;justify-content:space-between;gap:6px;padding:6px 10px;border-radius:3px;font-weight:700;font-size:15px}
+.mr .side.r{background:color-mix(in srgb,#d8352b 14%,transparent)}.mr .side.b{background:color-mix(in srgb,#2a6be0 14%,transparent)}
+.mr .side.win{outline:2px solid currentColor}
+.mr .side span:last-child{font-variant-numeric:tabular-nums}
+.mr a{text-decoration:none}.mr a:hover{text-decoration:underline}.mr .me{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;font-weight:800}
+.eg{font:600 18px/1.2 Fredoka,Figtree,sans-serif;margin:20px 0 6px}
+</style>
+<header><h1>Event</h1></header>
+<div class="wrap">
+ <a class="back" href="#home">← Home</a>
+ <h2 class="eh" id="eName"></h2>
+ <p class="muted" id="eMeta"></p>
+ <div class="tabs" role="tablist" id="eTabs"><button role="tab" data-t="teams" aria-selected="true">Teams</button><button role="tab" data-t="matches" aria-selected="false">Matches</button></div>
+ <div id="eBody"></div>
+</div>
+</div>
+
+<div id="v-team" class="view" hidden>
+<style>
+.th{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;margin:2px 0 8px}
+.th .num{font:600 clamp(40px,9vw,56px)/1 Fredoka,Figtree,sans-serif}
+.th .who{padding-bottom:6px}
+.th .who strong{display:block;font-size:18px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-bottom:22px;border-top:1px solid var(--line)}
+.tile{padding:12px 14px 12px 0;border-bottom:1px solid var(--line)}
+.tile span{display:block;font-size:13px;font-weight:700;color:var(--mute)}
+.tile strong{display:block;font-size:clamp(24px,5vw,30px);line-height:1.15}
+.tile em{font-style:normal;font-size:13px;color:var(--mute)}
+table.tb{width:100%;border-collapse:collapse;font-size:15px}
+.tb th,.tb td{padding:9px 6px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+.tb th{font-size:13px;color:var(--mute);border-top:0}
+.tb th:first-child,.tb td:first-child{text-align:left;white-space:normal}
+.scroll{overflow-x:auto}
+.sc{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:18px;align-items:start;margin-bottom:8px}
+.ph{aspect-ratio:1;border-radius:4px;background:var(--soft) center/cover no-repeat;display:grid;place-items:center;color:var(--mute);font-weight:600;text-align:center;padding:10px;border:1.5px dashed var(--line)}
+.ph.has{border-style:solid}
+.cat{padding:14px 0;border-top:1px solid var(--line)}
+.cat .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.cat h4{margin:0;width:92px;font-size:17px}
+.bub{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;flex:1 1 220px;max-width:340px}
+.bub button{height:28px;min-width:0;border-radius:2px;border:0;background:light-dark(#dfe2dc,#363d35);cursor:pointer;padding:0;font-size:0;transition:background-color .15s ease-out}
+.bub button:first-child{border-radius:4px 2px 2px 4px}.bub button:last-child{border-radius:2px 4px 4px 2px}
+.bub button:hover{background:light-dark(#c9cdc5,#4a5249)}.bub button:active{transform:none}
+.cat .lvl{font-weight:800;min-width:34px}
+.cat textarea{width:100%;margin-top:10px;min-height:52px;padding:8px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--card);font:16px/1.4 Figtree,sans-serif;resize:vertical}
+.ovr{font-weight:800;font-size:18px}
+@media(max-width:600px){.sc{grid-template-columns:1fr}.ph{max-width:220px}.bub{max-width:none}.cat h4{width:auto;flex:1 0 100%}}
+</style>
+<header><h1 id="tHead">Team</h1></header>
+<div class="wrap">
+ <a class="back" id="tBack" href="#home">← Back</a>
+ <div class="th"><div class="num" id="tNum"></div><div class="who"><strong id="tName"></strong><span class="muted small" id="tOrg"></span></div></div>
+ <div class="tabs" role="tablist" id="tTabs"><button role="tab" data-t="stats" aria-selected="true">Stats</button><button role="tab" data-t="matches" aria-selected="false">Matches</button><button role="tab" data-t="scout" aria-selected="false">Scouting</button></div>
+ <div id="tBody"></div>
+</div>
+</div>
+
+<div id="v-wb" class="view" hidden>
+
+
+<style>
+header{background:var(--green);color:var(--gink);padding:18px max(5vw,16px) 16px;text-align:center}
+header h1{margin:0;font:600 clamp(34px,7vw,48px)/1.05 Fredoka,Figtree,sans-serif}
+header p{margin:4px 0 0;font-size:15px;opacity:.85}
+.app{max-width:1180px;margin:0 auto;padding:18px max(4vw,12px) 40px;display:grid;gap:18px}
+@media(min-width:900px){.app{grid-template-columns:minmax(0,1fr) 360px;align-items:start}.side{position:sticky;top:16px}}
+</style>
+<header><h1>Whiteboard</h1><p>VEX V5 Override strategy board</p></header>
+
+<main class="app">
+<section id="stage">
+<style>
+#stage{position:relative}
+#board{position:relative;width:100%;max-width:720px;margin:0 auto;aspect-ratio:1;border-radius:6px;overflow:hidden;background:#fff center/cover no-repeat;box-shadow:0 1px 0 var(--line),0 10px 30px rgba(0,0,0,.18);container-type:inline-size}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#bots,#tags{position:absolute;inset:0;pointer-events:none}
+.bot{position:absolute;width:12%;aspect-ratio:1;translate:-50% -50%;pointer-events:auto;touch-action:none;cursor:grab;border-radius:8%;border:2px solid rgba(0,0,0,.7);box-shadow:0 3px 8px rgba(0,0,0,.45);display:grid;place-items:center;color:#fff;font:700 max(10px,2.8cqw)/1 Figtree,sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.6);user-select:none}
+.bot.red{background:rgba(216,53,43,.88)}.bot.blue{background:rgba(42,107,224,.88)}
+.bot::before{content:"";position:absolute;top:6%;left:20%;right:20%;height:10%;border-radius:3px;background:#fff;opacity:.9}
+.bot.drag{cursor:grabbing;box-shadow:0 8px 18px rgba(0,0,0,.5)}
+.tag{position:absolute;display:flex;align-items:center;gap:4px;transform:translate(-14px,-50%);pointer-events:auto}
+.tag.flip{flex-direction:row-reverse;transform:translate(calc(-100% + 14px),-50%)}
+.tag button{flex:none;width:30px;height:30px;padding:0;border-radius:4px;display:grid;place-items:center;font-size:15px;font-weight:700;color:#fff;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5);cursor:pointer}
+.tag button.dk{color:#111}
+.tag input{max-width:150px;font-size:16px;padding:2px 7px;border:1.5px solid rgba(0,0,0,.35);border-radius:3px;background:rgba(255,255,255,.92);color:#111}
+.tag input::placeholder{color:#777}
+.bar{display:flex;justify-content:center;gap:clamp(2px,1.5vw,14px);margin:14px auto 0;max-width:720px}
+.bar button{flex:1 1 0;max-width:96px;min-height:64px;display:grid;justify-items:center;gap:2px;padding:8px 2px;border:0;border-radius:6px;background:transparent;cursor:pointer;font-size:13px;font-weight:600;color:var(--mute)}
+.bar button svg{width:32px;height:32px;stroke:var(--ink);stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.bar button:hover{background:var(--soft)}
+.bar button[aria-pressed=true]{background:var(--soft);color:var(--ink)}
+.bar button:disabled{opacity:.35;cursor:default;background:none}
+#say{min-height:22px;text-align:center;font-size:14px;color:var(--mute);margin-top:6px}
+#pop{position:absolute;z-index:20;width:260px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;box-shadow:0 14px 40px rgba(0,0,0,.3)}
+#pop h3{margin:0 0 8px;font:600 19px/1.1 Fredoka,Figtree,sans-serif;display:flex;justify-content:space-between;align-items:center}
+#pop h3 button{min-width:36px;min-height:36px;border:0;background:none;font-size:22px;cursor:pointer;color:var(--mute)}
+#pop .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+#pop .row>span{font-size:13px;font-weight:700;color:var(--mute);width:100%}
+#pop input[type=number],#pop input[type=text]{min-height:44px;padding:6px 10px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);font-size:16px}
+#pop input[type=number]{width:70px;text-align:center}
+#pop input[type=text]{flex:1}
+.pb{min-height:44px;min-width:44px;padding:6px 10px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer;font-weight:600}
+.pb[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.pb.warn{border-color:#d8352b;color:#d8352b;width:100%}
+#pop .sw{width:40px;height:40px;min-height:0;border-radius:4px;border:3px solid var(--line);cursor:pointer}
+#pop .sw[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 3px var(--bg) inset}
+</style>
+<div id="board" aria-label="Field whiteboard"><canvas id="cv"></canvas><div id="bots"></div><div id="tags"></div></div>
+<div class="bar">
+ <button id="bPen" aria-pressed="true" aria-controls="pen"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></svg>Pen</button>
+ <button id="bBot" title="Add an 18 x 18 robot"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 7.5h8M12 11v6M9 14h6"/></svg>Robot</button>
+ <button id="bUndo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>Undo</button>
+ <button id="bRedo" title="Redo (Ctrl+Shift+Z)"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg>Redo</button>
+ <button id="bClear" title="Clear everything (undoable)"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>Clear</button>
+ <button id="bSave" aria-controls="saveBox"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Save</button>
+</div>
+<div id="say" aria-live="polite"></div>
+<div id="pop" hidden role="dialog"></div>
+</section>
+
+<aside class="side">
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:16px}
+.card h2{margin:0 0 10px;font:600 22px/1.1 Fredoka,Figtree,sans-serif}
+.lab{font-size:13px;font-weight:700;color:var(--mute);margin:12px 0 6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 auto;min-height:44px;padding:6px 10px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer;font-size:15px;font-weight:600}
+.seg button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.sw{width:44px;height:44px;flex:none!important;border-radius:4px!important;border:3px solid var(--line)!important}
+.sw[aria-pressed=true]{border-color:var(--ink)!important;box-shadow:0 0 0 3px var(--bg) inset}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:#2a6be0}
+.hint{font-size:14px;color:var(--mute);margin:8px 0 0}
+#saveBox form{display:flex;gap:8px;flex-wrap:wrap}
+#saveBox input{flex:1 1 160px;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);font-size:16px}
+.btn{min-height:44px;padding:8px 16px;border-radius:6px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+ul#list{list-style:none;margin:0;padding:0}
+#list li{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:6px 0}
+#list li:first-child{border-top:0}
+.load{flex:1;text-align:left;background:none;border:0;padding:8px 4px;cursor:pointer;border-radius:4px;min-height:44px}
+.load:hover{background:var(--soft)}
+.load strong{display:block;font-size:17px}
+.load span{font-size:13px;color:var(--mute)}
+.load.on strong::after{content:" (on board)";font-weight:400;font-size:13px;color:var(--mute)}
+.del{min-height:44px;min-width:44px;border:1.5px solid var(--line);border-radius:6px;background:transparent;cursor:pointer;font-size:14px;font-weight:600;color:var(--mute)}
+.del.arm{border-color:#d8352b;color:#fff;background:#d8352b}
+.empty{color:var(--mute);font-size:15px;margin:0}
+.fld{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+</style>
+
+<div class="card" id="pen">
+ <h2>Pen</h2>
+ <div class="lab">Line type</div>
+ <div class="seg" id="mode">
+  <button data-v="draw">Normal</button><button data-v="fade">Disappearing</button><button data-v="num">Numbered</button>
+ </div>
+ <div id="fadeRow">
+  <div class="lab">Disappears after</div>
+  <div class="seg" id="fade"><button data-v="3">3 s</button><button data-v="5">5 s</button><button data-v="10">10 s</button></div>
+ </div>
+ <label class="chk"><input type="checkbox" id="arrow"> Straight lines with an arrow</label>
+ <div class="lab">Colour</div>
+ <div class="seg" id="color"></div>
+ <p class="hint" id="modeHint"></p>
+</div>
+
+<div class="card" id="saveBox" hidden>
+ <h2>Save strategy</h2>
+ <form id="saveForm"><input id="saveName" maxlength="40" placeholder="e.g. Blue alliance rush" aria-label="Strategy name" required><button class="btn">Save</button><button type="button" class="btn ghost" id="saveCancel">Cancel</button></form>
+</div>
+
+<div class="card">
+ <h2>Saved strategies</h2>
+ <ul id="list"></ul>
+ <p class="hint">Saved in this browser only, on this device.</p>
+</div>
+
+<div class="card">
+ <h2>Field image</h2>
+ <div class="fld"><label class="btn ghost" style="display:inline-flex;align-items:center;cursor:pointer">Change image<input type="file" id="fieldFile" accept="image/*" hidden></label><button class="btn ghost" id="fieldReset">Use default</button></div>
+ <p class="hint">Swap in a new field when the game or layout changes. Square images fit best.</p>
+</div>
+</aside>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s),mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const cv=$('#cv'),ctx=cv.getContext('2d'),board=$('#board'),tags=$('#tags'),bots=$('#bots'),say=$('#say'),pop=$('#pop'),stage=$('#stage');
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const COLORS=[['#d8352b','Red'],['#2a6be0','Blue'],['#f5c400','Yellow'],['#ffffff','White'],['#111111','Black']];
+const LIGHT=['#f5c400','#ffffff'];
+const SZ=.12; /* 18 in robot on a 12 ft field, scaled to this field image */
+const HINT={draw:'Normal lines stay until you undo or clear.',fade:'Disappearing lines fade on their own and are never saved. Good for explaining a play live.',num:'Each line gets a number. Tap the number to change it or the colour; type a note in the box.'};
+const SAMPLE={id:'s1',name:'Example: red opening (sample)',at:Date.now(),s:[{kind:'num',color:'#d8352b',size:2,arrow:true,pts:[[.09,.86],[.19,.67]],n:1,note:'Grab red 2'},{kind:'num',color:'#d8352b',size:2,arrow:true,pts:[[.22,.62],[.46,.52]],n:2,note:'Score center'},{kind:'draw',color:'#2a6be0',size:2,arrow:false,pts:[[.9,.2],[.86,.25],[.8,.3],[.74,.33],[.68,.37],[.62,.42]]}],r:[{id:'r1',x:.12,y:.8,c:'red',a:0,t:'4253Z'},{id:'r2',x:.88,y:.2,c:'blue',a:180,t:''}]};
+
+const norm=v=>Array.isArray(v)?{s:v,r:[]}:{s:(v&&v.s)||[],r:(v&&v.r)||[]};
+const opt=Object.assign({mode:'draw',fade:5,arrow:false,color:'#d8352b',size:2},LS.get('vwb.opt',{}));
+let saved=LS.get('vwb.saved',null),first=!saved;
+if(first){saved=[SAMPLE];LS.set('vwb.saved',saved)}
+saved=saved.map(x=>x.strokes?{id:x.id,name:x.name,at:x.at,s:x.strokes,r:[]}:x);
+let st=norm(LS.get('vwb.cur',first?{s:clone(SAMPLE.s),r:clone(SAMPLE.r)}:null));
+let onBoard=LS.get('vwb.on',first?'s1':null);
+let undo=[],redo=[],fades=[],cur=null,W=0,raf=0;
+
+function tell(m){say.textContent=m;clearTimeout(tell.t);tell.t=setTimeout(()=>say.textContent='',3500)}
+function snap(){undo.push(JSON.stringify(st));if(undo.length>150)undo.shift();redo=[]}
+function save(){LS.set('vwb.cur',st);LS.set('vwb.on',onBoard)}
+function after(){save();renderTags();renderBots();draw();sync();renderList()}
+function sync(){$('#bUndo').disabled=!undo.length;$('#bRedo').disabled=!redo.length;$('#bClear').disabled=!st.s.length&&!st.r.length}
+
+/* field image */
+const DEF='field.jpg';
+function setField(src){board.style.backgroundImage='url("'+src+'")'}
+setField(LS.get('vwb.field',DEF));
+$('#fieldFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{setField(r.result);tell(LS.set('vwb.field',r.result)?'Field image updated.':'Field image updated for now, but it is too big to remember next visit.')};r.readAsDataURL(f);e.target.value=''});
+$('#fieldReset').addEventListener('click',()=>{LS.del('vwb.field');setField(DEF);tell('Default field restored.')});
+
+/* sizing */
+function size(){W=board.clientWidth;const d=window.devicePixelRatio||1;cv.width=Math.round(W*d);cv.height=Math.round(W*d);ctx.setTransform(d,0,0,d,0,0);draw()}
+const ro=new ResizeObserver(size);ro.observe(board);
+
+/* drawing */
+function trace(pts){const P=pts.map(q=>[q[0]*W,q[1]*W]);ctx.beginPath();ctx.moveTo(P[0][0],P[0][1]);
+ if(P.length===1)ctx.lineTo(P[0][0]+.1,P[0][1]);
+ else if(P.length===2)ctx.lineTo(P[1][0],P[1][1]);
+ else{for(let i=1;i<P.length-1;i++){ctx.quadraticCurveTo(P[i][0],P[i][1],(P[i][0]+P[i+1][0])/2,(P[i][1]+P[i+1][1])/2)}ctx.lineTo(P[P.length-1][0],P[P.length-1][1])}
+ return P}
+function head(P,lw){const e=P[P.length-1],b=P[0],a=Math.atan2(e[1]-b[1],e[0]-b[0]),L=lw*3.4;
+ ctx.beginPath();ctx.moveTo(e[0]+Math.cos(a)*lw,e[1]+Math.sin(a)*lw);ctx.lineTo(e[0]-Math.cos(a-.45)*L,e[1]-Math.sin(a-.45)*L);ctx.lineTo(e[0]-Math.cos(a+.45)*L,e[1]-Math.sin(a+.45)*L);ctx.closePath()}
+function paint(s,alpha){if(!s.pts.length)return;const lw=Math.max(2.5,W*.0042*(s.size||2));
+ const pts=s.arrow?[s.pts[0],s.pts[s.pts.length-1]]:s.pts;
+ ctx.save();ctx.globalAlpha=alpha;ctx.lineCap='round';ctx.lineJoin='round';
+ const halo=LIGHT.includes(s.color)?'rgba(0,0,0,.55)':'rgba(255,255,255,.75)';
+ for(const [c,w] of [[halo,lw+3],[s.color,lw]]){const P=trace(pts);ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke();
+  if(s.arrow&&P.length>1){head(P,lw);ctx.fillStyle=c;ctx.strokeStyle=c;ctx.lineWidth=w-lw+1;ctx.fill();if(w>lw)ctx.stroke()}}
+ ctx.restore()}
+function draw(){if(!W)return;ctx.clearRect(0,0,W,W);for(const s of st.s)paint(s,1);
+ const now=performance.now();fades=fades.filter(f=>now-f.t<f.life*1000);
+ for(const f of fades)paint(f,Math.min(1,(f.life*1000-(now-f.t))/800));
+ if(cur)paint(cur,1);
+ if(fades.length&&!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})}
+
+function pt(e){const r=board.getBoundingClientRect();const c=v=>Math.min(1,Math.max(0,v));return[c((e.clientX-r.left)/r.width),c((e.clientY-r.top)/r.width)]}
+cv.addEventListener('pointerdown',e=>{if(e.button>0)return;closePop();cv.setPointerCapture(e.pointerId);cur={kind:opt.mode,color:opt.color,size:opt.size,arrow:opt.arrow,pts:[pt(e)]};draw()});
+cv.addEventListener('pointermove',e=>{if(!cur)return;const p=pt(e);
+ if(cur.arrow)cur.pts[1]=p;
+ else{const l=cur.pts[cur.pts.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])>.004)cur.pts.push(p)}
+ draw()});
+function end(){if(!cur)return;const s=cur;cur=null;
+ s.pts=s.pts.map(q=>[+q[0].toFixed(4),+q[1].toFixed(4)]);
+ if(s.arrow&&(s.pts.length<2||Math.hypot(s.pts[1][0]-s.pts[0][0],s.pts[1][1]-s.pts[0][1])<.015)){draw();return}
+ if(s.kind==='fade'){s.t=performance.now();s.life=opt.fade;fades.push(s);draw();return}
+ snap();
+ if(s.kind==='num'){s.n=st.s.reduce((m,x)=>x.kind==='num'?Math.max(m,x.n):m,0)+1;s.note=''}
+ st.s.push(s);after()}
+cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+
+/* popover */
+function closePop(){pop.hidden=true;pop.textContent='';pop.dataset.k=''}
+function place(anchor){const a=anchor.getBoundingClientRect(),g=stage.getBoundingClientRect(),pw=pop.offsetWidth,ph=pop.offsetHeight;
+ let x=a.left-g.left+a.width/2-pw/2;x=Math.max(4,Math.min(g.width-pw-4,x));
+ let y=a.bottom-g.top+8;if(y+ph>board.offsetHeight+80&&a.top-g.top-ph-8>0)y=a.top-g.top-ph-8;
+ pop.style.left=x+'px';pop.style.top=y+'px'}
+function shell(title,key){pop.textContent='';pop.dataset.k=key;const h=mk('h3',null,title),x=mk('button',null,'×');x.setAttribute('aria-label','Close');x.onclick=closePop;h.append(x);pop.append(h);pop.hidden=false;return h}
+function row(label){const r=mk('div','row');if(label)r.append(mk('span',null,label));pop.append(r);return r}
+function pbtn(txt,on,fn){const b=mk('button','pb',txt);if(on!=null)b.setAttribute('aria-pressed',on);b.onclick=fn;return b}
+document.addEventListener('pointerdown',e=>{if(!pop.hidden&&!pop.contains(e.target)&&!e.target.closest('.tag button,.bot,#bBot'))closePop()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePop()});
+
+function linePop(s,anchor){
+ const h=shell('Line '+s.n,'l');
+ const r1=row('Number');const num=mk('input');num.type='number';num.min=1;num.max=99;num.value=s.n;num.setAttribute('aria-label','Line number');
+ const setN=v=>{v=Math.max(1,Math.min(99,Math.round(+v)||s.n));if(v===s.n){num.value=v;return}snap();const o=st.s.find(x=>x!==s&&x.kind==='num'&&x.n===v);if(o)o.n=s.n;s.n=v;num.value=v;h.firstChild.textContent='Line '+v;after();tell(o?'Swapped with the old line '+v+'.':'Renumbered to '+v+'.')};
+ num.onchange=()=>setN(num.value);
+ r1.append(pbtn('−',null,()=>setN(s.n-1)),num,pbtn('+',null,()=>setN(s.n+1)));
+ const r2=row('Colour');
+ for(const [c,n] of COLORS){const b=mk('button','sw');b.style.background=c;b.setAttribute('aria-label',n);b.setAttribute('aria-pressed',c===s.color);
+  b.onclick=()=>{if(c===s.color)return;snap();s.color=c;r2.querySelectorAll('.sw').forEach(x=>x.setAttribute('aria-pressed',x===b));after()};r2.append(b)}
+ row().append(pbtn('Delete this line',null,()=>{snap();st.s=st.s.filter(x=>x!==s);closePop();after();tell('Line deleted. Undo brings it back.')}));
+ pop.lastChild.firstChild.classList.add('warn');
+ place(anchor)}
+
+function botPop(r,anchor){
+ shell('Robot','r');
+ const r1=row('Label');const t=mk('input');t.type='text';t.maxLength=8;t.value=r.t||'';t.placeholder='e.g. 4253Z';t.setAttribute('aria-label','Robot label');
+ t.onchange=()=>{const v=t.value.trim();if(v===(r.t||''))return;snap();r.t=v;after()};t.onkeydown=e=>{if(e.key==='Enter')t.blur()};r1.append(t);
+ const r2=row('Alliance');
+ const al=c=>pbtn(c==='red'?'Red':'Blue',r.c===c,e=>{if(r.c===c)return;snap();r.c=c;r2.querySelectorAll('.pb').forEach(x=>x.setAttribute('aria-pressed',x===e.currentTarget));after()});
+ r2.append(al('red'),al('blue'));
+ const r3=row('Turn');const turn=d=>()=>{snap();r.a=((r.a||0)+d+360)%360;after()};
+ r3.append(pbtn('↺ 45°',null,turn(-45)),pbtn('↻ 45°',null,turn(45)),pbtn('↻ 90°',null,turn(90)));
+ row().append(pbtn('Delete robot',null,()=>{snap();st.r=st.r.filter(x=>x!==r);closePop();after();tell('Robot deleted. Undo brings it back.')}));
+ pop.lastChild.firstChild.classList.add('warn');
+ place(anchor)}
+
+/* numbered notes */
+function renderTags(){tags.textContent='';
+ for(const s of st.s){if(s.kind!=='num')continue;
+  const [x,y]=s.pts[0],el=mk('div','tag'+(x>.62?' flip':''));
+  el.style.left=(x*100)+'%';el.style.top=(y*100)+'%';
+  const b=mk('button',LIGHT.includes(s.color)?'dk':'',s.n);b.style.background=s.color;b.setAttribute('aria-label','Edit line '+s.n);
+  b.onclick=()=>linePop(s,b);
+  const inp=mk('input');inp.value=s.note||'';inp.placeholder='note';inp.setAttribute('aria-label','Note for line '+s.n);
+  const fit=()=>{inp.style.width=(Math.max(4,inp.value.length)+2.2)+'ch'};fit();inp.addEventListener('input',fit);
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')inp.blur()});
+  inp.addEventListener('change',()=>{const v=inp.value.trim();if(v===(s.note||''))return;snap();s.note=v;save();sync()});
+  el.append(b,inp);tags.append(el)}}
+
+/* robots */
+function renderBots(){bots.textContent='';
+ for(const r of st.r){const el=mk('div','bot '+r.c,r.t||'');el.style.left=(r.x*100)+'%';el.style.top=(r.y*100)+'%';el.style.rotate=(r.a||0)+'deg';
+  el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label',(r.c==='red'?'Red':'Blue')+' robot '+(r.t||'')+'. Drag to move, tap to edit.');
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();botPop(r,el)}});
+  el.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();closePop();el.setPointerCapture(e.pointerId);
+   const before=JSON.stringify(st),p0=pt(e),x0=r.x,y0=r.y,h=SZ/2;let moved=false;el.classList.add('drag');
+   const mv=ev=>{const p=pt(ev),dx=p[0]-p0[0],dy=p[1]-p0[1];if(!moved&&Math.hypot(dx,dy)<.01)return;moved=true;
+    r.x=+Math.min(1-h,Math.max(h,x0+dx)).toFixed(4);r.y=+Math.min(1-h,Math.max(h,y0+dy)).toFixed(4);el.style.left=(r.x*100)+'%';el.style.top=(r.y*100)+'%'};
+   const up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);el.classList.remove('drag');
+    if(moved){undo.push(before);redo=[];save();sync()}else botPop(r,el)};
+   el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)});
+  bots.append(el)}}
+$('#bBot').addEventListener('click',e=>{const b=e.currentTarget;
+ shell('Add a robot','a');const r=row('18 × 18 in. Drag it into place, tap it to edit.');
+ const add=c=>()=>{snap();const n=st.r.length,id='r'+Date.now();st.r.push({id,x:.5+((n%3)-1)*.06,y:.5+((n%2)?.06:-.06),c,a:0,t:''});closePop();after();tell('Robot added in the middle. Drag it into place.')};
+ r.append(pbtn('Red robot',null,add('red')),pbtn('Blue robot',null,add('blue')));
+ r.querySelectorAll('.pb').forEach(x=>x.style.flex='1');place(b)});
+
+/* toolbar */
+function swap(from,to){if(!from.length)return;to.push(JSON.stringify(st));st=norm(JSON.parse(from.pop()));closePop();after()}
+$('#bUndo').addEventListener('click',()=>swap(undo,redo));
+$('#bRedo').addEventListener('click',()=>swap(redo,undo));
+$('#bClear').addEventListener('click',()=>{if(!st.s.length&&!st.r.length)return;snap();st={s:[],r:[]};fades=[];onBoard=null;closePop();after();tell('Board cleared. Undo brings it back.')});
+$('#bPen').addEventListener('click',()=>{const p=$('#pen'),open=p.hidden;p.hidden=!open;$('#bPen').setAttribute('aria-pressed',open);if(open)p.scrollIntoView({block:'nearest',behavior:'smooth'})});
+const box=$('#saveBox');
+$('#bSave').addEventListener('click',()=>{if(!st.s.length&&!st.r.length){tell('Draw something first.');return}box.hidden=false;const c=saved.find(x=>x.id===onBoard);$('#saveName').value=c?c.name:'';box.scrollIntoView({block:'nearest',behavior:'smooth'});$('#saveName').focus()});
+$('#saveCancel').addEventListener('click',()=>{box.hidden=true});
+$('#saveForm').addEventListener('submit',e=>{e.preventDefault();const name=$('#saveName').value.trim();if(!name)return;
+ const ex=saved.find(x=>x.name.toLowerCase()===name.toLowerCase()),data=clone(st);
+ if(ex){ex.s=data.s;ex.r=data.r;ex.at=Date.now();onBoard=ex.id;tell('Updated "'+name+'".')}
+ else{const id='s'+Date.now();saved.unshift({id,name,at:Date.now(),s:data.s,r:data.r});onBoard=id;tell('Saved "'+name+'".')}
+ if(!LS.set('vwb.saved',saved))tell('Could not save: browser storage is full or blocked.');
+ box.hidden=true;after()});
+
+/* saved list */
+function renderList(){const ul=$('#list');ul.textContent='';
+ if(!saved.length){const li=mk('li');li.append(mk('p','empty','No strategies yet. Draw a play, then tap Save.'));ul.append(li);return}
+ for(const s of saved){const li=mk('li');
+  const b=mk('button','load'+(s.id===onBoard?' on':''));
+  const steps=s.s.filter(x=>x.kind==='num').length;
+  const m=mk('span',null,new Date(s.at).toLocaleDateString(undefined,{month:'short',day:'numeric'})+' · '+s.s.length+' lines'+(steps?', '+steps+' numbered':'')+(s.r.length?', '+s.r.length+' robots':''));
+  b.append(mk('strong',null,s.name),m);
+  b.addEventListener('click',()=>{snap();st=norm(clone(s));fades=[];onBoard=s.id;closePop();after();tell('Loaded "'+s.name+'". Undo to go back.');board.scrollIntoView({block:'nearest',behavior:'smooth'})});
+  const d=mk('button','del','Delete');d.setAttribute('aria-label','Delete '+s.name);
+  d.addEventListener('click',()=>{if(!d.classList.contains('arm')){d.classList.add('arm');d.textContent='Sure?';setTimeout(()=>{d.classList.remove('arm');d.textContent='Delete'},3000);return}
+   saved=saved.filter(x=>x.id!==s.id);if(onBoard===s.id)onBoard=null;LS.set('vwb.saved',saved);after();tell('Deleted "'+s.name+'".')});
+  li.append(b,d);ul.append(li)}}
+
+/* pen options */
+$('#color').innerHTML=COLORS.map(([c,n])=>'<button class="sw" data-v="'+c+'" style="background:'+c+'" aria-label="'+n+'"></button>').join('');
+function seg(id,key,num){const g=$(id);const paintSeg=()=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v)===String(opt[key])));
+ g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;opt[key]=num?+b.dataset.v:b.dataset.v;LS.set('vwb.opt',opt);paintSeg();modeUI()});paintSeg()}
+function modeUI(){$('#fadeRow').hidden=opt.mode!=='fade';$('#modeHint').textContent=HINT[opt.mode]}
+seg('#mode','mode');seg('#fade','fade',true);seg('#color','color');modeUI();
+const ar=$('#arrow');ar.checked=opt.arrow;ar.addEventListener('change',()=>{opt.arrow=ar.checked;LS.set('vwb.opt',opt)});
+
+document.addEventListener('keydown',e=>{if(document.getElementById('v-wb').hidden||e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||!(e.ctrlKey||e.metaKey))return;const k=e.key.toLowerCase();
+ if(k==='z'&&!e.shiftKey){e.preventDefault();$('#bUndo').click()}else if(k==='y'||(k==='z'&&e.shiftKey)){e.preventDefault();$('#bRedo').click()}});
+
+save();renderTags();renderBots();renderList();sync();size();
+}
+</script>
+
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const td=new Date(),TODAY=td.getFullYear()+'-'+String(td.getMonth()+1).padStart(2,'0')+'-'+String(td.getDate()).padStart(2,'0');
+const CATS=[['scoring','Scoring'],['cycling','Cycling'],['toggles','Toggles'],['driving','Driving'],['defense','Defense'],['auton','Auton']];
+const RO={1:0,2:1,6:2,3:3,4:4,5:5},RN={1:'P',2:'Q',3:'QF',4:'SF',5:'F',6:'R16'};
+let D=null,numIx={},evIx={},ME=7;
+
+/* ---------- helpers ---------- */
+const T=i=>D.T[i]||['?'];
+const num=i=>i<0?'?':T(i)[0];
+const ev=k=>D.E[k];
+function dfmt(a,b){const[ya,ma,da]=a.split('-').map(Number),[yb,mb,db]=(b||a).split('-').map(Number);
+ if(a===b||!b)return MON[ma-1]+' '+da;return ma===mb?MON[ma-1]+' '+da+'–'+db:MON[ma-1]+' '+da+' – '+MON[mb-1]+' '+db}
+function short(n){const s=n.split(':')[0].replace(/VEX V5 Robotics Competition\s*(™|ᵀᴹ)?|VEX V5|Override™?|\((HS|MS|MS\/HS)\)|Robotics Competition/gi,'').replace(/\s+/g,' ').trim();return(s||n).slice(0,44)}
+const played=m=>m[6]+m[7]>0;
+const ord=m=>[D.E[m[0]][3],RO[m[1]]??9,m[3],m[2]];
+const cmpM=(a,b)=>{const x=ord(a),y=ord(b);for(let i=0;i<4;i++){if(x[i]<y[i])return-1;if(x[i]>y[i])return 1}return 0};
+const label=m=>m[1]===2||m[1]===1?RN[m[1]]+m[2]:(RN[m[1]]||'E')+' '+m[3]+'-'+m[2];
+const mOf=t=>D.M.filter(m=>m[4].includes(t)||m[5].includes(t)).sort(cmpM);
+const R=t=>(D.R[t]||[]).slice().sort((a,b)=>D.E[b[0]][3]<D.E[a[0]][3]?-1:1);
+const O=t=>D.O[t]||{s:null,e:{}};
+const f1=v=>v==null?'–':(Math.round(v*10)/10).toFixed(1);
+function rec(t){let w=0,l=0,x=0;for(const r of D.R[t]||[]){w+=r[2];l+=r[3];x+=r[4]}return w+'-'+l+'-'+x}
+function evTeams(k){if(D.ET[k])return D.ET[k];const s=new Set();for(const m of D.M)if(m[0]===k)[...m[4],...m[5]].forEach(t=>t>=0&&s.add(t));return[...s]}
+function upcoming(t){return Object.keys(D.ET).map(Number).filter(k=>D.ET[k].includes(t)&&D.E[k][4]>=TODAY).sort((a,b)=>D.E[a][3]<D.E[b][3]?-1:1)}
+function outcome(m,t){const red=m[4].includes(t);const my=red?m[6]:m[7],op=red?m[7]:m[6];return!played(m)?'':my>op?'W':my<op?'L':'T'}
+function alliance(ts,t){return ts.map(x=>{const n=esc(num(x));return x===t?'<span class="me">'+n+'</span>':x<D.core&&x>=0?'<a href="#team-'+n+'">'+n+'</a>':n}).join(' ')}
+function matchRow(m,t){const rw=played(m)&&m[6]>m[7],bw=played(m)&&m[7]>m[6];
+ return '<div class="mr"><span class="lb">'+esc(label(m))+'</span><div class="side r red'+(rw?' win':'')+'"><span>'+alliance(m[4],t)+'</span><span>'+(played(m)?m[6]:'')+'</span></div><div class="side b blue'+(bw?' win':'')+'"><span>'+alliance(m[5],t)+'</span><span>'+(played(m)?m[7]:'')+'</span></div></div>'}
+
+/* ---------- home ---------- */
+let follow=store.get('sc.follow',['4253Z']);
+function card(t,removable){
+ const up=upcoming(t)[0],rs=R(t).filter(r=>r[2]+r[3]+r[4]>0),last=rs[0],o=O(t);
+ const target=up!=null?up:last?last[0]:null;
+ const ms=mOf(t),lp=ms.filter(played).pop(),nx=ms.find(m=>!played(m)&&D.E[m[0]][4]>=TODAY);
+ const E=target!=null?ev(target):null;
+ let h='<div class="top"><div><h3>'+esc(E?short(E[2]):'No events found')+'</h3><div class="small muted">'+(E?esc(dfmt(E[3],E[4])+' · '+(E[5]||'')+' · '+evTeams(target).length+' teams'):'')+(up!=null?'<span class="chip">Upcoming</span>':'')+'</div></div>';
+ h+='<div class="rk">'+(last?'Rank #'+last[1]:'Unranked')+'<small>'+(last?esc(short(ev(last[0])[2]))+' · '+last[2]+'-'+last[3]+'-'+last[4]:'')+'</small></div></div>';
+ const m=nx||lp;
+ if(m){const o2=outcome(m,t);h+='<p class="ml">'+(nx?'Next: ':'Last match: ')+esc(label(m))+(o2?' · '+o2+' '+(m[4].includes(t)?m[6]+'–'+m[7]:m[7]+'–'+m[6]):'')+' <span class="small muted">'+esc(short(ev(m[0])[2]))+'</span></p><div class="al"><span class="red">'+m[4].map(x=>esc(num(x))).join(' ')+'</span><span class="blue">'+m[5].map(x=>esc(num(x))).join(' ')+'</span></div>'}
+ else h+='<p class="ml muted">No matches yet. Schedule posts at the event.</p>';
+ h+='<div class="nums"><div><span>OPR</span><strong>'+f1(o.s&&o.s[0])+'</strong></div><div><span>DPR</span><strong>'+f1(o.s&&o.s[1])+'</strong></div><div><span>CCWM</span><strong>'+f1(o.s&&o.s[2])+'</strong></div></div>';
+ return '<div style="position:relative"><button class="tc" data-go="'+(target!=null?'event-'+ev(target)[0]:'team-'+esc(num(t)))+'" aria-label="'+esc(num(t))+' event details">'+'<div class="small muted" style="font-weight:700;margin-bottom:6px">'+esc(num(t))+' · '+esc(T(t)[1]||'')+'</div>'+h+'</button>'+(removable?'<button class="x" data-rm="'+esc(num(t))+'" aria-label="Remove '+esc(num(t))+'">×</button>':'')+'</div>'}
+function renderHome(){
+ $('#hCards').innerHTML=follow.map((n,i)=>numIx[n]!=null?card(numIx[n],i>0):'').join('');
+ const mine=[...new Set([...Object.keys(D.ET).map(Number).filter(k=>D.ET[k].includes(ME)),...(D.R[ME]||[]).map(r=>r[0])])].sort((a,b)=>D.E[a][3]<D.E[b][3]?-1:1);
+ $('#hEvents').innerHTML=mine.map(evRow).join('');
+ const a=new Date(D.asOf);$('#hFoot').textContent='Data pulled from events.vex.com on '+MON[a.getMonth()]+' '+a.getDate()+', '+a.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'. OPR, DPR and CCWM are from qualification matches this season. Ask Claude to refresh it before an event.'}
+function evRow(k){const E=ev(k),st=E[4]<TODAY?'Done':E[3]<=TODAY?'Live':'Upcoming';return '<button class="ev" data-go="event-'+E[0]+'"><time>'+esc(dfmt(E[3],E[4]))+'</time><span class="nm">'+esc(short(E[2]))+(st!=='Done'?'<span class="chip">'+st+'</span>':'')+'</span><span class="meta">'+esc([E[5],E[6],E[7]!=='Other'?E[7]:''].filter(Boolean).join(' · '))+'</span></button>'}
+$('#hSearch').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();if(!q||!D){$('#hResults').innerHTML='';return}
+ const hits=D.E.map((E,k)=>[E,k]).filter(([E])=>(E[1]+' '+E[2]+' '+E[5]+' '+E[6]).toLowerCase().includes(q)).slice(0,10);
+ $('#hResults').innerHTML=hits.length?'<div class="card" style="margin-top:8px;padding:4px 8px">'+hits.map(([,k])=>evRow(k)).join('')+'</div>':'<p class="small muted">No events match. Only events tied to teams on 4253Z\'s schedule were pulled.</p>'});
+$('#hAddBtn').addEventListener('click',()=>{const f=$('#hAddForm');f.hidden=!f.hidden;$('#hAddBtn').setAttribute('aria-expanded',!f.hidden);if(!f.hidden)$('#hAddIn').focus()});
+$('#hAddForm').addEventListener('submit',e=>{e.preventDefault();const n=$('#hAddIn').value.trim().toUpperCase();const i=numIx[n];const msg=$('#hAddMsg');
+ if(i==null||i>=D.core){msg.textContent=n+' isn\'t in the pulled data. It covers teams registered at 4253Z\'s events; ask Claude to pull more.';return}
+ if(follow.includes(n)){msg.textContent=n+' is already on your list.';return}
+ follow.push(n);store.set('sc.follow',follow);$('#hAddIn').value='';msg.textContent='Added '+n+'.';renderHome()});
+document.addEventListener('click',e=>{const rm=e.target.closest('[data-rm]');if(rm){follow=follow.filter(x=>x!==rm.dataset.rm);store.set('sc.follow',follow);renderHome();return}
+ const g=e.target.closest('[data-go]');if(g&&!e.target.closest('a'))location.hash=g.dataset.go});
+
+/* ---------- event ---------- */
+let eTab='teams',eSort=null,eQ='';
+function renderEvent(id){const k=evIx[id];if(k==null){$('#eName').textContent='Event not in pulled data';$('#eMeta').textContent='';$('#eBody').innerHTML='';return}
+ const E=ev(k),ts=evTeams(k),ems=D.M.filter(m=>m[0]===k).sort(cmpM),pl=ems.some(m=>m[1]===2&&played(m)),full=!!D.ET[k];
+ $('#eName').textContent=E[2];$('#eMeta').textContent=[dfmt(E[3],E[4]),E[5],E[6],E[7]!=='Other'?E[7]:'',ts.length+' teams',E[1]].filter(Boolean).join(' · ');
+ document.querySelectorAll('#eTabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===eTab));
+ const note=full?'':'<p class="small muted">Partial event: only teams and matches tied to 4253Z\'s events were pulled.</p>';
+ if(eTab==='matches'){$('#eBody').innerHTML=note+(ems.length?ems.map(m=>matchRow(m,-9)).join(''):'<p class="muted">Schedule not posted yet. It shows up here once the event publishes it and the data is refreshed.</p>');return}
+ const sort=eSort||(pl?'rank':'opr');
+ const rk=t=>(D.R[t]||[]).find(r=>r[0]===k);
+ const sk=t=>{const s=(D.S[t]||[])[0];return s?s[1]+s[2]:-1};
+ let rows=ts.map(t=>({t,n:num(t),r:rk(t),o:O(t),s:sk(t)})).filter(x=>!eQ||(x.n+' '+(T(x.t)[1]||'')+' '+(T(x.t)[2]||'')).toLowerCase().includes(eQ));
+ const by={rank:(a,b)=>(a.r?a.r[1]:999)-(b.r?b.r[1]:999),num:(a,b)=>a.n.localeCompare(b.n,undefined,{numeric:true}),opr:(a,b)=>((b.o.s||[-99])[0])-((a.o.s||[-99])[0]),skills:(a,b)=>b.s-a.s};
+ rows.sort(by[sort]);
+ const opts=[['rank','Event rank'],['opr','Season OPR'],['skills','Best skills'],['num','Team number']].map(([v,l])=>'<option value="'+v+'"'+(v===sort?' selected':'')+'>'+l+'</option>').join('');
+ $('#eBody').innerHTML='<div class="ctl"><input id="eQ" type="search" placeholder="Find a team" value="'+esc(eQ)+'" aria-label="Find a team"><label class="small muted" for="eSort">Sort</label><select id="eSort">'+opts+'</select></div>'+note+
+  rows.map(x=>{const st=x.r&&(x.r[2]+x.r[3]+x.r[4])?'#'+x.r[1]+'<small>'+x.r[2]+'-'+x.r[3]+'-'+x.r[4]+' · OPR '+f1(O(x.t).e[k]?O(x.t).e[k][0]:null)+'</small>':f1(x.o.s&&x.o.s[0])+'<small>season OPR · '+rec(x.t)+'</small>';
+   return '<button class="tr'+(x.t===ME?' me':'')+'" data-go="team-'+esc(x.n)+'-'+id+'"><span class="n">'+esc(x.n)+'</span><span class="nm">'+esc(T(x.t)[1]||'')+'</span><span class="st">'+st+'</span><span class="org">'+esc(T(x.t)[2]||'')+'</span></button>'}).join('');
+ $('#eSort').onchange=e=>{eSort=e.target.value;renderEvent(id)};
+ const q=$('#eQ');q.oninput=()=>{eQ=q.value.trim().toLowerCase();const p=q.selectionStart;renderEvent(id);const n=$('#eQ');n.focus();n.setSelectionRange(p,p)}}
+$('#eTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;eTab=b.dataset.t;route()});
+
+/* ---------- team ---------- */
+let tTab='stats',cur={t:null,e:null};
+function renderTeam(n,eid){const t=numIx[n];cur={t,e:eid?+eid:null};
+ $('#tNum').textContent=n;$('#tName').textContent=t!=null?(T(t)[1]||''):'';$('#tOrg').textContent=t!=null?[T(t)[2],T(t)[3]].filter(Boolean).join(' · '):'';
+ const b=$('#tBack');if(eid&&evIx[eid]!=null){b.href='#event-'+eid;b.textContent='← '+short(ev(evIx[eid])[2])}else{b.href='#home';b.textContent='← Home'}
+ document.querySelectorAll('#tTabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===tTab));$('#tHead').textContent={stats:'Stats',matches:'Matches',scout:'Scouting'}[tTab];
+ const body=$('#tBody');
+ if(tTab==='scout'){renderScout();return}
+ if(t==null){body.innerHTML='<p class="muted">This team isn\'t in the pulled data.</p>';return}
+ if(t>=D.core){body.innerHTML='<p class="muted">Only match results are in the pulled data for this team.</p>'+mOf(t).map(m=>matchRow(m,t)).join('');return}
+ if(tTab==='stats'){const o=O(t),rs=R(t),s=(D.S[t]||[])[0];
+  let h='<div class="tiles"><div class="tile"><span>OPR</span><strong>'+f1(o.s&&o.s[0])+'</strong><em>'+(o.s?o.s[3]+' qual matches':'no matches yet')+'</em></div><div class="tile"><span>DPR</span><strong>'+f1(o.s&&o.s[1])+'</strong><em>lower is better</em></div><div class="tile"><span>CCWM</span><strong>'+f1(o.s&&o.s[2])+'</strong><em>OPR minus DPR</em></div><div class="tile"><span>Qual record</span><strong>'+rec(t)+'</strong><em>'+rs.length+' events</em></div><div class="tile"><span>Best skills</span><strong>'+(s?s[1]+s[2]:'–')+'</strong><em>'+(s?'driver '+s[1]+' · auton '+s[2]:'no runs')+'</em></div></div>';
+  h+='<div class="scroll"><table class="tb"><thead><tr><th>Event</th><th>Rank</th><th>W-L-T</th><th>WP</th><th>AP</th><th>SP</th><th>Avg</th><th>OPR</th></tr></thead><tbody>'+
+   (rs.length?rs.map(r=>{const E=ev(r[0]),go=r[2]+r[3]+r[4]>0;return '<tr><td><a href="#event-'+E[0]+'">'+esc(short(E[2]))+'</a><div class="small muted">'+esc(dfmt(E[3],E[4]))+'</div></td><td>'+(go?'#'+r[1]:'–')+'</td><td>'+(go?r[2]+'-'+r[3]+'-'+r[4]:'–')+'</td><td>'+r[5]+'</td><td>'+r[6]+'</td><td>'+r[7]+'</td><td>'+(go?r[9]:'–')+'</td><td>'+f1(o.e[r[0]]?o.e[r[0]][0]:null)+'</td></tr>'}).join(''):'<tr><td colspan="8" class="muted">No ranked events yet.</td></tr>')+'</tbody></table></div>';
+  body.innerHTML=h;return}
+ if(tTab==='matches'){const ms=mOf(t);const g={};ms.forEach(m=>(g[m[0]]=g[m[0]]||[]).push(m));
+  body.innerHTML=Object.keys(g).map(Number).sort((a,b)=>D.E[b][3]<D.E[a][3]?-1:1).map(k=>'<h3 class="eg"><a href="#event-'+ev(k)[0]+'">'+esc(short(ev(k)[2]))+'</a> <span class="small muted">'+esc(dfmt(ev(k)[3],ev(k)[4]))+'</span></h3>'+g[k].map(m=>matchRow(m,t)).join('')).join('')||'<p class="muted">No matches yet.</p>';return}
+ renderScout()}
+$('#tTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tTab=b.dataset.t;route()});
+
+/* ---------- scouting (shared through db when available) ---------- */
+let db=null,assets=null,shared=false,scout={},sNote='Connecting…',readOnly=false;
+const hue=k=>Math.round((k-1)/6*125);
+const sid=()=>(cur.e||'season')+'_'+$('#tNum').textContent;
+const getS=id=>scout[id]||store.get('sc.'+id,null)||{};
+const chains={};
+function writeS(id,patch){
+ const base=JSON.parse(JSON.stringify(getS(id)));for(const[k,v]of Object.entries(patch)){if(v&&typeof v==='object'&&!Array.isArray(v))base[k]=Object.assign(base[k]||{},v);else base[k]=v}
+ base.at=Date.now();base.team=$('#tNum').textContent;base.ev=cur.e||null;
+ if(shared&&!readOnly){scout[id]=base;const ref=db.doc('scout/'+id);
+  chains[id]=(chains[id]||Promise.resolve()).then(()=>ref.set(base)).then(()=>{sNote='Shared with your team · saved';paintNote()}).catch(e=>{if(e&&e.code==='invalid_argument'){readOnly=true;sNote='You can view team scouting but not edit it.'}else sNote='Couldn\'t save just now. Try again.';paintNote()})}
+ else{store.set('sc.'+id,base);sNote='Saved on this device only';paintNote()}}
+function paintNote(){const n=$('#sNote');if(n)n.textContent=sNote}
+function bubbles(k,v){let h='';for(let i=1;i<=7;i++)h+='<button data-c="'+k+'" data-v="'+i+'" aria-label="'+i+' of 7" aria-pressed="'+(i<=v)+'" style="'+(i<=v?'background:hsl('+hue(v)+' 72% 48%)':'')+'"></button>';return h}
+function renderScout(){const id=sid(),s=getS(id),r=s.r||{},nt=s.n||{};
+ const vals=CATS.map(([k])=>r[k]).filter(Boolean),avg=vals.length?(vals.reduce((a,b)=>a+b,0)/vals.length):0;
+ const img=s.img?(String(s.img).startsWith('data:image/')?s.img:'/_blob/'+encodeURIComponent(s.img)):'';
+ let h='<div class="sc"><div><p class="ovr">Overall '+(avg?avg.toFixed(1)+' / 7':'–')+'</p><p class="small muted">'+(cur.e&&evIx[cur.e]!=null?'Scouting for '+esc(short(ev(evIx[cur.e])[2])):'Season scouting')+'. <span id="sNote">'+esc(sNote)+'</span></p></div>'+
+  '<label class="ph'+(img?' has':'')+'" id="sPh" style="'+(img?'background-image:url(&quot;'+esc(img)+'&quot;)':'')+'">'+(img?'':'Add image<br><span class="small">robot photo</span>')+(readOnly?'':'<input type="file" accept="image/*" id="sImg" hidden>')+'</label></div>';
+ for(const[k,l]of CATS){const v=r[k]||0;h+='<div class="cat"><div class="row"><h4>'+l+'</h4><div class="bub">'+bubbles(k,v)+'</div><span class="lvl">'+(v?v+'/7':'')+'</span></div><textarea data-n="'+k+'" placeholder="'+l+' notes"'+(readOnly?' readonly':'')+'>'+esc(nt[k]||'')+'</textarea></div>'}
+ $('#tBody').innerHTML=h;
+ const f=$('#sImg');if(f)f.onchange=e=>{const file=e.target.files[0];if(file)saveImg(id,file);e.target.value=''}}
+function saveImg(id,file){const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const sc=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+ if(shared&&assets){c.toBlob(b=>{sNote='Uploading photo…';paintNote();assets.upload(b).then(a=>{writeS(id,{img:a.id});renderScout()}).catch(()=>{sNote='Photo upload failed.';paintNote()})},'image/jpeg',.82)}
+ else{writeS(id,{img:c.toDataURL('image/jpeg',.75)});renderScout()}};im.src=u}
+$('#tBody').addEventListener('click',e=>{const b=e.target.closest('.bub button');if(!b||readOnly)return;const id=sid(),k=b.dataset.c,v=+b.dataset.v,curV=(getS(id).r||{})[k]||0;writeS(id,{r:{[k]:v===curV?0:v}});renderScout()});
+const timers={};
+$('#tBody').addEventListener('input',e=>{const ta=e.target.closest('textarea[data-n]');if(!ta||readOnly)return;const id=sid(),k=ta.dataset.n;clearTimeout(timers[id+k]);timers[id+k]=setTimeout(()=>writeS(id,{n:{[k]:ta.value}}),800)});
+(async()=>{try{if(!window.claude||!claude.use)throw 0;db=await claude.use('db');assets=await claude.use('assets');const u=await claude.use('user');if(u&&u.can){try{const ok=await u.can('data.write');if(ok===false)readOnly=true}catch(e){}}}catch(e){db=null}
+ if(!db){sNote='Saved on this device only';paintNote();return}
+ const to=setTimeout(()=>{sNote='Team scouting can\'t be reached yet. Edits stay on this device.';paintNote()},10000);
+ db.collection('scout').onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(to);shared=true;const next={};s.docs.forEach(d=>next[d.id]=d.data());scout=next;if(sNote.startsWith('Connecting')||sNote.includes('reached'))sNote=readOnly?'You can view team scouting but not edit it.':'Shared with your team';
+  if(!$('#v-team').hidden&&tTab==='scout'&&!document.activeElement.closest?.('textarea'))renderScout();else paintNote()},
+  ()=>{clearTimeout(to);shared=false;sNote='Saved on this device only';paintNote()})})();
+
+/* ---------- routing ---------- */
+const views={home:'#v-home',event:'#v-event',team:'#v-team',whiteboard:'#v-wb'};
+let lastView='';
+function route(){const h=(location.hash||'#home').slice(1);const[v,a,b]=h.split('-');const view=views[v]?v:'home';
+ for(const[k,s]of Object.entries(views))$(s).hidden=k!==view;
+ $('#navSel').value=view==='whiteboard'?'whiteboard':'home';
+ if(view!==lastView||view==='event'||view==='team'){if(h!==route.prev)window.scrollTo(0,0)}route.prev=h;lastView=view;
+ if(!D&&view!=='whiteboard')return;
+ if(view==='home')renderHome();else if(view==='event')renderEvent(+a);else if(view==='team')renderTeam(a,b)}
+window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#event'))eQ='';route()});
+$('#navSel').addEventListener('change',e=>{location.hash=e.target.value});
+
+fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;D.T.forEach((x,i)=>{if(!(x[0]in numIx))numIx[x[0]]=i});D.E.forEach((E,k)=>evIx[E[0]]=k);ME=numIx['4253Z'];route()})
+ .catch(()=>{$('#hCards').innerHTML='<p class="muted">Couldn\'t load the event data file. Reload the page.</p>'});
+route();
+}
+</script>
+
+</body></html>
