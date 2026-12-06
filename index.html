@@ -675,12 +675,13 @@ function renderEvent(id){clearTimeout(evTimer);
  const sort=eSort||'num';
  const rk=t=>(D.R[t]||[]).find(r=>r[0]===k);
  const sk=t=>{const s=(D.S[t]||[])[0];return s?s[1]+s[2]:-1};
- let rows=ts.map(t=>({t,n:num(t),r:rk(t),o:O(t),s:sk(t)})).filter(x=>!eQ||(x.n+' '+(T(x.t)[1]||'')+' '+(T(x.t)[2]||'')).toLowerCase().includes(eQ));
- const by={rank:(a,b)=>(a.r?a.r[1]:999)-(b.r?b.r[1]:999),num:(a,b)=>a.n.localeCompare(b.n,undefined,{numeric:true}),opr:(a,b)=>((b.o.s||[-99])[0])-((a.o.s||[-99])[0]),skills:(a,b)=>b.s-a.s};
+ const sc=n=>{const r=(getS(n).r)||{},v=CATS.map(([c])=>r[c]).filter(Boolean);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0};
+ let rows=ts.map(t=>({t,n:num(t),r:rk(t),o:O(t),s:sk(t),sc:sc(num(t))})).filter(x=>!eQ||(x.n+' '+(T(x.t)[1]||'')+' '+(T(x.t)[2]||'')).toLowerCase().includes(eQ));
+ const by={rank:(a,b)=>(a.r?a.r[1]:999)-(b.r?b.r[1]:999),num:(a,b)=>a.n.localeCompare(b.n,undefined,{numeric:true}),opr:(a,b)=>((b.o.s||[-99])[0])-((a.o.s||[-99])[0]),skills:(a,b)=>b.s-a.s,scout:(a,b)=>(b.sc-a.sc)||a.n.localeCompare(b.n,undefined,{numeric:true})};
  rows.sort(by[sort]);
- const opts=[['num','Team number'],['rank','Event rank'],['opr','Season OPR'],['skills','Best skills']].map(([v,l])=>'<option value="'+v+'"'+(v===sort?' selected':'')+'>'+l+'</option>').join('');
+ const opts=[['num','Team number'],['rank','Event rank'],['scout','Scout rating'],['opr','Season OPR'],['skills','Best skills']].map(([v,l])=>'<option value="'+v+'"'+(v===sort?' selected':'')+'>'+l+'</option>').join('');
  $('#eBody').innerHTML='<div class="ctl"><input id="eQ" type="search" placeholder="Find a team" value="'+esc(eQ)+'" aria-label="Find a team"><label class="small muted" for="eSort">Sort</label><select id="eSort">'+opts+'</select></div>'+note+
-  rows.map(x=>{const st=x.r&&(x.r[2]+x.r[3]+x.r[4])?'#'+x.r[1]+'<small>'+x.r[2]+'-'+x.r[3]+'-'+x.r[4]+' · OPR '+f1(O(x.t).e[k]?O(x.t).e[k][0]:null)+'</small>':f1(x.o.s&&x.o.s[0])+'<small>season OPR · '+rec(x.t)+'</small>';
+  rows.map(x=>{const st=sort==='scout'?(x.sc?x.sc.toFixed(1)+'<small>scout rating / 7</small>':'–<small>not scouted yet</small>'):x.r&&(x.r[2]+x.r[3]+x.r[4])?'#'+x.r[1]+'<small>'+x.r[2]+'-'+x.r[3]+'-'+x.r[4]+' · OPR '+f1(O(x.t).e[k]?O(x.t).e[k][0]:null)+'</small>':f1(x.o.s&&x.o.s[0])+'<small>season OPR · '+rec(x.t)+'</small>';
    return '<button class="tr'+(x.t===ME?' me':'')+'" data-go="team-'+esc(x.n)+'-'+id+'"><span class="n">'+esc(x.n)+'</span><span class="nm">'+esc(T(x.t)[1]||'')+'</span><span class="st">'+st+'</span><span class="org">'+esc(T(x.t)[2]||'')+'</span></button>'}).join('');
  $('#eSort').onchange=e=>{eSort=e.target.value;renderEvent(id)};
  const q=$('#eQ');q.oninput=()=>{eQ=q.value.trim().toLowerCase();const p=q.selectionStart;renderEvent(id);const n=$('#eQ');n.focus();n.setSelectionRange(p,p)}}
@@ -876,7 +877,7 @@ window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#event'))
 $('#navSel').addEventListener('change',e=>{location.hash=e.target.value});
 
 /* stale-page guard: GitHub Pages and phone browsers cache the page for a while; reload once when a newer build is live */
-const APPV='2026-12-06.16';
+const APPV='2026-12-06.17';
 if(location.protocol.startsWith('http')&&!window.claude){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{if(t&&!t.includes(APPV)){let n=0;try{n=+sessionStorage.getItem('vx.rl')||0}catch(e){}if(n<1){try{sessionStorage.setItem('vx.rl',n+1)}catch(e){}location.reload()}}}).catch(()=>{})}
 fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;Object.assign(D,{TID:{},DIV:{},ETL:{},TE:{},MISS:{}});D.T.forEach((x,i)=>{if(!(x[0]in numIx))numIx[x[0]]=i});D.E.forEach((E,k)=>evIx[E[0]]=k);ME=numIx[MYN];$('#hTeam').textContent=MYQ==='guest'?'Scouting':MYN;$('#hSeason').textContent=MYQ==='guest'?'Raid Zero\'s season':MYN+"'s season";route()})
  .catch(()=>{$('#hCards').innerHTML='<p class="muted">Couldn\'t load the event data file. Reload the page.</p>'});
