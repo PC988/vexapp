@@ -586,40 +586,55 @@ function renderTeam(n,eid){const t=numIx[n];cur={t,e:eid?+eid:null};
  renderScout()}
 $('#tTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tTab=b.dataset.t;route()});
 
-/* ---------- scouting (shared through db when available) ---------- */
-let db=null,assets=null,shared=false,scout={},sNote='Connecting…',readOnly=false;
+/* ---------- scouting: Claude db inside the Claude link, Supabase everywhere else ---------- */
+const SB='https://hnzaunfebluluecfkazn.supabase.co/rest/v1/rpc/',SBK='sb_publishable_MmRL_ZS29p1u_mvJYUoM3Q_PO5wuuRb';
+let db=null,assets=null,mode='connecting',scout={},hasImg={},imgCache={},sNote='Connecting…',readOnly=false,code=store.get('sc.code',''),since=null,poll=0;
 const hue=k=>Math.round((k-1)/6*125);
 const sid=()=>(cur.e||'season')+'_'+$('#tNum').textContent;
-const getS=id=>scout[id]||store.get('sc.'+id,null)||{};
+const getS=id=>scout[id]||(mode==='local'?store.get('sc.'+id,null):null)||{};
+async function rpc(fn,body){const r=await fetch(SB+fn,{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});
+ if(!r.ok){const t=await r.text();const e=new Error(t);e.bad=/bad team code/.test(t);throw e}const t=await r.text();return t?JSON.parse(t):null}
+function merge(base,patch){const b=JSON.parse(JSON.stringify(base||{}));for(const[k,v]of Object.entries(patch)){if(v&&typeof v==='object'&&!Array.isArray(v))b[k]=Object.assign(b[k]||{},v);else b[k]=v}return b}
 const chains={};
-function writeS(id,patch){
- const base=JSON.parse(JSON.stringify(getS(id)));for(const[k,v]of Object.entries(patch)){if(v&&typeof v==='object'&&!Array.isArray(v))base[k]=Object.assign(base[k]||{},v);else base[k]=v}
- base.at=Date.now();base.team=$('#tNum').textContent;base.ev=cur.e||null;
- if(shared&&!readOnly){scout[id]=base;const ref=db.doc('scout/'+id);
-  chains[id]=(chains[id]||Promise.resolve()).then(()=>ref.set(base)).then(()=>{sNote='Shared with your team · saved';paintNote()}).catch(e=>{if(e&&e.code==='invalid_argument'){readOnly=true;sNote='You can view team scouting but not edit it.'}else sNote='Couldn\'t save just now. Try again.';paintNote()})}
- else{store.set('sc.'+id,base);sNote='Saved on this device only';paintNote()}}
+function queue(id,fn){chains[id]=(chains[id]||Promise.resolve()).then(fn);return chains[id]}
+function writeS(id,patch){if(readOnly)return;
+ const meta={team:$('#tNum').textContent,ev:cur.e||null,at:Date.now()},next=merge(getS(id),Object.assign({},patch,meta));scout[id]=next;
+ if(mode==='sb'){queue(id,()=>rpc('scout_save',{code,sid:id,patch:Object.assign({},patch,meta)})).then(()=>{sNote='Shared with your team · saved';paintNote()}).catch(e=>{if(e.bad)lostCode();else{sNote='Couldn\'t save. Check your connection and try again.';paintNote()}})}
+ else if(mode==='claude'){const ref=db.doc('scout/'+id);queue(id,()=>ref.set(next)).then(()=>{sNote='Shared with your team · saved';paintNote()}).catch(e=>{if(e&&e.code==='invalid_argument'){readOnly=true;sNote='You can view team scouting but not edit it.'}else sNote='Couldn\'t save just now. Try again.';paintNote()})}
+ else{store.set('sc.'+id,next);sNote='Saved on this device only';paintNote()}}
 function paintNote(){const n=$('#sNote');if(n)n.textContent=sNote}
 function bubbles(k,v){let h='';for(let i=1;i<=7;i++)h+='<button data-c="'+k+'" data-v="'+i+'" aria-label="'+i+' of 7" aria-pressed="'+(i<=v)+'" style="'+(i<=v?'background:hsl('+hue(v)+' 72% 48%)':'')+'"></button>';return h}
-function renderScout(){const id=sid(),s=getS(id),r=s.r||{},nt=s.n||{};
- const vals=CATS.map(([k])=>r[k]).filter(Boolean),avg=vals.length?(vals.reduce((a,b)=>a+b,0)/vals.length):0;
- const img=s.img?(String(s.img).startsWith('data:image/')?s.img:'/_blob/'+encodeURIComponent(s.img)):'';
+function imgFor(id,s){if(mode==='sb'){if(imgCache[id])return imgCache[id];if(hasImg[id]&&!imgCache[id+'?']){imgCache[id+'?']=1;rpc('scout_img_get',{code,sid:id}).then(u=>{if(typeof u==='string'&&u.startsWith('data:image/jpeg;base64,')){imgCache[id]=u;if(sid()===id&&tTab==='scout')renderScout()}}).catch(()=>{})}return''}
+ return s.img?(String(s.img).startsWith('data:image/')?s.img:'/_blob/'+encodeURIComponent(s.img)):''}
+function renderScout(){const body=$('#tBody');
+ if(mode==='needcode'){body.innerHTML='<form id="cForm" class="card" style="max-width:420px"><h2>Team code</h2><p class="small muted">Scouting is shared with your team. Enter the code once on this device.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="cIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Team code" aria-label="Team code" style="flex:1 1 180px;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);font-size:16px"><button class="btn">Join</button></div><p class="small" id="cMsg" role="alert" style="color:#b3261e;min-height:1.4em;margin:8px 0 0"></p></form>';
+  $('#cForm').onsubmit=e=>{e.preventDefault();const c=$('#cIn').value.trim();if(!c)return;$('#cMsg').textContent='Checking…';rpc('scout_check',{code:c}).then(ok=>{if(ok===true){code=c;store.set('sc.code',c);startSb()}else $('#cMsg').textContent='That code isn\'t right. Ask Preston for it.'}).catch(()=>{$('#cMsg').textContent='Couldn\'t reach the scouting server. Check your connection.'})};return}
+ const id=sid(),s=getS(id),r=s.r||{},nt=s.n||{};
+ const vals=CATS.map(([k])=>r[k]).filter(Boolean),avg=vals.length?(vals.reduce((a,b)=>a+b,0)/vals.length):0,img=imgFor(id,s);
  let h='<div class="sc"><div><p class="ovr">Overall '+(avg?avg.toFixed(1)+' / 7':'–')+'</p><p class="small muted">'+(cur.e&&evIx[cur.e]!=null?'Scouting for '+esc(short(ev(evIx[cur.e])[2])):'Season scouting')+'. <span id="sNote">'+esc(sNote)+'</span></p></div>'+
   '<label class="ph'+(img?' has':'')+'" id="sPh" style="'+(img?'background-image:url(&quot;'+esc(img)+'&quot;)':'')+'">'+(img?'':'Add image<br><span class="small">robot photo</span>')+(readOnly?'':'<input type="file" accept="image/*" id="sImg" hidden>')+'</label></div>';
  for(const[k,l]of CATS){const v=r[k]||0;h+='<div class="cat"><div class="row"><h4>'+l+'</h4><div class="bub">'+bubbles(k,v)+'</div><span class="lvl">'+(v?v+'/7':'')+'</span></div><textarea data-n="'+k+'" placeholder="'+l+' notes"'+(readOnly?' readonly':'')+'>'+esc(nt[k]||'')+'</textarea></div>'}
- $('#tBody').innerHTML=h;
+ body.innerHTML=h;
  const f=$('#sImg');if(f)f.onchange=e=>{const file=e.target.files[0];if(file)saveImg(id,file);e.target.value=''}}
 function saveImg(id,file){const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const sc=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
- if(shared&&assets){c.toBlob(b=>{sNote='Uploading photo…';paintNote();assets.upload(b).then(a=>{writeS(id,{img:a.id});renderScout()}).catch(()=>{sNote='Photo upload failed.';paintNote()})},'image/jpeg',.82)}
+ if(mode==='sb'){const d=c.toDataURL('image/jpeg',.8);imgCache[id]=d;hasImg[id]=true;renderScout();sNote='Uploading photo…';paintNote();queue(id,()=>rpc('scout_img_save',{code,sid:id,img:d})).then(()=>{sNote='Photo shared with your team';paintNote()}).catch(e=>{if(e.bad)lostCode();else{sNote='Photo upload failed.';paintNote()}})}
+ else if(mode==='claude'&&assets){c.toBlob(b=>{sNote='Uploading photo…';paintNote();assets.upload(b).then(a=>{writeS(id,{img:a.id});renderScout()}).catch(()=>{sNote='Photo upload failed.';paintNote()})},'image/jpeg',.82)}
  else{writeS(id,{img:c.toDataURL('image/jpeg',.75)});renderScout()}};im.src=u}
 $('#tBody').addEventListener('click',e=>{const b=e.target.closest('.bub button');if(!b||readOnly)return;const id=sid(),k=b.dataset.c,v=+b.dataset.v,curV=(getS(id).r||{})[k]||0;writeS(id,{r:{[k]:v===curV?0:v}});renderScout()});
 const timers={};
 $('#tBody').addEventListener('input',e=>{const ta=e.target.closest('textarea[data-n]');if(!ta||readOnly)return;const id=sid(),k=ta.dataset.n;clearTimeout(timers[id+k]);timers[id+k]=setTimeout(()=>writeS(id,{n:{[k]:ta.value}}),800)});
-(async()=>{try{if(!window.claude||!claude.use)throw 0;db=await claude.use('db');assets=await claude.use('assets');const u=await claude.use('user');if(u&&u.can){try{const ok=await u.can('data.write');if(ok===false)readOnly=true}catch(e){}}}catch(e){db=null}
- if(!db){sNote='Saved on this device only';paintNote();return}
- const to=setTimeout(()=>{sNote='Team scouting can\'t be reached yet. Edits stay on this device.';paintNote()},10000);
- db.collection('scout').onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(to);shared=true;const next={};s.docs.forEach(d=>next[d.id]=d.data());scout=next;if(sNote.startsWith('Connecting')||sNote.includes('reached'))sNote=readOnly?'You can view team scouting but not edit it.':'Shared with your team';
-  if(!$('#v-team').hidden&&tTab==='scout'&&!document.activeElement.closest?.('textarea'))renderScout();else paintNote()},
-  ()=>{clearTimeout(to);shared=false;sNote='Saved on this device only';paintNote()})})();
+const scoutOpen=()=>!$('#v-team').hidden&&tTab==='scout';
+function refresh(){if(scoutOpen()&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('textarea,input')))renderScout();else paintNote()}
+function lostCode(){code='';store.set('sc.code','');clearInterval(poll);mode='needcode';if(scoutOpen())renderScout()}
+async function pull(){try{const rows=await rpc('scout_list',{code,since});for(const x of rows||[]){scout[x.id]=x.data;hasImg[x.id]=x.has_img;if(x.has_img)delete imgCache[x.id+"?"];if(!since||x.updated_at>since)since=x.updated_at}
+  if(mode!=='sb'){mode='sb';sNote='Shared with your team'}if(rows&&rows.length)refresh();else if(mode==='sb')paintNote()}
+ catch(e){if(e.bad)lostCode();else{sNote='Can\'t reach the scouting server. Edits will retry when you\'re back online.';paintNote()}}}
+function startSb(){mode='sb';sNote='Shared with your team';since=null;scout={};pull().then(refresh);clearInterval(poll);poll=setInterval(()=>{if(!document.hidden)pull()},8000)}
+(async()=>{try{if(window.claude&&claude.use){db=await claude.use('db')}}catch(e){db=null}
+ if(db){mode='claude';try{assets=await claude.use('assets');const u=await claude.use('user');if(u&&u.can){const ok=await u.can('data.write');if(ok===false)readOnly=true}}catch(e){}
+  const to=setTimeout(()=>{sNote='Team scouting can\'t be reached yet.';paintNote()},10000);
+  db.collection('scout').onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(to);const next={};s.docs.forEach(d=>next[d.id]=d.data());scout=next;sNote=readOnly?'You can view team scouting but not edit it.':'Shared with your team';refresh()},()=>{clearTimeout(to);mode='local';sNote='Saved on this device only';paintNote()});return}
+ if(code)startSb();else{mode='needcode';if(scoutOpen())renderScout()}})();
 
 /* ---------- routing ---------- */
 const views={home:'#v-home',event:'#v-event',team:'#v-team',whiteboard:'#v-wb'};
