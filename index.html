@@ -448,7 +448,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closePop()});
 function linePop(s,anchor){
  const h=shell(s.kind==='num'?'Line '+s.n:(s.kind==='draw'&&!s.arrow?'Line':'Arrow'),'l');
  if(s.kind==='num'){const r1=row('Number');const num=mk('input');num.type='number';num.min=1;num.max=99;num.value=s.n;num.setAttribute('aria-label','Line number');
- const setN=v=>{v=Math.max(1,Math.min(99,Math.round(+v)||s.n));if(v===s.n){num.value=v;return}snap();const o=st.s.find(x=>x!==s&&x.kind==='num'&&x.n===v);if(o)o.n=s.n;s.n=v;num.value=v;h.firstChild.textContent='Line '+v;after();tell(o?'Swapped with the old line '+v+'.':'Renumbered to '+v+'.')};
+ const setN=v=>{v=Math.max(1,Math.min(99,Math.round(+v)||s.n));if(v===s.n){num.value=v;return}snap();const same=st.s.filter(x=>x!==s&&x.kind==='num'&&x.n===v).length;s.n=v;num.value=v;h.firstChild.textContent='Line '+v;after();tell(same?'Now '+(same+1)+' lines are step '+v+'.':'Renumbered to '+v+'.')};
  num.onchange=()=>setN(num.value);
  r1.append(pbtn('−',null,()=>setN(s.n-1)),num,pbtn('+',null,()=>setN(s.n+1)));}
  const r2=row('Colour');
@@ -844,7 +844,7 @@ window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#event'))
 $('#navSel').addEventListener('change',e=>{location.hash=e.target.value});
 
 /* stale-page guard: GitHub Pages and phone browsers cache the page for a while; reload once when a newer build is live */
-const APPV='2026-12-06.11';
+const APPV='2026-12-06.12';
 if(location.protocol.startsWith('http')&&!window.claude){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{if(t&&!t.includes(APPV)){let n=0;try{n=+sessionStorage.getItem('vx.rl')||0}catch(e){}if(n<1){try{sessionStorage.setItem('vx.rl',n+1)}catch(e){}location.reload()}}}).catch(()=>{})}
 fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;Object.assign(D,{TID:{},DIV:{},ETL:{},TE:{},MISS:{}});D.T.forEach((x,i)=>{if(!(x[0]in numIx))numIx[x[0]]=i});D.E.forEach((E,k)=>evIx[E[0]]=k);ME=numIx[MYN];$('#hTeam').textContent=MYN;$('#hSeason').textContent=MYN+"'s season";route()})
  .catch(()=>{$('#hCards').innerHTML='<p class="muted">Couldn\'t load the event data file. Reload the page.</p>'});
