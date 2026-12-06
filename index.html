@@ -354,11 +354,12 @@ const SQ=(()=>{try{const q=JSON.parse(localStorage.getItem('sc.squad')||'""');re
 const K=k=>k+'.'+SQ;
 try{if(SQ==='4253Z'&&localStorage.getItem('vwb.saved')!=null&&localStorage.getItem(K('vwb.saved'))==null){for(const k of['vwb.saved','vwb.cur','vwb.on']){const v=localStorage.getItem(k);if(v!=null)localStorage.setItem(K(k),v)}}
  for(const k of['vwb.saved','vwb.cur','vwb.on'])localStorage.removeItem(k)}catch(e){}
-let saved=LS.get(K('vwb.saved'),null),first=!saved;
-if(first){saved=[SAMPLE];LS.set(K('vwb.saved'),saved)}
+let saved=(LS.get(K('vwb.saved'),[])||[]).filter(x=>x.id!=='s1'),first=false;LS.set(K('vwb.saved'),saved);
+
 saved=saved.map(x=>x.strokes?{id:x.id,name:x.name,at:x.at,s:x.strokes,r:[]}:x);
 let st=norm(LS.get(K('vwb.cur'),first?{s:clone(SAMPLE.s),r:clone(SAMPLE.r)}:null));
 let onBoard=LS.get(K('vwb.on'),first?'s1':null);
+if(onBoard==='s1'){onBoard=null;if(JSON.stringify(st.s)===JSON.stringify(SAMPLE.s))st={s:[],r:[]}}
 let undo=[],redo=[],fades=[],cur=null,W=0,raf=0;
 
 function tell(m){say.textContent=m;clearTimeout(tell.t);tell.t=setTimeout(()=>say.textContent='',3500)}
@@ -843,7 +844,7 @@ window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#event'))
 $('#navSel').addEventListener('change',e=>{location.hash=e.target.value});
 
 /* stale-page guard: GitHub Pages and phone browsers cache the page for a while; reload once when a newer build is live */
-const APPV='2026-12-06.10';
+const APPV='2026-12-06.11';
 if(location.protocol.startsWith('http')&&!window.claude){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{if(t&&!t.includes(APPV)){let n=0;try{n=+sessionStorage.getItem('vx.rl')||0}catch(e){}if(n<1){try{sessionStorage.setItem('vx.rl',n+1)}catch(e){}location.reload()}}}).catch(()=>{})}
 fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;Object.assign(D,{TID:{},DIV:{},ETL:{},TE:{},MISS:{}});D.T.forEach((x,i)=>{if(!(x[0]in numIx))numIx[x[0]]=i});D.E.forEach((E,k)=>evIx[E[0]]=k);ME=numIx[MYN];$('#hTeam').textContent=MYN;$('#hSeason').textContent=MYN+"'s season";route()})
  .catch(()=>{$('#hCards').innerHTML='<p class="muted">Couldn\'t load the event data file. Reload the page.</p>'});
