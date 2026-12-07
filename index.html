@@ -55,6 +55,7 @@ if(!window.claude&&(!c||(q!=='4253S'&&q!=='4253Z'&&q!=='guest')||(q==='4253Z'&&!
 <style>
 #nav{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:8px max(4vw,12px);background:var(--card);border-bottom:1px solid var(--line)}
 #nav b{font:600 18px/1 Fredoka,Figtree,sans-serif;margin-right:auto;white-space:nowrap}
+body:has(#v-wb:not([hidden])) #nav{position:static}
 .gb{font-size:13px;font-weight:800;padding:6px 10px;border:1.5px solid var(--line);border-radius:6px;color:var(--mute);white-space:nowrap}
 .sq{display:flex;border:1.5px solid var(--line);border-radius:6px;overflow:hidden}
 .sq button{min-height:40px;padding:4px 9px;border:0;background:var(--bg);font-weight:800;font-size:14px;cursor:pointer;color:var(--mute)}
@@ -285,6 +286,14 @@ header p{margin:4px 0 0;font-size:15px;opacity:.85}
 .bar button:hover{background:var(--soft)}
 .bar button[aria-pressed=true]{background:var(--soft);color:var(--ink)}
 .bar button:disabled{opacity:.35;cursor:default;background:none}
+#stepBar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;max-width:720px;margin:10px auto 0}
+#stepBar button{min-height:44px;padding:6px 14px;border:1.5px solid var(--line);border-radius:6px;background:var(--card);font-weight:700;cursor:pointer}
+#stepBar button:disabled{opacity:.35;cursor:default}
+#stepBar #stNext{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#stepBar #stNext:disabled{background:var(--card);color:var(--ink);border-color:var(--line)}
+#stepBar #stDel.arm{border-color:#d8352b;background:#d8352b;color:#fff}
+#stLbl{min-width:104px;text-align:center;font-weight:800}
+#bots.anim .bot{transition:left .42s cubic-bezier(.2,.8,.2,1),top .42s cubic-bezier(.2,.8,.2,1),rotate .42s cubic-bezier(.2,.8,.2,1)}
 #say{min-height:22px;text-align:center;font-size:14px;color:var(--mute);margin-top:6px}
 #pop{position:absolute;z-index:40;width:260px;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;box-shadow:0 14px 40px rgba(0,0,0,.3)}
 #pop h3{margin:0 0 8px;font:600 19px/1.1 Fredoka,Figtree,sans-serif;display:flex;justify-content:space-between;align-items:center}
@@ -310,6 +319,10 @@ header p{margin:4px 0 0;font-size:15px;opacity:.85}
  <button id="bRedo" title="Redo (Ctrl+Shift+Z)"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg>Redo</button>
  <button id="bClear" title="Clear everything (undoable)"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>Clear</button>
  <button id="bSave" aria-controls="saveBox"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Save</button>
+</div>
+<div class="steps" id="stepBar" role="group" aria-label="Play steps">
+ <button id="stPrev" aria-label="Previous step">‹ Back</button><span id="stLbl" aria-live="polite">Single play</span><button id="stNext" aria-label="Next step">Next ›</button>
+ <button id="stAdd">+ Add step</button><button id="stDel">Delete step</button>
 </div>
 <div id="say" aria-live="polite"></div>
 <div id="pop" hidden role="dialog"></div>
@@ -394,7 +407,9 @@ const SZ=.12; /* 18 in robot on a 12 ft field, scaled to this field image */
 const HINT={draw:'Normal lines stay until you undo or clear.',fade:'Disappearing lines fade on their own and are never saved. Good for explaining a play live.',num:'Each line gets a number. Tap the number to change it or the colour; type a note in the box.'};
 const SAMPLE={id:'s1',name:'Example: red opening (sample)',at:Date.now(),s:[{kind:'num',color:'#d8352b',size:2,arrow:true,pts:[[.09,.86],[.19,.67]],n:1,note:'Grab red 2'},{kind:'num',color:'#d8352b',size:2,arrow:true,pts:[[.22,.62],[.46,.52]],n:2,note:'Score center'},{kind:'draw',color:'#2a6be0',size:2,arrow:false,pts:[[.9,.2],[.86,.25],[.8,.3],[.74,.33],[.68,.37],[.62,.42]]}],r:[{id:'r1',x:.12,y:.8,c:'red',a:0,t:'4253Z'},{id:'r2',x:.88,y:.2,c:'blue',a:180,t:''}]};
 
-const norm=v=>Array.isArray(v)?{s:v,r:[]}:{s:(v&&v.s)||[],r:(v&&v.r)||[]};
+/* a play is a list of steps; st is the step on screen. Old single-step data loads as one step. */
+const nstep=v=>({s:(v&&v.s)||[],r:((v&&v.r)||[]).map((r,i)=>Object.assign({id:'r'+i},r))});
+const toPlay=v=>{if(Array.isArray(v))return{steps:[{s:v,r:[]}],i:0};if(v&&Array.isArray(v.steps)&&v.steps.length){const steps=v.steps.map(nstep);return{steps,i:Math.min(Math.max(v.i||0,0),steps.length-1)}}return{steps:[nstep(v)],i:0}};
 const opt=Object.assign({mode:'draw',fade:5,arrow:false,color:'#d8352b',size:2},LS.get('vwb.opt',{}));
 const SQ=(()=>{try{const q=JSON.parse(localStorage.getItem('sc.squad')||'""');return q==='4253S'?'4253S':'4253Z'}catch(e){return'4253Z'}})();
 const K=k=>k+'.'+SQ;
@@ -403,16 +418,18 @@ try{if(SQ==='4253Z'&&localStorage.getItem('vwb.saved')!=null&&localStorage.getIt
 let saved=(LS.get(K('vwb.saved'),[])||[]).filter(x=>x.id!=='s1'),first=false;LS.set(K('vwb.saved'),saved);
 
 saved=saved.map(x=>x.strokes?{id:x.id,name:x.name,at:x.at,s:x.strokes,r:[]}:x);
-let st=norm(LS.get(K('vwb.cur'),first?{s:clone(SAMPLE.s),r:clone(SAMPLE.r)}:null));
+let play=toPlay(LS.get(K('vwb.cur'),null)),st=play.steps[play.i];
+function setPlay(p){play=p;st=play.steps[play.i]}
 let onBoard=LS.get(K('vwb.on'),first?'s1':null);
-if(onBoard==='s1'){onBoard=null;if(JSON.stringify(st.s)===JSON.stringify(SAMPLE.s))st={s:[],r:[]}}
+if(onBoard==='s1'){onBoard=null;if(JSON.stringify(st.s)===JSON.stringify(SAMPLE.s))setPlay({steps:[{s:[],r:[]}],i:0})}
 let undo=[],redo=[],fades=[],cur=null,W=0,raf=0;
 
 function tell(m){say.textContent=m;clearTimeout(tell.t);tell.t=setTimeout(()=>say.textContent='',3500)}
-function snap(){undo.push(JSON.stringify(st));if(undo.length>150)undo.shift();redo=[]}
-function save(){LS.set(K('vwb.cur'),st);LS.set(K('vwb.on'),onBoard)}
-function after(){save();renderTags();renderBots();draw();sync();renderList()}
-function sync(){$('#bUndo').disabled=!undo.length;$('#bRedo').disabled=!redo.length;$('#bClear').disabled=!st.s.length&&!st.r.length}
+function snap(){undo.push(JSON.stringify(play));if(undo.length>150)undo.shift();redo=[]}
+function save(){LS.set(K('vwb.cur'),play);LS.set(K('vwb.on'),onBoard)}
+function after(){save();renderTags();renderBots();draw();sync();renderList();renderSteps()}
+const playEmpty=()=>play.steps.every(x=>!x.s.length&&!x.r.length);
+function sync(){$('#bUndo').disabled=!undo.length;$('#bRedo').disabled=!redo.length;$('#bClear').disabled=playEmpty()}
 
 /* field image */
 const DEF='field.jpg';
@@ -440,7 +457,10 @@ function paint(s,alpha){if(!s.pts.length)return;const lw=Math.max(2.5,W*.0042*(s
  for(const [c,w] of [[halo,lw+3],[s.color,lw]]){const P=trace(pts);ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke();
   if(s.arrow&&P.length>1){head(P,lw);ctx.fillStyle=c;ctx.strokeStyle=c;ctx.lineWidth=w-lw+1;ctx.fill();if(w>lw)ctx.stroke()}}
  ctx.restore()}
-function draw(){if(!W)return;ctx.clearRect(0,0,W,W);for(const s of st.s)paint(s,1);
+function ghostNum(s){if(s.kind!=='num'||!s.pts.length)return;const x=s.pts[0][0]*W,y=s.pts[0][1]*W;ctx.save();ctx.globalAlpha=.4;ctx.fillStyle=s.color;ctx.fillRect(x-10,y-10,20,20);ctx.fillStyle=LIGHT.includes(s.color)?'#111':'#fff';ctx.font='700 12px Figtree,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s.n,x,y+.5);ctx.restore()}
+function draw(){if(!W)return;ctx.clearRect(0,0,W,W);
+ for(let k=0;k<play.i;k++)for(const s of play.steps[k].s){paint(s,.28);ghostNum(s)}
+ for(const s of st.s)paint(s,1);
  const now=performance.now();fades=fades.filter(f=>now-f.t<f.life*1000);
  for(const f of fades)paint(f,Math.min(1,(f.life*1000-(now-f.t))/800));
  if(cur)paint(cur,1);
@@ -459,7 +479,7 @@ function eraseAt(p,q){const pts=q?[q,[(p[0]+q[0])/2,(p[1]+q[1])/2],p]:[p];let hi
  for(const x of pts){const s=hitStroke(x);if(s){st.s=st.s.filter(y=>y!==s);hit=true}}
  if(hit){erasing.hit=true;renderTags();draw()}}
 cv.addEventListener('pointerdown',e=>{if(e.button>0)return;closePop();cv.setPointerCapture(e.pointerId);
- if(tool==='erase'){erasing={before:JSON.stringify(st),hit:false,last:pt(e)};eraseAt(erasing.last);return}
+ if(tool==='erase'){erasing={before:JSON.stringify(play),hit:false,last:pt(e)};eraseAt(erasing.last);return}
  cur={kind:opt.mode,color:opt.color,size:opt.size,arrow:opt.arrow,pts:[pt(e)]};draw()});
 cv.addEventListener('pointermove',e=>{if(erasing){const p=pt(e);eraseAt(p,erasing.last);erasing.last=p;return}
  if(!cur)return;const p=pt(e);
@@ -475,7 +495,7 @@ function end(){
  if(s.arrow&&(s.pts.length<2||Math.hypot(s.pts[1][0]-s.pts[0][0],s.pts[1][1]-s.pts[0][1])<.015)){draw();return}
  if(s.kind==='fade'){s.t=performance.now();s.life=opt.fade;fades.push(s);draw();return}
  snap();
- if(s.kind==='num'){s.n=st.s.reduce((m,x)=>x.kind==='num'?Math.max(m,x.n):m,0)+1;s.note=''}
+ if(s.kind==='num'){s.n=play.steps.flatMap(x=>x.s).reduce((m,x)=>x.kind==='num'&&x.color===s.color?Math.max(m,x.n):m,0)+1;s.note=''}
  st.s.push(s);after()}
 cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
 
@@ -507,13 +527,13 @@ function linePop(s,anchor){
 function botPop(r,anchor){
  shell('Robot','r');
  const r1=row('Label');const t=mk('input');t.type='text';t.maxLength=8;t.value=r.t||'';t.placeholder='e.g. 4253Z';t.setAttribute('aria-label','Robot label');
- t.onchange=()=>{const v=t.value.trim();if(v===(r.t||''))return;snap();r.t=v;after()};t.onkeydown=e=>{if(e.key==='Enter')t.blur()};r1.append(t);
+ t.onchange=()=>{const v=t.value.trim();if(v===(r.t||''))return;snap();for(const x of play.steps)for(const y of x.r)if(y.id===r.id)y.t=v;after()};t.onkeydown=e=>{if(e.key==='Enter')t.blur()};r1.append(t);
  const r2=row('Alliance');
- const al=c=>pbtn(c==='red'?'Red':'Blue',r.c===c,e=>{if(r.c===c)return;snap();r.c=c;r2.querySelectorAll('.pb').forEach(x=>x.setAttribute('aria-pressed',x===e.currentTarget));after()});
+ const al=c=>pbtn(c==='red'?'Red':'Blue',r.c===c,e=>{if(r.c===c)return;snap();for(const x of play.steps)for(const y of x.r)if(y.id===r.id)y.c=c;r2.querySelectorAll('.pb').forEach(x=>x.setAttribute('aria-pressed',x===e.currentTarget));after()});
  r2.append(al('red'),al('blue'));
  const r3=row('Turn');const turn=d=>()=>{snap();r.a=((r.a||0)+d+360)%360;after()};
  r3.append(pbtn('↺ 45°',null,turn(-45)),pbtn('↻ 45°',null,turn(45)),pbtn('↻ 90°',null,turn(90)));
- row().append(pbtn('Delete robot',null,()=>{snap();st.r=st.r.filter(x=>x!==r);closePop();after();tell('Robot deleted. Undo brings it back.')}));
+ row().append(pbtn(play.steps.length>1?'Delete robot from this step on':'Delete robot',null,()=>{snap();for(let k=play.i;k<play.steps.length;k++)play.steps[k].r=play.steps[k].r.filter(x=>x.id!==r.id);st=play.steps[play.i];closePop();after();tell('Robot deleted. Undo brings it back.')}));
  pop.lastChild.firstChild.classList.add('warn');
  place(anchor)}
 
@@ -531,29 +551,32 @@ function renderTags(){tags.textContent='';
   el.append(b,inp);tags.append(el)}}
 
 /* robots */
-function renderBots(){bots.textContent='';
- for(const r of st.r){const el=mk('div','bot '+r.c,r.t||'');el.style.left=(r.x*100)+'%';el.style.top=(r.y*100)+'%';el.style.rotate=(r.a||0)+'deg';
+function renderBots(){const old=new Map([...bots.children].map(e=>[e.dataset.id,e]));const keep=new Set();
+ for(const r of st.r){let el=old.get(r.id);keep.add(r.id);
+  if(el){el.className='bot '+r.c;el.textContent=r.t||'';el.style.left=(r.x*100)+'%';el.style.top=(r.y*100)+'%';el.style.rotate=(r.a||0)+'deg';el._r=r;continue}
+  el=mk('div','bot '+r.c,r.t||'');el.dataset.id=r.id;el._r=r;el.style.left=(r.x*100)+'%';el.style.top=(r.y*100)+'%';el.style.rotate=(r.a||0)+'deg';
   el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label',(r.c==='red'?'Red':'Blue')+' robot '+(r.t||'')+'. Drag to move, tap to edit.');
-  el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();botPop(r,el)}});
-  el.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();closePop();el.setPointerCapture(e.pointerId);
-   const before=JSON.stringify(st),p0=pt(e),x0=r.x,y0=r.y,h=SZ/2;let moved=false;el.classList.add('drag');
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();botPop(el._r,el)}});
+  el.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();closePop();el.setPointerCapture(e.pointerId);bots.classList.remove('anim');
+   const r=el._r,before=JSON.stringify(play),p0=pt(e),x0=r.x,y0=r.y,h=SZ/2;let moved=false;el.classList.add('drag');
    const mv=ev=>{const p=pt(ev),dx=p[0]-p0[0],dy=p[1]-p0[1];if(!moved&&Math.hypot(dx,dy)<.01)return;moved=true;
     r.x=+Math.min(1-h,Math.max(h,x0+dx)).toFixed(4);r.y=+Math.min(1-h,Math.max(h,y0+dy)).toFixed(4);el.style.left=(r.x*100)+'%';el.style.top=(r.y*100)+'%'};
    const up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);el.classList.remove('drag');
     if(moved){undo.push(before);redo=[];save();sync()}else botPop(r,el)};
    el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)});
-  bots.append(el)}}
+  bots.append(el)}
+ for(const[id,e]of old)if(!keep.has(id))e.remove()}
 $('#bBot').addEventListener('click',e=>{const b=e.currentTarget;
  shell('Add a robot','a');const r=row('18 × 18 in. Drag it into place, tap it to edit.');
- const add=c=>()=>{snap();const n=st.r.length,id='r'+Date.now();st.r.push({id,x:.5+((n%3)-1)*.06,y:.5+((n%2)?.06:-.06),c,a:0,t:''});closePop();after();tell('Robot added in the middle. Drag it into place.')};
+ const add=c=>()=>{snap();const n=st.r.length,id='r'+Date.now(),bot={id,x:.5+((n%3)-1)*.06,y:.5+((n%2)?.06:-.06),c,a:0,t:''};for(let k=play.i;k<play.steps.length;k++)play.steps[k].r.push(Object.assign({},bot));closePop();after();tell('Robot added in the middle. Drag it into place.')};
  r.append(pbtn('Red robot',null,add('red')),pbtn('Blue robot',null,add('blue')));
  r.querySelectorAll('.pb').forEach(x=>x.style.flex='1');place(b)});
 
 /* toolbar */
-function swap(from,to){if(!from.length)return;to.push(JSON.stringify(st));st=norm(JSON.parse(from.pop()));closePop();after()}
+function swap(from,to){if(!from.length)return;to.push(JSON.stringify(play));setPlay(toPlay(JSON.parse(from.pop())));closePop();after()}
 $('#bUndo').addEventListener('click',()=>swap(undo,redo));
 $('#bRedo').addEventListener('click',()=>swap(redo,undo));
-$('#bClear').addEventListener('click',()=>{if(!st.s.length&&!st.r.length)return;snap();st={s:[],r:[]};fades=[];onBoard=null;closePop();after();tell('Board cleared. Undo brings it back.')});
+$('#bClear').addEventListener('click',()=>{if(playEmpty())return;snap();setPlay({steps:[{s:[],r:[]}],i:0});fades=[];onBoard=null;closePop();after();tell('Board cleared. Undo brings it back.')});
 function setTool(t){tool=t;$('#bErase').setAttribute('aria-pressed',t==='erase');$('#bPen').setAttribute('aria-pressed',t==='pen');board.classList.toggle('erase',t==='erase');if(t==='erase')tell('Eraser on: tap or swipe over lines. Tap Pen to draw again.')}
 $('#bPen').addEventListener('click',()=>{const p=$('#pen');if(tool!=='pen'){setTool('pen');p.hidden=false}else p.hidden=!p.hidden;if(!p.hidden)p.scrollIntoView({block:'nearest',behavior:'smooth'})});
 $('#bErase').addEventListener('click',()=>{closePop();setTool(tool==='erase'?'pen':'erase')});
@@ -561,25 +584,36 @@ let zoom=+LS.get('vwb.zoom',1)||1;
 function applyZoom(){zoom=Math.round(Math.min(1,Math.max(.4,zoom))*10)/10;board.style.width=(zoom*100)+'%';board.style.maxWidth=Math.round(720*zoom)+'px';$('#zPct').textContent=Math.round(zoom*100)+'%';$('#zIn').disabled=zoom>=1;$('#zOut').disabled=zoom<=.4;LS.set('vwb.zoom',zoom);closePop()}
 $('#zIn').addEventListener('click',()=>{zoom+=.1;applyZoom()});$('#zOut').addEventListener('click',()=>{zoom-=.1;applyZoom()});applyZoom();
 const box=$('#saveBox');
-$('#bSave').addEventListener('click',()=>{if(!st.s.length&&!st.r.length){tell('Draw something first.');return}box.hidden=false;const c=saved.find(x=>x.id===onBoard);$('#saveName').value=c?c.name:'';box.scrollIntoView({block:'nearest',behavior:'smooth'});$('#saveName').focus()});
+$('#bSave').addEventListener('click',()=>{if(playEmpty()){tell('Draw something first.');return}box.hidden=false;const c=saved.find(x=>x.id===onBoard);$('#saveName').value=c?c.name:'';box.scrollIntoView({block:'nearest',behavior:'smooth'});$('#saveName').focus()});
 $('#saveCancel').addEventListener('click',()=>{box.hidden=true});
 $('#saveForm').addEventListener('submit',e=>{e.preventDefault();const name=$('#saveName').value.trim();if(!name)return;
- const ex=saved.find(x=>x.name.toLowerCase()===name.toLowerCase()),data=clone(st);
- if(ex){ex.s=data.s;ex.r=data.r;ex.at=Date.now();onBoard=ex.id;tell('Updated "'+name+'".')}
- else{const id='s'+Date.now();saved.unshift({id,name,at:Date.now(),s:data.s,r:data.r});onBoard=id;tell('Saved "'+name+'".')}
+ const ex=saved.find(x=>x.name.toLowerCase()===name.toLowerCase()),data=clone(play.steps);
+ if(ex){ex.steps=data;ex.s=data[0].s;ex.r=data[0].r;ex.at=Date.now();onBoard=ex.id;tell('Updated "'+name+'".')}
+ else{const id='s'+Date.now();saved.unshift({id,name,at:Date.now(),steps:data,s:data[0].s,r:data[0].r});onBoard=id;tell('Saved "'+name+'".')}
  if(!LS.set(K('vwb.saved'),saved))tell('Could not save: browser storage is full or blocked.');
  box.hidden=true;after();teamPush(saved.find(x=>x.id===onBoard))});
+
+/* play steps: Back / Next flip through; earlier steps stay faded, robots slide */
+function renderSteps(){const n=play.steps.length,multi=n>1;$('#stLbl').textContent=multi?'Step '+(play.i+1)+' of '+n:'Single play';
+ $('#stPrev').hidden=$('#stNext').hidden=$('#stDel').hidden=!multi;$('#stPrev').disabled=play.i===0;$('#stNext').disabled=play.i>=n-1;
+ $('#stAdd').textContent=multi?'+ Add step':'+ Add step 2'}
+function goStep(i){if(i<0||i>=play.steps.length||i===play.i)return;closePop();bots.classList.add('anim');play.i=i;st=play.steps[i];fades=[];save();renderTags();renderBots();draw();renderSteps();sync();clearTimeout(goStep.t);goStep.t=setTimeout(()=>bots.classList.remove('anim'),500)}
+$('#stPrev').addEventListener('click',()=>goStep(play.i-1));$('#stNext').addEventListener('click',()=>goStep(play.i+1));
+$('#stAdd').addEventListener('click',()=>{snap();const r=clone(st.r);play.steps.splice(play.i+1,0,{s:[],r});closePop();goStep(play.i+1);after();tell('Step '+(play.i+1)+': draw what happens next. Drag robots to where they end up.')});
+$('#stDel').addEventListener('click',e=>{const b=e.currentTarget;if(play.steps.length<2)return;if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Delete step '+(play.i+1)+'?';setTimeout(()=>{b.classList.remove('arm');b.textContent='Delete step'},3000);return}
+ b.classList.remove('arm');b.textContent='Delete step';snap();play.steps.splice(play.i,1);play.i=Math.min(play.i,play.steps.length-1);st=play.steps[play.i];closePop();after();tell('Step deleted. Undo brings it back.')});
+document.addEventListener('keydown',e=>{if(document.getElementById('v-wb').hidden||e.target.closest('input,textarea,select'))return;if(e.key==='ArrowRight')goStep(play.i+1);else if(e.key==='ArrowLeft')goStep(play.i-1)});
 
 /* team sharing: saved strategies sync through the team code */
 let tSince=null,syncing=false,tSync=0;
 function shareUI(){const T=window.VXSB,on=!!(T&&T.code());$('#wbShare').textContent=on?(teamSync.ok===false?'Team code set, but the team server can\'t be reached here. Saving on this device.':SQ+' plays: saved plays sync for '+SQ+' only. The other team can\'t see them.'):'Saved in this browser only. Enter the team code to share plays with your team.';$('#wbJoin').hidden=on||!T}
-function teamPush(x){const T=window.VXSB;if(!x||!T||!T.code())return;T.rpc('strat_save',{code:T.code(),squad:SQ,pw:T.zpw()||null,sid:x.id,sname:x.name,sdata:{s:x.s,r:x.r}}).then(()=>{x.sh=true;LS.set(K('vwb.saved'),saved);teamSync.ok=true;shareUI()}).catch(e=>{if(e.bad)T.lost();else if(e.badSquad)T.lostSquad();else{teamSync.ok=false;shareUI()}})}
+function teamPush(x){const T=window.VXSB;if(!x||!T||!T.code())return;T.rpc('strat_save',{code:T.code(),squad:SQ,pw:T.zpw()||null,sid:x.id,sname:x.name,sdata:{s:x.s,r:x.r,steps:x.steps||[{s:x.s,r:x.r}]}}).then(()=>{x.sh=true;LS.set(K('vwb.saved'),saved);teamSync.ok=true;shareUI()}).catch(e=>{if(e.bad)T.lost();else if(e.badSquad)T.lostSquad();else{teamSync.ok=false;shareUI()}})}
 async function teamSync(){const T=window.VXSB;if(!T||!T.code()||syncing)return;syncing=true;
  try{const rows=await T.rpc('strat_list',{code:T.code(),squad:SQ,pw:T.zpw()||null,since:tSince});let ch=false;
   if(tSince===null){for(const x of saved)if(!x.sh&&x.id!=='s1')teamPush(x)}
   for(const r of rows||[]){const i=saved.findIndex(x=>x.id===r.id);
    if(r.deleted){if(i>=0){saved.splice(i,1);if(onBoard===r.id)onBoard=null;ch=true}}
-   else{const v={id:r.id,name:r.name,at:Date.parse(r.updated_at)||Date.now(),s:(r.data&&r.data.s)||[],r:(r.data&&r.data.r)||[],sh:true};if(i>=0)saved[i]=v;else saved.unshift(v);ch=true}
+   else{const v={id:r.id,name:r.name,at:Date.parse(r.updated_at)||Date.now(),s:(r.data&&r.data.s)||[],r:(r.data&&r.data.r)||[],steps:(r.data&&r.data.steps)||null,sh:true};if(i>=0)saved[i]=v;else saved.unshift(v);ch=true}
    if(!tSince||r.updated_at>tSince)tSince=r.updated_at}
   if(ch){saved.sort((a,b)=>b.at-a.at);LS.set(K('vwb.saved'),saved);renderList()}teamSync.ok=true}
  catch(e){if(e.bad)T.lost();else if(e.badSquad)T.lostSquad();else teamSync.ok=false}
@@ -595,10 +629,10 @@ function renderList(){const ul=$('#list');ul.textContent='';
  if(!saved.length){const li=mk('li');li.append(mk('p','empty','No strategies yet. Draw a play, then tap Save.'));ul.append(li);return}
  for(const s of saved){const li=mk('li');
   const b=mk('button','load'+(s.id===onBoard?' on':''));
-  const steps=s.s.filter(x=>x.kind==='num').length;
-  const m=mk('span',null,new Date(s.at).toLocaleDateString(undefined,{month:'short',day:'numeric'})+' · '+s.s.length+' lines'+(steps?', '+steps+' numbered':'')+(s.r.length?', '+s.r.length+' robots':''));
+  const P=toPlay(s.steps?{steps:s.steps}:s),nl=P.steps.reduce((a,x)=>a+x.s.length,0),nr=P.steps[0].r.length;
+  const m=mk('span',null,new Date(s.at).toLocaleDateString(undefined,{month:'short',day:'numeric'})+' · '+(P.steps.length>1?P.steps.length+' steps, ':'')+nl+' lines'+(nr?', '+nr+' robots':''));
   b.append(mk('strong',null,s.name),m);
-  b.addEventListener('click',()=>{snap();st=norm(clone(s));fades=[];onBoard=s.id;closePop();after();tell('Loaded "'+s.name+'". Undo to go back.');board.scrollIntoView({block:'nearest',behavior:'smooth'})});
+  b.addEventListener('click',()=>{snap();setPlay(toPlay(clone(s.steps?{steps:s.steps}:s)));play.i=0;st=play.steps[0];fades=[];onBoard=s.id;closePop();after();tell('Loaded "'+s.name+'". Undo to go back.');board.scrollIntoView({block:'nearest',behavior:'smooth'})});
   const d=mk('button','del','Delete');d.setAttribute('aria-label','Delete '+s.name);
   d.addEventListener('click',()=>{if(!d.classList.contains('arm')){d.classList.add('arm');d.textContent='Sure?';setTimeout(()=>{d.classList.remove('arm');d.textContent='Delete'},3000);return}
    saved=saved.filter(x=>x.id!==s.id);if(onBoard===s.id)onBoard=null;LS.set(K('vwb.saved'),saved);after();tell('Deleted "'+s.name+'".');
@@ -616,7 +650,7 @@ const ar=$('#arrow');ar.checked=opt.arrow;ar.addEventListener('change',()=>{opt.
 document.addEventListener('keydown',e=>{if(document.getElementById('v-wb').hidden||e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||!(e.ctrlKey||e.metaKey))return;const k=e.key.toLowerCase();
  if(k==='z'&&!e.shiftKey){e.preventDefault();$('#bUndo').click()}else if(k==='y'||(k==='z'&&e.shiftKey)){e.preventDefault();$('#bRedo').click()}});
 
-save();renderTags();renderBots();renderList();sync();size();
+save();renderTags();renderBots();renderList();renderSteps();sync();size();
 }
 </script>
 
@@ -953,7 +987,7 @@ window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#event'))
 $('#navSel').addEventListener('change',e=>{location.hash=e.target.value});
 
 /* stale-page guard: GitHub Pages and phone browsers cache the page for a while; reload once when a newer build is live */
-const APPV='2026-12-07.1';
+const APPV='2026-12-07.2';
 if(location.protocol.startsWith('http')&&!window.claude){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{if(t&&!t.includes(APPV)){let n=0;try{n=+sessionStorage.getItem('vx.rl')||0}catch(e){}if(n<1){try{sessionStorage.setItem('vx.rl',n+1)}catch(e){}location.reload()}}}).catch(()=>{})}
 fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;Object.assign(D,{TID:{},DIV:{},ETL:{},TE:{},MISS:{}});D.T.forEach((x,i)=>{if(!(x[0]in numIx))numIx[x[0]]=i});D.E.forEach((E,k)=>evIx[E[0]]=k);ME=numIx[MYN];$('#hTeam').textContent=MYQ==='guest'?'Scouting':MYN;$('#hSeason').textContent=MYQ==='guest'?'Raid Zero\'s season':MYN+"'s season";route()})
  .catch(()=>{$('#hCards').innerHTML='<p class="muted">Couldn\'t load the event data file. Reload the page.</p>'});
