@@ -329,6 +329,12 @@ header p{margin:4px 0 0;font-size:15px;opacity:.85}
 #pop .row>span{font-size:13px;font-weight:700;color:var(--mute);width:100%}
 #pop input[type=number],#pop input[type=text]{min-height:44px;padding:6px 10px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);font-size:16px}
 #pop input[type=number]{width:70px;text-align:center}
+#pop .gwrap{align-items:flex-end;gap:12px}
+.gstack{display:flex;flex-direction:column;gap:3px;padding:8px 10px;min-width:64px;min-height:44px;justify-content:flex-end;align-items:center;border:1.5px solid var(--line);border-radius:6px;background:var(--soft)}
+.gstack i{display:block;width:42px;height:13px;border-radius:7px;border:1.5px solid rgba(0,0,0,.75);box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.gstack em{font-size:13px;color:var(--mute)}
+#pop .pb.pr{background:#d8352b;border-color:#d8352b;color:#fff}#pop .pb.py{background:#f5c400;border-color:#f5c400;color:#111}
+#pop .pb:disabled{opacity:.4;cursor:default}
 #pop input[type=text]{flex:1}
 .pb{min-height:44px;min-width:44px;padding:6px 10px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer;font-weight:600}
 .pb[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
@@ -442,7 +448,8 @@ const HINT={draw:'Normal lines stay until you undo or clear.',fade:'Disappearing
 const SAMPLE={id:'s1',name:'Example: red opening (sample)',at:Date.now(),s:[{kind:'num',color:'#d8352b',size:2,arrow:true,pts:[[.09,.86],[.19,.67]],n:1,note:'Grab red 2'},{kind:'num',color:'#d8352b',size:2,arrow:true,pts:[[.22,.62],[.46,.52]],n:2,note:'Score center'},{kind:'draw',color:'#2a6be0',size:2,arrow:false,pts:[[.9,.2],[.86,.25],[.8,.3],[.74,.33],[.68,.37],[.62,.42]]}],r:[{id:'r1',x:.12,y:.8,c:'red',a:0,t:'4253Z'},{id:'r2',x:.88,y:.2,c:'blue',a:180,t:''}]};
 
 /* a play is a list of steps; st is the step on screen. Old single-step data loads as one step. */
-const nstep=v=>({s:(v&&v.s)||[],r:((v&&v.r)||[]).map((r,i)=>Object.assign({id:'r'+i},r)),t:(v&&v.t)||[]});
+const nstep=v=>({s:(v&&v.s)||[],r:((v&&v.r)||[]).map((r,i)=>Object.assign({id:'r'+i},r)),t:(v&&v.t)||[],g:(v&&v.g)||{}});
+const GS=x=>x.g||(x.g={});
 const TX=x=>x.t||(x.t=[]);
 const toPlay=v=>{if(Array.isArray(v))return{steps:[{s:v,r:[]}],i:0};if(v&&Array.isArray(v.steps)&&v.steps.length){const steps=v.steps.map(nstep);return{steps,i:Math.min(Math.max(v.i||0,0),steps.length-1)}}return{steps:[nstep(v)],i:0}};
 const opt=Object.assign({mode:'draw',fade:5,arrow:false,color:'#d8352b',size:2},LS.get('vwb.opt',{}));
@@ -463,7 +470,7 @@ function tell(m){say.textContent=m;clearTimeout(tell.t);tell.t=setTimeout(()=>sa
 function snap(){undo.push(JSON.stringify(play));if(undo.length>150)undo.shift();redo=[]}
 function save(){LS.set(K('vwb.cur'),play);LS.set(K('vwb.on'),onBoard)}
 function after(){save();renderTags();renderBots();renderTexts();draw();sync();renderList();renderSteps()}
-const playEmpty=()=>play.steps.every(x=>!x.s.length&&!x.r.length&&!TX(x).length);
+const playEmpty=()=>play.steps.every(x=>!x.s.length&&!x.r.length&&!TX(x).length&&!Object.values(GS(x)).some(a=>a.length));
 /* lock: a loaded play is read-only until Unlock, so a stray touch can't change it. Flipping steps still works. */
 let locked=!!LS.get(K('vwb.lock'),false);
 function setLock(v){locked=!!v;LS.set(K('vwb.lock'),locked);closePop();if(!$('#stPanel').hidden)renderLayers();applyLock()}
@@ -501,9 +508,21 @@ function paint(s,alpha){if(!s.pts.length)return;const lw=Math.max(2.5,W*.0042*(s
  ctx.restore()}
 function leader(s,a){if(!s.tp||!s.pts.length)return;ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=s.color;ctx.lineWidth=1.5;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(s.pts[0][0]*W,s.pts[0][1]*W);ctx.lineTo(s.tp[0]*W,s.tp[1]*W);ctx.stroke();ctx.restore()}
 function ghostNum(s){if(s.kind!=='num'||!s.pts.length)return;leader(s,.3);const q=s.tp||s.pts[0],x=q[0]*W,y=q[1]*W;ctx.save();ctx.globalAlpha=.4;ctx.fillStyle=s.color;ctx.fillRect(x-10,y-10,20,20);ctx.fillStyle=LIGHT.includes(s.color)?'#111':'#fff';ctx.font='700 12px Figtree,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s.n,x,y+.5);ctx.restore()}
+/* goals on the default Override field (measured from field.jpg); each holds a stack of pins, bottom first */
+const GOALS=[['g4t','Goal 4 (top)',.3367,.1756],['g3b','Goal 3 (blue)',.6633,.1756],['g1t','Goal 1 (top)',.1778,.3367],['g2b','Goal 2 (blue)',.8244,.3367],['g0','Goal 0 (centre)',.5,.5],
+ ['g2r','Goal 2 (red)',.1778,.6633],['g1b','Goal 1 (bottom)',.8244,.6633],['g3r','Goal 3 (red)',.3367,.8244],['g4b','Goal 4 (bottom)',.6633,.8244]];
+const PIN={r:'#d8352b',y:'#f5c400',b:'#2a6be0'},PIN_MAX=10;
+function goalAt(p){return GOALS.find(g=>Math.abs(p[0]-g[2])<.035&&Math.abs(p[1]-g[3])<.035)}
+function pill(g,x,y,w,h){const r=h/2;g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function drawStacks(g,S,stack){for(const[id,,gx,gy]of GOALS){const a=stack[id];if(!a||!a.length)continue;
+  const w=S*.036,h=Math.max(3,S*.0125),gap=Math.max(1,S*.0028),x=gx*S-w/2,base=gy*S+S*.017;
+  g.save();g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=S*.006;
+  a.forEach((c,k)=>{const y=base-(k+1)*h-k*gap;pill(g,x,y,w,h);g.fillStyle=PIN[c];g.fill();g.shadowColor='transparent';g.lineWidth=Math.max(1,S*.0018);g.strokeStyle='rgba(0,0,0,.75)';g.stroke()});
+  g.restore()}}
 function draw(){if(!W)return;ctx.clearRect(0,0,W,W);
  for(let k=0;k<play.i;k++)for(const s of play.steps[k].s){paint(s,.28);ghostNum(s)}
  for(const s of st.s){paint(s,1);if(s.kind==='num')leader(s,.8)}
+ drawStacks(ctx,W,GS(st));
  const now=performance.now();fades=fades.filter(f=>now-f.t<f.life*1000);
  for(const f of fades)paint(f,Math.min(1,(f.life*1000-(now-f.t))/800));
  if(cur)paint(cur,1);
@@ -534,6 +553,7 @@ function end(){
  if(!cur)return;const s=cur;cur=null;
  s.pts=s.pts.map(q=>[+q[0].toFixed(4),+q[1].toFixed(4)]);
  const span=Math.max(...s.pts.map(q=>Math.hypot(q[0]-s.pts[0][0],q[1]-s.pts[0][1])));
+ if(span<.012&&tool==='pen'){const g=goalAt(s.pts[0]);if(g){draw();goalPop(g,anchorAt([g[2],g[3]]));return}}
  if(span<.012){const h=hitStroke(s.pts[0]);if(h){draw();linePop(h,anchorAt(s.pts[0]));return}}
  if(s.arrow&&(s.pts.length<2||Math.hypot(s.pts[1][0]-s.pts[0][0],s.pts[1][1]-s.pts[0][1])<.015)){draw();return}
  if(s.kind==='fade'){s.t=performance.now();s.life=opt.fade;fades.push(s);draw();return}
@@ -647,6 +667,19 @@ $('#saveForm').addEventListener('submit',e=>{e.preventDefault();const name=$('#s
  if(!LS.set(K('vwb.saved'),saved))tell('Could not save: browser storage is full or blocked.');
  box.hidden=true;after();teamPush(saved.find(x=>x.id===onBoard))});
 
+/* goal pins: build the stack bottom to top. We play red, so pins are red or yellow. */
+function goalPop(g,anchor){const[id,name]=g;shell(name,'g'+id);const S=GS(st),a=()=>S[id]||(S[id]=[]);
+ const prev=mk('div','gstack');prev.setAttribute('role','img');const info=mk('span','small muted');
+ const show=()=>{const L=a();prev.textContent='';prev.setAttribute('aria-label',L.length?L.length+' pins: '+L.map(c=>c==='r'?'red':'yellow').join(', ')+' (bottom first)':'No pins');
+  if(!L.length)prev.append(mk('em',null,'Empty'));for(const c of L){const d=mk('i');d.style.background=PIN[c];prev.prepend(d)}
+  info.textContent=L.length?L.length+' / '+PIN_MAX:'';add1.disabled=add2.disabled=L.length>=PIN_MAX;rm.disabled=clr.disabled=!L.length};
+ const change=fn=>()=>{snap();fn();if(!a().length)delete S[id];save();draw();sync();renderSteps();show()};
+ const r0=row();r0.classList.add('gwrap');r0.append(prev,info);
+ const r1=row('Add a pin on top');const add1=pbtn('+ Red',null,change(()=>{if(a().length<PIN_MAX)a().push('r')})),add2=pbtn('+ Yellow',null,change(()=>{if(a().length<PIN_MAX)a().push('y')}));
+ add1.classList.add('pr');add2.classList.add('py');r1.append(add1,add2);
+ const r2=row();const rm=pbtn('Remove top',null,change(()=>a().pop())),clr=pbtn('Empty',null,change(()=>{S[id]=[]}));r2.append(rm,clr);
+ [add1,add2,rm,clr].forEach(x=>x.style.flex='1');show();place(anchor)}
+
 /* text boxes: a bubble with a fill colour; tap to type, drag to move. They belong to one step. */
 const texts=$('#texts');
 function textPop(b,anchor){shell('Text box','x');const r1=row('Bubble colour');
@@ -688,6 +721,7 @@ $('#stPrev').addEventListener('click',()=>goStep(play.i-1));$('#stNext').addEven
 function thumb(c,step){const S=56,d=window.devicePixelRatio||1;c.width=S*d;c.height=S*d;const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);c.style.backgroundImage=board.style.backgroundImage;
  g.lineCap=g.lineJoin='round';for(const x of step.s){if(!x.pts.length)continue;const P=x.arrow?[x.pts[0],x.pts[x.pts.length-1]]:x.pts;g.strokeStyle=x.color;g.lineWidth=2;g.beginPath();g.moveTo(P[0][0]*S,P[0][1]*S);for(const q of P.slice(1))g.lineTo(q[0]*S,q[1]*S);g.stroke()}
  for(const r of step.r){g.fillStyle=r.c==='red'?'#d8352b':'#2a6be0';g.fillRect(r.x*S-3.5,r.y*S-3.5,7,7)}
+ drawStacks(g,S,GS(step));
  for(const b of TX(step)){g.fillStyle=b.c;g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=1;g.fillRect(b.x*S-7,b.y*S-3,14,6);g.strokeRect(b.x*S-7,b.y*S-3,14,6)}}
 function renderLayers(){const L=$('#spList');L.textContent='';const n=play.steps.length;$('#spHint').textContent=locked?'Locked: tap to view':'Drag to reorder';
  play.steps.forEach((step,i)=>{const li=mk('li','spr'+(i===play.i?' on':''));li.setAttribute('aria-current',i===play.i?'step':'false');li.tabIndex=0;
@@ -711,7 +745,7 @@ $('#stLayers').addEventListener('click',()=>openLayers($('#stPanel').hidden));
 $('#spAdd').addEventListener('click',()=>$('#stAdd').click());
 document.addEventListener('pointerdown',e=>{if(!$('#stPanel').hidden&&!e.target.closest('#stPanel,#stLayers,#stAdd'))openLayers(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#stPanel').hidden)openLayers(false)});
-$('#stAdd').addEventListener('click',()=>{snap();const r=clone(st.r);play.steps.splice(play.i+1,0,{s:[],r,t:[]});closePop();goStep(play.i+1);after();tell('Step '+(play.i+1)+': draw what happens next. Drag robots to where they end up.')});
+$('#stAdd').addEventListener('click',()=>{snap();const r=clone(st.r);play.steps.splice(play.i+1,0,{s:[],r,t:[],g:clone(GS(st))});closePop();goStep(play.i+1);after();tell('Step '+(play.i+1)+': draw what happens next. Drag robots to where they end up.')});
 document.addEventListener('keydown',e=>{if(document.getElementById('v-wb').hidden||e.target.closest('input,textarea,select'))return;if(e.key==='ArrowRight')goStep(play.i+1);else if(e.key==='ArrowLeft')goStep(play.i-1)});
 
 /* team sharing: saved strategies sync through the team code */
@@ -1100,7 +1134,7 @@ window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#event'))
 $('#navSel').addEventListener('change',e=>{location.hash=e.target.value});
 
 /* stale-page guard: GitHub Pages and phone browsers cache the page for a while; reload once when a newer build is live */
-const APPV='2026-12-07.8';
+const APPV='2026-12-07.9';
 if(location.protocol.startsWith('http')&&!window.claude){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{if(t&&!t.includes(APPV)){let n=0;try{n=+sessionStorage.getItem('vx.rl')||0}catch(e){}if(n<1){try{sessionStorage.setItem('vx.rl',n+1)}catch(e){}location.reload()}}}).catch(()=>{})}
 fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;Object.assign(D,{TID:{},DIV:{},ETL:{},TE:{},MISS:{}});D.T.forEach((x,i)=>{if(!(x[0]in numIx))numIx[x[0]]=i});D.E.forEach((E,k)=>evIx[E[0]]=k);ME=numIx[MYN];$('#hTeam').textContent=MYQ==='guest'?'Scouting':MYN;$('#hSeason').textContent=MYQ==='guest'?'Raid Zero\'s season':MYN+"'s season";route()})
  .catch(()=>{$('#hCards').innerHTML='<p class="muted">Couldn\'t load the event data file. Reload the page.</p>'});
