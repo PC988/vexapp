@@ -302,6 +302,9 @@ header p{margin:4px 0 0;font-size:15px;opacity:.85}
 #stepBar #stNext{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #stepBar #stNext:disabled{background:var(--card);color:var(--ink);border-color:var(--line)}
 #stepBar{position:relative}
+#bLock{display:inline-flex;align-items:center;gap:6px}#bLock svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#stepBar #bLock[aria-pressed=true]{background:#e0a400;border-color:#e0a400;color:#111}
+#board.locked{outline:3px solid #e0a400;outline-offset:3px}#board.locked .bot,#board.locked .tag,#board.locked .tbx{pointer-events:none}#board.locked #cv{cursor:not-allowed}
 #stLayers{display:inline-flex;align-items:center;gap:6px}#stLayers svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
 #stLayers[aria-expanded=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #stPanel{position:absolute;top:calc(100% + 6px);left:50%;translate:-50% 0;z-index:30;width:min(340px,94vw);background:var(--card);border:1.5px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.28);padding:8px;text-align:left}
@@ -347,10 +350,11 @@ header p{margin:4px 0 0;font-size:15px;opacity:.85}
 </div>
 <div class="steps" id="stepBar" role="group" aria-label="Play steps">
  <button id="stPrev" aria-label="Previous step">‹ Back</button><span id="stLbl" aria-live="polite">Single play</span><button id="stNext" aria-label="Next step">Next ›</button>
+ <button id="bLock" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path id="lockArc" d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Lock</span></button>
  <button id="stLayers" aria-expanded="false" aria-controls="stPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></svg>Steps</button>
  <button id="stAdd">+ Add step</button>
  <div id="stPanel" hidden role="dialog" aria-label="Steps">
-  <div class="sph"><b>Steps</b><span class="small muted">Drag to reorder</span><button id="spAdd" aria-label="Add step after the current one">+</button></div>
+  <div class="sph"><b>Steps</b><span class="small muted" id="spHint">Drag to reorder</span><button id="spAdd" aria-label="Add step after the current one">+</button></div>
   <ol id="spList"></ol>
  </div>
 </div>
@@ -460,7 +464,14 @@ function snap(){undo.push(JSON.stringify(play));if(undo.length>150)undo.shift();
 function save(){LS.set(K('vwb.cur'),play);LS.set(K('vwb.on'),onBoard)}
 function after(){save();renderTags();renderBots();renderTexts();draw();sync();renderList();renderSteps()}
 const playEmpty=()=>play.steps.every(x=>!x.s.length&&!x.r.length&&!TX(x).length);
-function sync(){$('#bUndo').disabled=!undo.length;$('#bRedo').disabled=!redo.length;$('#bClear').disabled=playEmpty()}
+/* lock: a loaded play is read-only until Unlock, so a stray touch can't change it. Flipping steps still works. */
+let locked=!!LS.get(K('vwb.lock'),false);
+function setLock(v){locked=!!v;LS.set(K('vwb.lock'),locked);closePop();if(!$('#stPanel').hidden)renderLayers();applyLock()}
+function applyLock(){board.classList.toggle('locked',locked);const b=$('#bLock');b.setAttribute('aria-pressed',locked);b.lastChild.textContent=locked?'Unlock':'Lock';
+ b.title=locked?'Play is locked. Tap to edit it.':'Lock the board so it can\'t be changed by accident';$('#lockArc').setAttribute('d',locked?'M8 11V7a4 4 0 0 1 8 0v4':'M8 11V7a4 4 0 0 1 7.5-2');
+ for(const id of['#bErase','#bBot','#bText','#stAdd','#spAdd'])$(id).disabled=locked;sync()}
+function sync(){$('#bUndo').disabled=locked||!undo.length;$('#bRedo').disabled=locked||!redo.length;$('#bClear').disabled=locked||playEmpty()}
+const lockedMsg=()=>tell('This play is locked. Tap Unlock under the board to edit it.');
 
 /* field image */
 const DEF='field.jpg';
@@ -510,7 +521,7 @@ let tool='pen',erasing=null;
 function eraseAt(p,q){const pts=q?[q,[(p[0]+q[0])/2,(p[1]+q[1])/2],p]:[p];let hit=false;
  for(const x of pts){const s=hitStroke(x);if(s){st.s=st.s.filter(y=>y!==s);hit=true}}
  if(hit){erasing.hit=true;renderTags();draw()}}
-cv.addEventListener('pointerdown',e=>{if(e.button>0)return;closePop();cv.setPointerCapture(e.pointerId);
+cv.addEventListener('pointerdown',e=>{if(e.button>0)return;if(locked){lockedMsg();return}closePop();cv.setPointerCapture(e.pointerId);
  if(tool==='erase'){erasing={before:JSON.stringify(play),hit:false,last:pt(e)};eraseAt(erasing.last);return}
  cur={kind:opt.mode,color:opt.color,size:opt.size,arrow:opt.arrow,pts:[pt(e)]};draw()});
 cv.addEventListener('pointermove',e=>{if(erasing){const p=pt(e);eraseAt(p,erasing.last);erasing.last=p;return}
@@ -678,23 +689,23 @@ function thumb(c,step){const S=56,d=window.devicePixelRatio||1;c.width=S*d;c.hei
  g.lineCap=g.lineJoin='round';for(const x of step.s){if(!x.pts.length)continue;const P=x.arrow?[x.pts[0],x.pts[x.pts.length-1]]:x.pts;g.strokeStyle=x.color;g.lineWidth=2;g.beginPath();g.moveTo(P[0][0]*S,P[0][1]*S);for(const q of P.slice(1))g.lineTo(q[0]*S,q[1]*S);g.stroke()}
  for(const r of step.r){g.fillStyle=r.c==='red'?'#d8352b':'#2a6be0';g.fillRect(r.x*S-3.5,r.y*S-3.5,7,7)}
  for(const b of TX(step)){g.fillStyle=b.c;g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=1;g.fillRect(b.x*S-7,b.y*S-3,14,6);g.strokeRect(b.x*S-7,b.y*S-3,14,6)}}
-function renderLayers(){const L=$('#spList');L.textContent='';const n=play.steps.length;
+function renderLayers(){const L=$('#spList');L.textContent='';const n=play.steps.length;$('#spHint').textContent=locked?'Locked: tap to view':'Drag to reorder';
  play.steps.forEach((step,i)=>{const li=mk('li','spr'+(i===play.i?' on':''));li.setAttribute('aria-current',i===play.i?'step':'false');li.tabIndex=0;
   const c=mk('canvas');thumb(c,step);const tx=mk('div','tx');tx.append(mk('b',null,'Step '+(i+1)),mk('small',null,step.s.length+' line'+(step.s.length===1?'':'s')+(step.r.length?' · '+step.r.length+' robot'+(step.r.length===1?'':'s'):'')));
   li.append(c,tx);
-  if(n>1){const x=mk('button','x','✕');x.setAttribute('aria-label','Delete step '+(i+1));x.addEventListener('pointerdown',e=>e.stopPropagation());
+  if(n>1&&!locked){const x=mk('button','x','✕');x.setAttribute('aria-label','Delete step '+(i+1));x.addEventListener('pointerdown',e=>e.stopPropagation());
    x.onclick=()=>{if(!x.classList.contains('arm')){x.classList.add('arm');x.textContent='Delete';setTimeout(()=>{if(x.isConnected){x.classList.remove('arm');x.textContent='✕'}},3000);return}
     snap();const cur=st;play.steps.splice(i,1);const k=play.steps.indexOf(cur);play.i=k>=0?k:Math.min(i,play.steps.length-1);st=play.steps[play.i];closePop();after();tell('Step deleted. Undo brings it back.')};li.append(x)}
   li.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goStep(i)}else if(e.altKey&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();reorder(i,i+(e.key==='ArrowUp'?-1:1))}});
   li.addEventListener('pointerdown',e=>{if(e.button>0)return;li.setPointerCapture(e.pointerId);const y0=e.clientY,rows=[...L.children],h=li.offsetHeight+6;let moved=false,to=i;
-   const mv=ev=>{const dy=ev.clientY-y0;if(!moved&&Math.abs(dy)<6)return;if(!moved){moved=true;li.classList.add('lift')}
+   const mv=ev=>{const dy=ev.clientY-y0;if(locked||!moved&&Math.abs(dy)<6)return;if(!moved){moved=true;li.classList.add('lift')}
     li.style.transform='translateY('+dy+'px)';to=Math.max(0,Math.min(n-1,i+Math.round(dy/h)));
     rows.forEach((r,j)=>{if(r!==li)r.style.transform=j>i&&j<=to?'translateY(-'+h+'px)':j<i&&j>=to?'translateY('+h+'px)':''})};
    const up=()=>{li.removeEventListener('pointermove',mv);li.removeEventListener('pointerup',up);li.removeEventListener('pointercancel',up);
     if(!moved){goStep(i);return}if(to!==i)reorder(i,to);else renderLayers()};
    li.addEventListener('pointermove',mv);li.addEventListener('pointerup',up);li.addEventListener('pointercancel',up)});
   L.append(li)})}
-function reorder(from,to){if(to<0||to>=play.steps.length||to===from)return renderLayers();snap();const cur=st,[m]=play.steps.splice(from,1);play.steps.splice(to,0,m);play.i=play.steps.indexOf(cur);st=play.steps[play.i];closePop();after();tell('Step '+(from+1)+' is now step '+(to+1)+'. Numbers stay as drawn; tap a badge to change one.')}
+function reorder(from,to){if(locked)return renderLayers();if(to<0||to>=play.steps.length||to===from)return renderLayers();snap();const cur=st,[m]=play.steps.splice(from,1);play.steps.splice(to,0,m);play.i=play.steps.indexOf(cur);st=play.steps[play.i];closePop();after();tell('Step '+(from+1)+' is now step '+(to+1)+'. Numbers stay as drawn; tap a badge to change one.')}
 function openLayers(on){$('#stPanel').hidden=!on;$('#stLayers').setAttribute('aria-expanded',on);if(on){renderLayers();requestAnimationFrame(()=>$('#stPanel').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}))}}
 $('#stLayers').addEventListener('click',()=>openLayers($('#stPanel').hidden));
 $('#spAdd').addEventListener('click',()=>$('#stAdd').click());
@@ -731,7 +742,7 @@ function renderList(){const ul=$('#list');ul.textContent='';
   const P=toPlay(s.steps?{steps:s.steps}:s),nl=P.steps.reduce((a,x)=>a+x.s.length,0),nr=P.steps[0].r.length;
   const m=mk('span',null,new Date(s.at).toLocaleDateString(undefined,{month:'short',day:'numeric'})+' · '+(P.steps.length>1?P.steps.length+' steps, ':'')+nl+' lines'+(nr?', '+nr+' robots':''));
   b.append(mk('strong',null,s.name),m);
-  b.addEventListener('click',()=>{snap();setPlay(toPlay(clone(s.steps?{steps:s.steps}:s)));play.i=0;st=play.steps[0];fades=[];onBoard=s.id;closePop();after();tell('Loaded "'+s.name+'". Undo to go back.');board.scrollIntoView({block:'nearest',behavior:'smooth'})});
+  b.addEventListener('click',()=>{snap();setPlay(toPlay(clone(s.steps?{steps:s.steps}:s)));play.i=0;st=play.steps[0];fades=[];onBoard=s.id;closePop();locked=true;LS.set(K('vwb.lock'),true);applyLock();after();tell('Loaded "'+s.name+'" and locked it. Tap Unlock to edit.');board.scrollIntoView({block:'nearest',behavior:'smooth'})});
   const d=mk('button','del','Delete');d.setAttribute('aria-label','Delete '+s.name);
   d.addEventListener('click',()=>{if(!d.classList.contains('arm')){d.classList.add('arm');d.textContent='Sure?';setTimeout(()=>{d.classList.remove('arm');d.textContent='Delete'},3000);return}
    saved=saved.filter(x=>x.id!==s.id);if(onBoard===s.id)onBoard=null;LS.set(K('vwb.saved'),saved);after();tell('Deleted "'+s.name+'".');
@@ -746,10 +757,11 @@ function modeUI(){$('#fadeRow').hidden=opt.mode!=='fade';$('#modeHint').textCont
 seg('#mode','mode');seg('#fade','fade',true);seg('#color','color');modeUI();
 const ar=$('#arrow');ar.checked=opt.arrow;ar.addEventListener('change',()=>{opt.arrow=ar.checked;LS.set('vwb.opt',opt)});
 
-document.addEventListener('keydown',e=>{if(document.getElementById('v-wb').hidden||e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||!(e.ctrlKey||e.metaKey))return;const k=e.key.toLowerCase();
+document.addEventListener('keydown',e=>{if(document.getElementById('v-wb').hidden||locked||e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||!(e.ctrlKey||e.metaKey))return;const k=e.key.toLowerCase();
  if(k==='z'&&!e.shiftKey){e.preventDefault();$('#bUndo').click()}else if(k==='y'||(k==='z'&&e.shiftKey)){e.preventDefault();$('#bRedo').click()}});
 
-save();renderTags();renderBots();renderTexts();renderList();renderSteps();sync();size();
+save();renderTags();renderBots();renderTexts();renderList();renderSteps();applyLock();size();
+$('#bLock').addEventListener('click',()=>{setLock(!locked);tell(locked?'Locked. Back, Next and Steps still work.':'Unlocked. You can edit this play now.')});
 }
 </script>
 
@@ -1088,7 +1100,7 @@ window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#event'))
 $('#navSel').addEventListener('change',e=>{location.hash=e.target.value});
 
 /* stale-page guard: GitHub Pages and phone browsers cache the page for a while; reload once when a newer build is live */
-const APPV='2026-12-07.7';
+const APPV='2026-12-07.8';
 if(location.protocol.startsWith('http')&&!window.claude){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{if(t&&!t.includes(APPV)){let n=0;try{n=+sessionStorage.getItem('vx.rl')||0}catch(e){}if(n<1){try{sessionStorage.setItem('vx.rl',n+1)}catch(e){}location.reload()}}}).catch(()=>{})}
 fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;Object.assign(D,{TID:{},DIV:{},ETL:{},TE:{},MISS:{}});D.T.forEach((x,i)=>{if(!(x[0]in numIx))numIx[x[0]]=i});D.E.forEach((E,k)=>evIx[E[0]]=k);ME=numIx[MYN];$('#hTeam').textContent=MYQ==='guest'?'Scouting':MYN;$('#hSeason').textContent=MYQ==='guest'?'Raid Zero\'s season':MYN+"'s season";route()})
  .catch(()=>{$('#hCards').innerHTML='<p class="muted">Couldn\'t load the event data file. Reload the page.</p>'});
