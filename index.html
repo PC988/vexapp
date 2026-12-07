@@ -75,7 +75,7 @@ body:has(#v-wb:not([hidden])) #nav{position:static}
 <nav id="nav"><b>Raid Zero</b>
  <div class="sq" id="sqSw" role="group" aria-label="Team" hidden><button data-sq="4253Z" aria-pressed="false">4253Z</button><button data-sq="4253S" aria-pressed="false">4253S</button><button data-sq="guest" aria-pressed="false">Guest</button></div>
  <label class="small muted goto" for="navSel">Go to</label>
- <select id="navSel" aria-label="Go to"><option value="home">Home</option><option value="whiteboard">Whiteboard</option><option value="trueskill">TrueSkill</option></select>
+ <select id="navSel" aria-label="Go to"><option value="home">Home</option><option value="whiteboard">Whiteboard</option><option value="epa">EPA</option></select>
 </nav>
 
 <div id="v-home" class="view">
@@ -143,8 +143,9 @@ body:has(#v-wb:not([hidden])) #nav{position:static}
 .pbar div{display:flex;align-items:center;padding:0 12px;min-width:0;transition:flex-basis .3s ease-out}
 .pbar .r{background:#d8352b}.pbar .b{background:#2a6be0;justify-content:flex-end}
 .tsnote{font-size:14px;color:var(--mute);margin:8px 0 0}
+.psc{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:10px 0 0;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;flex-wrap:wrap}.psc small{flex-basis:100%;text-align:center;font-size:12px;font-weight:600;color:var(--mute)}
 </style>
-<header><h1>TrueSkill</h1></header>
+<header><h1>EPA</h1></header>
 <div class="wrap">
  <p class="small muted" id="tsStatus">Loading ratings…</p>
  <h2 class="sec">Match predictor</h2>
@@ -156,7 +157,7 @@ body:has(#v-wb:not([hidden])) #nav{position:static}
  <h2 class="sec">Rankings</h2>
  <div class="ctl"><label class="small muted" for="tsScope">Show</label><select id="tsScope"><option value="world">World</option><option value="Taiwan">Taiwan</option><option value="event">Next event's teams</option></select></div>
  <div id="tsList"></div>
- <p class="tsnote">TrueSkill follows Robot Statistics' published method: every V5RC Override qualification and elimination match this season, ratings start at 25 ± 8.3, and rankings use the cautious score μ − 3σ. Win chances use the full ratings. Robot Statistics' regional bonus for wins isn't included, so numbers can differ slightly from theirs.</p>
+ <p class="tsnote">EPA (expected points added) uses the VEX EPA model from github.com/0x5b62656e5d/vex-epa, unchanged: every scored V5RC Override match this season, oldest first. Each team has an offense and a defense rating that move with how far each alliance beat or missed its predicted score, blended with an Elo rating and weighted by event (Signature 3×, Regional and National 1×, everything else 0.3×). EPA is offense minus defense, pulled toward 15 until a team has played enough matches. Win chances come from Elo, like the original.</p>
 </div>
 </div>
 
@@ -785,7 +786,7 @@ function renderTeam(n,eid){clearTimeout(evTimer);
  if(t==null||D.MISS[n]){body.innerHTML='<p class="muted">'+(D.MISS[n]?'No V5RC team '+esc(n)+' found.':liveOK()?'Loading '+esc(n)+' from VEX…':'This team isn\'t in the saved snapshot.')+'</p>';return}
  if(T(t).length<2&&!liveOK()){body.innerHTML='<p class="muted">Only match results are in the pulled data for this team.</p>'+mOf(t).map(m=>matchRow(m,t)).join('');return}
  if(tTab==='stats'){const o=O(t),rs=R(t),s=(D.S[t]||[])[0];
-  let h='<div class="tiles"><div class="tile"><span>OPR</span><strong>'+f1(o.s&&o.s[0])+'</strong><em>'+(o.s?o.s[3]+' qual matches':'no matches yet')+'</em></div><div class="tile"><span>DPR</span><strong>'+f1(o.s&&o.s[1])+'</strong><em>lower is better</em></div><div class="tile"><span>CCWM</span><strong>'+f1(o.s&&o.s[2])+'</strong><em>OPR minus DPR</em></div>'+(()=>{needTS([n]);const r=TS[n];return '<div class="tile"><span>TrueSkill</span><strong>'+(r?tsShow(r).toFixed(1):'–')+'</strong><em>'+(r?'μ '+r.mu.toFixed(1)+' ± '+r.sigma.toFixed(1)+' · '+r.played+' matches':liveOK()?'not rated yet':'needs live data')+'</em></div>'})()+'<div class="tile"><span>Qual record</span><strong>'+rec(t)+'</strong><em>'+rs.length+' events</em></div><div class="tile"><span>'+esc(skLabel(t))+'</span><strong>'+skNow(t)+'</strong><em>'+esc(wsLine(n))+'</em></div></div>';
+  let h='<div class="tiles"><div class="tile"><span>OPR</span><strong>'+f1(o.s&&o.s[0])+'</strong><em>'+(o.s?o.s[3]+' qual matches':'no matches yet')+'</em></div><div class="tile"><span>DPR</span><strong>'+f1(o.s&&o.s[1])+'</strong><em>lower is better</em></div><div class="tile"><span>CCWM</span><strong>'+f1(o.s&&o.s[2])+'</strong><em>OPR minus DPR</em></div>'+(()=>{needTS([n]);const r=TS[n];return '<div class="tile"><span>EPA</span><strong>'+(r?tsShow(r).toFixed(1):'–')+'</strong><em>'+(r?'#'+r.rank+' in the world · off '+r.off_epa.toFixed(1)+' def '+r.def_epa.toFixed(1)+' · '+r.matches+' matches':liveOK()?'not rated yet':'needs live data')+'</em></div>'})()+'<div class="tile"><span>Qual record</span><strong>'+rec(t)+'</strong><em>'+rs.length+' events</em></div><div class="tile"><span>'+esc(skLabel(t))+'</span><strong>'+skNow(t)+'</strong><em>'+esc(wsLine(n))+'</em></div></div>';
   h+='<div class="scroll"><table class="tb"><thead><tr><th>Event</th><th>Rank</th><th>W-L-T</th><th>WP</th><th>AP</th><th>SP</th><th>Avg</th><th>OPR</th></tr></thead><tbody>'+
    (rs.length?rs.map(r=>{const E=ev(r[0]),go=r[2]+r[3]+r[4]>0;return '<tr><td><a href="#event-'+E[0]+'">'+esc(short(E[2]))+'</a><div class="small muted">'+esc(dfmt(E[3],E[4]))+'</div></td><td>'+(go?'#'+r[1]:'–')+'</td><td>'+(go?r[2]+'-'+r[3]+'-'+r[4]:'–')+'</td><td>'+r[5]+'</td><td>'+r[6]+'</td><td>'+r[7]+'</td><td>'+(go?r[9]:'–')+'</td><td>'+f1(o.e[r[0]]?o.e[r[0]][0]:null)+'</td></tr>'}).join(''):'<tr><td colspan="8" class="muted">No ranked events yet.</td></tr>')+'</tbody></table></div>';
   body.innerHTML=h;return}
@@ -950,56 +951,58 @@ let SEASON_EV=store.get('vx.sev',null);
 function seasonEvents(){if(SEASON_EV&&Date.now()-SEASON_EV.at<864e5)return Promise.resolve(SEASON_EV.list);
  return api('/seasons/'+SEASON+'/events?program[]=1',true).then(l=>{const list=l.map(e=>[e.id,e.sku,e.name,(e.start||'').slice(0,10),(e.end||'').slice(0,10),(e.location&&e.location.city)||'',(e.location&&e.location.country)||'',e.level||'Other']);SEASON_EV={at:Date.now(),list};store.set('vx.sev',SEASON_EV);return list})}
 
-/* ---------- TrueSkill: season ratings from the team server, win chances ---------- */
-const TSB=25/6;
+/* ---------- EPA: season ratings from the team server (VEX EPA model), win chances ---------- */
 const TS={},tsAt={};let tsStatus=null,tsTop=null,tsTopKey='';
-const Phi=x=>{const z=Math.abs(x)/Math.SQRT2,t=1/(1+z/2),r=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(.37409196+t*(.09678418+t*(-.18628806+t*(.27886807+t*(-1.13520398+t*(1.48851587+t*(-.82215223+t*.17087277)))))))));return x>=0?1-r/2:r/2};
-const tsShow=r=>r?r.mu-3*r.sigma:null;
-function winChance(red,blue){const a=red.map(n=>TS[n]),b=blue.map(n=>TS[n]);if(!a.length||!b.length||a.concat(b).some(r=>!r))return null;
- const d=a.reduce((s,r)=>s+r.mu,0)-b.reduce((s,r)=>s+r.mu,0),c=Math.sqrt((a.length+b.length)*TSB*TSB+a.concat(b).reduce((s,r)=>s+r.sigma*r.sigma,0));return Phi(d/c)}
+const tsShow=r=>r?r.epa:null;
+const avgElo=a=>a.reduce((s,r)=>s+r.elo,0)/a.length;
+/* same as vex-epa predictMatch: win chance from average Elo, scores from half EPA, half Elo */
+function winChance(red,blue){const a=red.map(n=>TS[n]),b=blue.map(n=>TS[n]);if(!a.length||!b.length||a.concat(b).some(r=>!r))return null;return 1/(1+Math.pow(10,-(avgElo(a)-avgElo(b))/400))}
+function predScores(red,blue){const a=red.map(n=>TS[n]),b=blue.map(n=>TS[n]),sm=(x,k)=>x.reduce((s,r)=>s+r[k],0),q=(avgElo(a)-avgElo(b))*.1;
+ return[(sm(a,'off_epa')+sm(b,'def_epa'))*.5+(20+q/2)*.5,(sm(b,'off_epa')+sm(a,'def_epa'))*.5+(20-q/2)*.5]}
 let tsQueue=new Set(),tsTimer=0;
 function needTS(nums){if(!liveOK())return;let add=false;for(const n of nums)if(n&&n!=='?'&&!(n in TS)&&!(tsAt[n]&&Date.now()-tsAt[n]<6e5)){tsQueue.add(n);add=true}
  if(add&&!tsTimer)tsTimer=setTimeout(()=>{tsTimer=0;const list=[...tsQueue];tsQueue.clear();list.forEach(n=>tsAt[n]=Date.now());
-  for(let i=0;i<list.length;i+=300)rpc('ts_get',{code,teams:list.slice(i,i+300)}).then(rows=>{for(const r of rows||[])TS[r.team]=r;for(const n of list)if(!(n in TS))TS[n]=null;rerenderTS()}).catch(e=>{if(e.bad)lostCode()})},60)}
-function rerenderTS(){const h=location.hash;if(h.startsWith('#event')||h.startsWith('#team')||h==='#home'||h===''||h==='#trueskill')route()}
+  for(let i=0;i<list.length;i+=300)rpc('epa_get',{code,teams:list.slice(i,i+300)}).then(rows=>{for(const r of rows||[])TS[r.team]=r;for(const n of list)if(!(n in TS))TS[n]=null;rerenderTS()}).catch(e=>{if(e.bad)lostCode()})},60)}
+function rerenderTS(){const h=location.hash;if(h.startsWith('#event')||h.startsWith('#team')||h==='#home'||h===''||h==='#epa')route()}
 const pct=p=>Math.round(p*100)+'%';
-function oddsTag(m){const p=winChance(m[4].map(num),m[5].map(num));return p==null?['','']:['<small class="wp" title="Chance to win (TrueSkill)">'+pct(p)+'</small>','<small class="wp" title="Chance to win (TrueSkill)">'+pct(1-p)+'</small>']}
+function oddsTag(m){const p=winChance(m[4].map(num),m[5].map(num));return p==null?['','']:['<small class="wp" title="Chance to win (EPA model)">'+pct(p)+'</small>','<small class="wp" title="Chance to win (EPA model)">'+pct(1-p)+'</small>']}
 /* poke the rating job while the site is open; the server ignores repeat calls */
-function pokeTS(){if(liveOK())fetch('https://hnzaunfebluluecfkazn.supabase.co/functions/v1/ts-sync',{method:'POST'}).catch(()=>{})}
+function pokeTS(){if(liveOK())fetch('https://hnzaunfebluluecfkazn.supabase.co/functions/v1/epa-sync',{method:'POST'}).catch(()=>{})}
 setTimeout(pokeTS,4000);setInterval(()=>{if(!document.hidden)pokeTS()},120e3);
-function renderTSView(){if(!liveOK()){$('#tsStatus').textContent='TrueSkill needs live data: open the GitHub site with the team code.';$('#tsList').innerHTML='';return}
- rpc('ts_status',{code}).then(s=>{tsStatus=s;if(!s||!s.rated_at){$('#tsStatus').textContent='Ratings are being built for the first time. Check back in a few minutes.';return}
+function renderTSView(){if(!liveOK()){$('#tsStatus').textContent='EPA needs live data: open the GitHub site with the team code.';$('#tsList').innerHTML='';return}
+ rpc('epa_status',{code}).then(s=>{tsStatus=s;if(!s||!s.rated_at){$('#tsStatus').textContent='Ratings are being built for the first time. Check back in a few minutes.';return}
   const a=new Date(s.rated_at);$('#tsStatus').textContent='Season ratings from '+(s.matches||0).toLocaleString()+' matches across '+(s.events_done||0)+' of '+(s.events_total||0)+' started events · updated '+a.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+(s.events_done<s.events_total?' · still pulling past events':'')}).catch(()=>{});
  const sc=$('#tsScope').value,up=upcoming(ME)[0],evT=up!=null?evTeams(up).map(num):[];
  $('#tsScope').querySelector('[value=event]').textContent=up!=null?short(D.E[up][2])+' teams':'Next event\'s teams';
- const key=sc;const draw=rows=>{$('#tsList').innerHTML=rows.length?rows.map((r,i)=>'<button class="tsrow'+(r.team===MYN?' me':'')+'" data-go="team-'+esc(r.team)+'"><span class="rk">'+(r.rank||i+1)+'</span><span class="n">'+esc(r.team)+'</span><span class="nm">'+esc((numIx[r.team]!=null&&T(numIx[r.team])[1])||'')+'</span><span class="v">'+tsShow(r).toFixed(1)+'<small>μ '+r.mu.toFixed(1)+' · '+r.wins+'-'+r.losses+'-'+r.ties+'</small></span></button>').join(''):'<p class="muted">No ratings yet for this list.</p>'};
+ const key=sc;const draw=rows=>{$('#tsList').innerHTML=rows.length?rows.map((r,i)=>'<button class="tsrow'+(r.team===MYN?' me':'')+'" data-go="team-'+esc(r.team)+'"><span class="rk">'+(r.rank||i+1)+'</span><span class="n">'+esc(r.team)+'</span><span class="nm">'+esc((numIx[r.team]!=null&&T(numIx[r.team])[1])||'')+'</span><span class="v">'+tsShow(r).toFixed(1)+'<small>off '+r.off_epa.toFixed(1)+' · def '+r.def_epa.toFixed(1)+' · '+r.wins+'-'+r.losses+'-'+r.ties+'</small></span></button>').join(''):'<p class="muted">No ratings yet for this list.</p>'};
  if(sc==='event'){if(!evT.length){draw([]);return}needTS(evT);const rows=evT.map(n=>TS[n]).filter(Boolean).sort((a,b)=>tsShow(b)-tsShow(a));draw(rows);return}
  if(tsTop&&tsTopKey===key){draw(tsTop);return}
- rpc('ts_top',{code,lim:300,ctry:sc==='world'?null:sc}).then(rows=>{tsTop=rows||[];tsTopKey=key;for(const r of tsTop)TS[r.team]=r;if(location.hash==='#trueskill')draw(tsTop)}).catch(e=>{if(e.bad)lostCode()})}
+ rpc('epa_top',{code,lim:300,ctry:sc==='world'?null:sc}).then(rows=>{tsTop=rows||[];tsTopKey=key;for(const r of tsTop)TS[r.team]=r;if(location.hash==='#epa')draw(tsTop)}).catch(e=>{if(e.bad)lostCode()})}
 $('#tsScope').addEventListener('change',()=>{tsTop=null;renderTSView()});
 function predict(){const g=id=>$(id).value.trim().toUpperCase(),red=[g('#pr1'),g('#pr2')].filter(Boolean),blue=[g('#pb1'),g('#pb2')].filter(Boolean),out=$('#tsOut');
  if(!red.length||!blue.length){out.innerHTML='<p class="small muted">Enter at least one team on each side.</p>';return}
  needTS(red.concat(blue));const miss=red.concat(blue).filter(n=>TS[n]===null);
- if(miss.length){out.innerHTML='<p class="small muted">No TrueSkill rating yet for '+esc(miss.join(', '))+'.</p>';return}
+ if(miss.length){out.innerHTML='<p class="small muted">No EPA yet for '+esc(miss.join(', '))+'.</p>';return}
  const p=winChance(red,blue);if(p==null){out.innerHTML='<p class="small muted">Looking up ratings…</p>';return}
  out.innerHTML='<div class="pbar" role="img" aria-label="Red '+pct(p)+', Blue '+pct(1-p)+'"><div class="r" style="flex-basis:'+(p*100)+'%">'+pct(p)+'</div><div class="b" style="flex-basis:'+((1-p)*100)+'%">'+pct(1-p)+'</div></div>'+
-  '<p class="tsnote">'+red.concat(blue).map(n=>esc(n)+' '+tsShow(TS[n]).toFixed(1)).join(' · ')+'</p>'}
+  (()=>{const[rs,bs]=predScores(red,blue);return '<p class="psc"><span class="red">Red '+Math.round(rs)+'</span> – <span class="blue">'+Math.round(bs)+' Blue</span><small>predicted score</small></p>'})()+
+  '<p class="tsnote">EPA: '+red.concat(blue).map(n=>esc(n)+' '+tsShow(TS[n]).toFixed(1)).join(' · ')+'</p>'}
 let pT=0;$('#tsPred').addEventListener('input',()=>{clearTimeout(pT);pT=setTimeout(predict,300)});$('#tsPred').addEventListener('submit',e=>{e.preventDefault();predict()});
 
 /* ---------- routing ---------- */
-const views={home:'#v-home',event:'#v-event',team:'#v-team',whiteboard:'#v-wb',trueskill:'#v-ts'};
+const views={home:'#v-home',event:'#v-event',team:'#v-team',whiteboard:'#v-wb',epa:'#v-ts'};
 let lastView='';
-function route(){const h=(location.hash||'#home').slice(1);const[v,a,b]=h.split('-');let view=views[v]?v:'home';if(view==='whiteboard'&&store.get('sc.squad','')==='guest')view='home';
+function route(){if(location.hash==='#trueskill')history.replaceState(null,'','#epa');const h=(location.hash||'#home').slice(1);const[v,a,b]=h.split('-');let view=views[v]?v:'home';if(view==='whiteboard'&&store.get('sc.squad','')==='guest')view='home';
  for(const[k,s]of Object.entries(views))$(s).hidden=k!==view;
- $('#navSel').value=view==='whiteboard'||view==='trueskill'?view:'home';
+ $('#navSel').value=view==='whiteboard'||view==='epa'?view:'home';
  if(view!==lastView||view==='event'||view==='team'){if(h!==route.prev)window.scrollTo(0,0)}route.prev=h;lastView=view;
  if(!D&&view!=='whiteboard')return;
- if(view==='home')renderHome();else if(view==='event')renderEvent(+a);else if(view==='team')renderTeam(a,b);else if(view==='trueskill'){renderTSView();if($('#pr1').value)predict()}}
+ if(view==='home')renderHome();else if(view==='event')renderEvent(+a);else if(view==='team')renderTeam(a,b);else if(view==='epa'){renderTSView();if($('#pr1').value)predict()}}
 window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#event'))eQ='';route()});
 $('#navSel').addEventListener('change',e=>{location.hash=e.target.value});
 
 /* stale-page guard: GitHub Pages and phone browsers cache the page for a while; reload once when a newer build is live */
-const APPV='2026-12-07.3';
+const APPV='2026-12-07.4';
 if(location.protocol.startsWith('http')&&!window.claude){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{if(t&&!t.includes(APPV)){let n=0;try{n=+sessionStorage.getItem('vx.rl')||0}catch(e){}if(n<1){try{sessionStorage.setItem('vx.rl',n+1)}catch(e){}location.reload()}}}).catch(()=>{})}
 fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;Object.assign(D,{TID:{},DIV:{},ETL:{},TE:{},MISS:{}});D.T.forEach((x,i)=>{if(!(x[0]in numIx))numIx[x[0]]=i});D.E.forEach((E,k)=>evIx[E[0]]=k);ME=numIx[MYN];$('#hTeam').textContent=MYQ==='guest'?'Scouting':MYN;$('#hSeason').textContent=MYQ==='guest'?'Raid Zero\'s season':MYN+"'s season";route()})
  .catch(()=>{$('#hCards').innerHTML='<p class="muted">Couldn\'t load the event data file. Reload the page.</p>'});
