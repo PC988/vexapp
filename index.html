@@ -293,7 +293,21 @@ header p{margin:4px 0 0;font-size:15px;opacity:.85}
 #stepBar button:disabled{opacity:.35;cursor:default}
 #stepBar #stNext{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #stepBar #stNext:disabled{background:var(--card);color:var(--ink);border-color:var(--line)}
-#stepBar #stDel.arm{border-color:#d8352b;background:#d8352b;color:#fff}
+#stepBar{position:relative}
+#stLayers{display:inline-flex;align-items:center;gap:6px}#stLayers svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+#stLayers[aria-expanded=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#stPanel{position:absolute;top:calc(100% + 6px);left:50%;translate:-50% 0;z-index:30;width:min(340px,94vw);background:var(--card);border:1.5px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.28);padding:8px;text-align:left}
+.sph{display:flex;align-items:center;gap:8px;padding:2px 4px 8px}.sph b{font-size:17px}.sph span{margin-right:auto}
+#stepBar .sph button{min-height:40px;width:40px;padding:0;font-size:22px;line-height:1}
+#spList{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:min(60vh,420px);overflow-y:auto;overscroll-behavior:contain}
+.spr{display:flex;align-items:center;gap:10px;padding:6px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;transition:transform .18s ease-out}
+.spr.on{border-color:#2a6be0;background:color-mix(in srgb,#2a6be0 16%,var(--bg))}
+.spr.lift{transition:none;z-index:2;position:relative;box-shadow:0 10px 24px rgba(0,0,0,.35);scale:1.03;cursor:grabbing}
+.spr canvas{flex:none;width:56px;height:56px;border-radius:4px;background-size:cover;border:1px solid rgba(0,0,0,.25)}
+.spr .tx{flex:1;min-width:0}.spr .tx b{display:block;font-size:16px}.spr .tx small{color:var(--mute);font-size:13px}
+#stepBar .spr .x{min-height:40px;min-width:40px;padding:0 8px;font-size:15px;color:var(--mute)}
+#stepBar .spr .x.arm{background:#d8352b;border-color:#d8352b;color:#fff}
+@media (prefers-reduced-motion:reduce){.spr{transition:none}}
 #stLbl{min-width:104px;text-align:center;font-weight:800}
 #bots.anim .bot{transition:left .42s cubic-bezier(.2,.8,.2,1),top .42s cubic-bezier(.2,.8,.2,1),rotate .42s cubic-bezier(.2,.8,.2,1)}
 #say{min-height:22px;text-align:center;font-size:14px;color:var(--mute);margin-top:6px}
@@ -324,8 +338,12 @@ header p{margin:4px 0 0;font-size:15px;opacity:.85}
 </div>
 <div class="steps" id="stepBar" role="group" aria-label="Play steps">
  <button id="stPrev" aria-label="Previous step">‹ Back</button><span id="stLbl" aria-live="polite">Single play</span><button id="stNext" aria-label="Next step">Next ›</button>
- <button id="stUp" aria-label="Move this step earlier">‹ Move</button><button id="stDn" aria-label="Move this step later">Move ›</button>
- <button id="stAdd">+ Add step</button><button id="stDel">Delete step</button>
+ <button id="stLayers" aria-expanded="false" aria-controls="stPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></svg>Steps</button>
+ <button id="stAdd">+ Add step</button>
+ <div id="stPanel" hidden role="dialog" aria-label="Steps">
+  <div class="sph"><b>Steps</b><span class="small muted">Drag to reorder</span><button id="spAdd" aria-label="Add step after the current one">+</button></div>
+  <ol id="spList"></ol>
+ </div>
 </div>
 <div id="say" aria-live="polite"></div>
 <div id="pop" hidden role="dialog"></div>
@@ -606,15 +624,38 @@ $('#saveForm').addEventListener('submit',e=>{e.preventDefault();const name=$('#s
 
 /* play steps: Back / Next flip through; earlier steps stay faded, robots slide */
 function renderSteps(){const n=play.steps.length,multi=n>1;$('#stLbl').textContent=multi?'Step '+(play.i+1)+' of '+n:'Single play';
- $('#stPrev').hidden=$('#stNext').hidden=$('#stDel').hidden=$('#stUp').hidden=$('#stDn').hidden=!multi;$('#stUp').disabled=play.i===0;$('#stDn').disabled=play.i>=n-1;$('#stPrev').disabled=play.i===0;$('#stNext').disabled=play.i>=n-1;
- $('#stAdd').textContent=multi?'+ Add step':'+ Add step 2'}
+ $('#stPrev').hidden=$('#stNext').hidden=!multi;$('#stPrev').disabled=play.i===0;$('#stNext').disabled=play.i>=n-1;
+ $('#stAdd').textContent=multi?'+ Add step':'+ Add step 2';if(!$('#stPanel').hidden)renderLayers()}
 function goStep(i){if(i<0||i>=play.steps.length||i===play.i)return;closePop();bots.classList.add('anim');play.i=i;st=play.steps[i];fades=[];save();renderTags();renderBots();draw();renderSteps();sync();clearTimeout(goStep.t);goStep.t=setTimeout(()=>bots.classList.remove('anim'),500)}
-$('#stPrev').addEventListener('click',()=>goStep(play.i-1));
-function moveStep(d){const i=play.i,j=i+d;if(j<0||j>=play.steps.length)return;snap();const a=play.steps;[a[i],a[j]]=[a[j],a[i]];play.i=j;st=a[j];closePop();bots.classList.add('anim');after();setTimeout(()=>bots.classList.remove('anim'),500);tell('Now step '+(j+1)+' of '+a.length+'. Numbers stay as drawn; tap a badge to change one.')}
-$('#stUp').addEventListener('click',()=>moveStep(-1));$('#stDn').addEventListener('click',()=>moveStep(1));$('#stNext').addEventListener('click',()=>goStep(play.i+1));
+$('#stPrev').addEventListener('click',()=>goStep(play.i-1));$('#stNext').addEventListener('click',()=>goStep(play.i+1));
+
+/* steps panel, like Procreate layers: thumbnails, tap to open a step, drag a row to reorder */
+function thumb(c,step){const S=56,d=window.devicePixelRatio||1;c.width=S*d;c.height=S*d;const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);c.style.backgroundImage=board.style.backgroundImage;
+ g.lineCap=g.lineJoin='round';for(const x of step.s){if(!x.pts.length)continue;const P=x.arrow?[x.pts[0],x.pts[x.pts.length-1]]:x.pts;g.strokeStyle=x.color;g.lineWidth=2;g.beginPath();g.moveTo(P[0][0]*S,P[0][1]*S);for(const q of P.slice(1))g.lineTo(q[0]*S,q[1]*S);g.stroke()}
+ for(const r of step.r){g.fillStyle=r.c==='red'?'#d8352b':'#2a6be0';g.fillRect(r.x*S-3.5,r.y*S-3.5,7,7)}}
+function renderLayers(){const L=$('#spList');L.textContent='';const n=play.steps.length;
+ play.steps.forEach((step,i)=>{const li=mk('li','spr'+(i===play.i?' on':''));li.setAttribute('aria-current',i===play.i?'step':'false');li.tabIndex=0;
+  const c=mk('canvas');thumb(c,step);const tx=mk('div','tx');tx.append(mk('b',null,'Step '+(i+1)),mk('small',null,step.s.length+' line'+(step.s.length===1?'':'s')+(step.r.length?' · '+step.r.length+' robot'+(step.r.length===1?'':'s'):'')));
+  li.append(c,tx);
+  if(n>1){const x=mk('button','x','✕');x.setAttribute('aria-label','Delete step '+(i+1));x.addEventListener('pointerdown',e=>e.stopPropagation());
+   x.onclick=()=>{if(!x.classList.contains('arm')){x.classList.add('arm');x.textContent='Delete';setTimeout(()=>{if(x.isConnected){x.classList.remove('arm');x.textContent='✕'}},3000);return}
+    snap();const cur=st;play.steps.splice(i,1);const k=play.steps.indexOf(cur);play.i=k>=0?k:Math.min(i,play.steps.length-1);st=play.steps[play.i];closePop();after();tell('Step deleted. Undo brings it back.')};li.append(x)}
+  li.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goStep(i)}else if(e.altKey&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();reorder(i,i+(e.key==='ArrowUp'?-1:1))}});
+  li.addEventListener('pointerdown',e=>{if(e.button>0)return;li.setPointerCapture(e.pointerId);const y0=e.clientY,rows=[...L.children],h=li.offsetHeight+6;let moved=false,to=i;
+   const mv=ev=>{const dy=ev.clientY-y0;if(!moved&&Math.abs(dy)<6)return;if(!moved){moved=true;li.classList.add('lift')}
+    li.style.transform='translateY('+dy+'px)';to=Math.max(0,Math.min(n-1,i+Math.round(dy/h)));
+    rows.forEach((r,j)=>{if(r!==li)r.style.transform=j>i&&j<=to?'translateY(-'+h+'px)':j<i&&j>=to?'translateY('+h+'px)':''})};
+   const up=()=>{li.removeEventListener('pointermove',mv);li.removeEventListener('pointerup',up);li.removeEventListener('pointercancel',up);
+    if(!moved){goStep(i);return}if(to!==i)reorder(i,to);else renderLayers()};
+   li.addEventListener('pointermove',mv);li.addEventListener('pointerup',up);li.addEventListener('pointercancel',up)});
+  L.append(li)})}
+function reorder(from,to){if(to<0||to>=play.steps.length||to===from)return renderLayers();snap();const cur=st,[m]=play.steps.splice(from,1);play.steps.splice(to,0,m);play.i=play.steps.indexOf(cur);st=play.steps[play.i];closePop();after();tell('Step '+(from+1)+' is now step '+(to+1)+'. Numbers stay as drawn; tap a badge to change one.')}
+function openLayers(on){$('#stPanel').hidden=!on;$('#stLayers').setAttribute('aria-expanded',on);if(on){renderLayers();requestAnimationFrame(()=>$('#stPanel').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}))}}
+$('#stLayers').addEventListener('click',()=>openLayers($('#stPanel').hidden));
+$('#spAdd').addEventListener('click',()=>$('#stAdd').click());
+document.addEventListener('pointerdown',e=>{if(!$('#stPanel').hidden&&!e.target.closest('#stPanel,#stLayers,#stAdd'))openLayers(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#stPanel').hidden)openLayers(false)});
 $('#stAdd').addEventListener('click',()=>{snap();const r=clone(st.r);play.steps.splice(play.i+1,0,{s:[],r});closePop();goStep(play.i+1);after();tell('Step '+(play.i+1)+': draw what happens next. Drag robots to where they end up.')});
-$('#stDel').addEventListener('click',e=>{const b=e.currentTarget;if(play.steps.length<2)return;if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Delete step '+(play.i+1)+'?';setTimeout(()=>{b.classList.remove('arm');b.textContent='Delete step'},3000);return}
- b.classList.remove('arm');b.textContent='Delete step';snap();play.steps.splice(play.i,1);play.i=Math.min(play.i,play.steps.length-1);st=play.steps[play.i];closePop();after();tell('Step deleted. Undo brings it back.')});
 document.addEventListener('keydown',e=>{if(document.getElementById('v-wb').hidden||e.target.closest('input,textarea,select'))return;if(e.key==='ArrowRight')goStep(play.i+1);else if(e.key==='ArrowLeft')goStep(play.i-1)});
 
 /* team sharing: saved strategies sync through the team code */
@@ -1002,7 +1043,7 @@ window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#event'))
 $('#navSel').addEventListener('change',e=>{location.hash=e.target.value});
 
 /* stale-page guard: GitHub Pages and phone browsers cache the page for a while; reload once when a newer build is live */
-const APPV='2026-12-07.4';
+const APPV='2026-12-07.5';
 if(location.protocol.startsWith('http')&&!window.claude){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{if(t&&!t.includes(APPV)){let n=0;try{n=+sessionStorage.getItem('vx.rl')||0}catch(e){}if(n<1){try{sessionStorage.setItem('vx.rl',n+1)}catch(e){}location.reload()}}}).catch(()=>{})}
 fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;Object.assign(D,{TID:{},DIV:{},ETL:{},TE:{},MISS:{}});D.T.forEach((x,i)=>{if(!(x[0]in numIx))numIx[x[0]]=i});D.E.forEach((E,k)=>evIx[E[0]]=k);ME=numIx[MYN];$('#hTeam').textContent=MYQ==='guest'?'Scouting':MYN;$('#hSeason').textContent=MYQ==='guest'?'Raid Zero\'s season':MYN+"'s season";route()})
  .catch(()=>{$('#hCards').innerHTML='<p class="muted">Couldn\'t load the event data file. Reload the page.</p>'});
