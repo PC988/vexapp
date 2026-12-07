@@ -270,10 +270,11 @@ header p{margin:4px 0 0;font-size:15px;opacity:.85}
 .bot.drag{cursor:grabbing;box-shadow:0 8px 18px rgba(0,0,0,.5)}
 .tag{position:absolute;display:flex;align-items:center;gap:4px;transform:translate(-14px,-50%);pointer-events:auto}
 .tag.flip{flex-direction:row-reverse;transform:translate(calc(-100% + 14px),-50%)}
-.tag button{flex:none;width:30px;height:30px;padding:0;border-radius:4px;display:grid;place-items:center;font-size:15px;font-weight:700;color:#fff;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5);cursor:pointer}
+.tag button{touch-action:none;flex:none;width:30px;height:30px;padding:0;border-radius:4px;display:grid;place-items:center;font-size:15px;font-weight:700;color:#fff;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5);cursor:pointer}
 .tag button.dk{color:#111}
 .tag input{max-width:150px;font-size:16px;padding:2px 7px;border:1.5px solid rgba(0,0,0,.35);border-radius:3px;background:rgba(255,255,255,.92);color:#111}
 .tag input::placeholder{color:#777}
+.tag.drag{z-index:5}.tag.drag button{box-shadow:0 4px 14px rgba(0,0,0,.45);scale:1.12}
 .zoom{position:fixed;right:max(6px,env(safe-area-inset-right));top:38%;transform:translateY(-50%);z-index:25;display:flex;flex-direction:column;align-items:center;gap:3px;background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:8px;padding:4px;box-shadow:0 6px 20px rgba(0,0,0,.18)}
 @media (prefers-reduced-transparency:reduce){.zoom{background:var(--card);backdrop-filter:none}}
 .zoom button{width:40px;height:40px;border:0;border-radius:6px;background:var(--soft);font:700 24px/1 Figtree,sans-serif;cursor:pointer;color:var(--ink)}
@@ -322,6 +323,7 @@ header p{margin:4px 0 0;font-size:15px;opacity:.85}
 </div>
 <div class="steps" id="stepBar" role="group" aria-label="Play steps">
  <button id="stPrev" aria-label="Previous step">‹ Back</button><span id="stLbl" aria-live="polite">Single play</span><button id="stNext" aria-label="Next step">Next ›</button>
+ <button id="stUp" aria-label="Move this step earlier">‹ Move</button><button id="stDn" aria-label="Move this step later">Move ›</button>
  <button id="stAdd">+ Add step</button><button id="stDel">Delete step</button>
 </div>
 <div id="say" aria-live="polite"></div>
@@ -457,10 +459,11 @@ function paint(s,alpha){if(!s.pts.length)return;const lw=Math.max(2.5,W*.0042*(s
  for(const [c,w] of [[halo,lw+3],[s.color,lw]]){const P=trace(pts);ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke();
   if(s.arrow&&P.length>1){head(P,lw);ctx.fillStyle=c;ctx.strokeStyle=c;ctx.lineWidth=w-lw+1;ctx.fill();if(w>lw)ctx.stroke()}}
  ctx.restore()}
-function ghostNum(s){if(s.kind!=='num'||!s.pts.length)return;const x=s.pts[0][0]*W,y=s.pts[0][1]*W;ctx.save();ctx.globalAlpha=.4;ctx.fillStyle=s.color;ctx.fillRect(x-10,y-10,20,20);ctx.fillStyle=LIGHT.includes(s.color)?'#111':'#fff';ctx.font='700 12px Figtree,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s.n,x,y+.5);ctx.restore()}
+function leader(s,a){if(!s.tp||!s.pts.length)return;ctx.save();ctx.globalAlpha=a;ctx.strokeStyle=s.color;ctx.lineWidth=1.5;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(s.pts[0][0]*W,s.pts[0][1]*W);ctx.lineTo(s.tp[0]*W,s.tp[1]*W);ctx.stroke();ctx.restore()}
+function ghostNum(s){if(s.kind!=='num'||!s.pts.length)return;leader(s,.3);const q=s.tp||s.pts[0],x=q[0]*W,y=q[1]*W;ctx.save();ctx.globalAlpha=.4;ctx.fillStyle=s.color;ctx.fillRect(x-10,y-10,20,20);ctx.fillStyle=LIGHT.includes(s.color)?'#111':'#fff';ctx.font='700 12px Figtree,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s.n,x,y+.5);ctx.restore()}
 function draw(){if(!W)return;ctx.clearRect(0,0,W,W);
  for(let k=0;k<play.i;k++)for(const s of play.steps[k].s){paint(s,.28);ghostNum(s)}
- for(const s of st.s)paint(s,1);
+ for(const s of st.s){paint(s,1);if(s.kind==='num')leader(s,.8)}
  const now=performance.now();fades=fades.filter(f=>now-f.t<f.life*1000);
  for(const f of fades)paint(f,Math.min(1,(f.life*1000-(now-f.t))/800));
  if(cur)paint(cur,1);
@@ -540,10 +543,17 @@ function botPop(r,anchor){
 /* numbered notes */
 function renderTags(){tags.textContent='';
  for(const s of st.s){if(s.kind!=='num')continue;
-  const [x,y]=s.pts[0],el=mk('div','tag'+(x>.62?' flip':''));
+  const [x,y]=s.tp||s.pts[0],el=mk('div','tag'+(x>.62?' flip':''));
   el.style.left=(x*100)+'%';el.style.top=(y*100)+'%';
-  const b=mk('button',LIGHT.includes(s.color)?'dk':'',s.n);b.style.background=s.color;b.setAttribute('aria-label','Edit line '+s.n);
-  b.onclick=()=>linePop(s,b);
+  const b=mk('button',LIGHT.includes(s.color)?'dk':'',s.n);b.style.background=s.color;b.setAttribute('aria-label','Line '+s.n+': tap to edit, drag to move the label');
+  b.onclick=()=>{if(b._moved){b._moved=false;return}linePop(s,b)};
+  /* drag the badge out of the way; a thin leader keeps it tied to its line */
+  b.addEventListener('pointerdown',e=>{if(e.button>0)return;b.setPointerCapture(e.pointerId);const before=JSON.stringify(play),p0=pt(e),q0=(s.tp||s.pts[0]).slice();let moved=false;b._moved=false;
+   const mv=ev=>{const p=pt(ev);if(!moved&&Math.hypot(p[0]-p0[0],p[1]-p0[1])*W<6)return;if(!moved){moved=true;closePop();el.classList.add('drag')}
+    const nx=Math.min(.98,Math.max(.02,q0[0]+p[0]-p0[0])),ny=Math.min(.98,Math.max(.02,q0[1]+p[1]-p0[1]));s.tp=[nx,ny];el.style.left=(nx*100)+'%';el.style.top=(ny*100)+'%';draw()};
+   const up=()=>{b.removeEventListener('pointermove',mv);b.removeEventListener('pointerup',up);b.removeEventListener('pointercancel',up);el.classList.remove('drag');
+    if(moved){b._moved=true;const d=s.tp,o=s.pts[0];if(Math.hypot(d[0]-o[0],d[1]-o[1])*W<10)delete s.tp;undo.push(before);redo=[];after()}};
+   b.addEventListener('pointermove',mv);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up)});
   const inp=mk('input');inp.value=s.note||'';inp.placeholder='note';inp.setAttribute('aria-label','Note for line '+s.n);
   const fit=()=>{inp.style.width=(Math.max(4,inp.value.length)+2.2)+'ch'};fit();inp.addEventListener('input',fit);
   inp.addEventListener('keydown',e=>{if(e.key==='Enter')inp.blur()});
@@ -595,10 +605,12 @@ $('#saveForm').addEventListener('submit',e=>{e.preventDefault();const name=$('#s
 
 /* play steps: Back / Next flip through; earlier steps stay faded, robots slide */
 function renderSteps(){const n=play.steps.length,multi=n>1;$('#stLbl').textContent=multi?'Step '+(play.i+1)+' of '+n:'Single play';
- $('#stPrev').hidden=$('#stNext').hidden=$('#stDel').hidden=!multi;$('#stPrev').disabled=play.i===0;$('#stNext').disabled=play.i>=n-1;
+ $('#stPrev').hidden=$('#stNext').hidden=$('#stDel').hidden=$('#stUp').hidden=$('#stDn').hidden=!multi;$('#stUp').disabled=play.i===0;$('#stDn').disabled=play.i>=n-1;$('#stPrev').disabled=play.i===0;$('#stNext').disabled=play.i>=n-1;
  $('#stAdd').textContent=multi?'+ Add step':'+ Add step 2'}
 function goStep(i){if(i<0||i>=play.steps.length||i===play.i)return;closePop();bots.classList.add('anim');play.i=i;st=play.steps[i];fades=[];save();renderTags();renderBots();draw();renderSteps();sync();clearTimeout(goStep.t);goStep.t=setTimeout(()=>bots.classList.remove('anim'),500)}
-$('#stPrev').addEventListener('click',()=>goStep(play.i-1));$('#stNext').addEventListener('click',()=>goStep(play.i+1));
+$('#stPrev').addEventListener('click',()=>goStep(play.i-1));
+function moveStep(d){const i=play.i,j=i+d;if(j<0||j>=play.steps.length)return;snap();const a=play.steps;[a[i],a[j]]=[a[j],a[i]];play.i=j;st=a[j];closePop();bots.classList.add('anim');after();setTimeout(()=>bots.classList.remove('anim'),500);tell('Now step '+(j+1)+' of '+a.length+'. Numbers stay as drawn; tap a badge to change one.')}
+$('#stUp').addEventListener('click',()=>moveStep(-1));$('#stDn').addEventListener('click',()=>moveStep(1));$('#stNext').addEventListener('click',()=>goStep(play.i+1));
 $('#stAdd').addEventListener('click',()=>{snap();const r=clone(st.r);play.steps.splice(play.i+1,0,{s:[],r});closePop();goStep(play.i+1);after();tell('Step '+(play.i+1)+': draw what happens next. Drag robots to where they end up.')});
 $('#stDel').addEventListener('click',e=>{const b=e.currentTarget;if(play.steps.length<2)return;if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Delete step '+(play.i+1)+'?';setTimeout(()=>{b.classList.remove('arm');b.textContent='Delete step'},3000);return}
  b.classList.remove('arm');b.textContent='Delete step';snap();play.steps.splice(play.i,1);play.i=Math.min(play.i,play.steps.length-1);st=play.steps[play.i];closePop();after();tell('Step deleted. Undo brings it back.')});
@@ -987,7 +999,7 @@ window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#event'))
 $('#navSel').addEventListener('change',e=>{location.hash=e.target.value});
 
 /* stale-page guard: GitHub Pages and phone browsers cache the page for a while; reload once when a newer build is live */
-const APPV='2026-12-07.2';
+const APPV='2026-12-07.3';
 if(location.protocol.startsWith('http')&&!window.claude){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{if(t&&!t.includes(APPV)){let n=0;try{n=+sessionStorage.getItem('vx.rl')||0}catch(e){}if(n<1){try{sessionStorage.setItem('vx.rl',n+1)}catch(e){}location.reload()}}}).catch(()=>{})}
 fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;Object.assign(D,{TID:{},DIV:{},ETL:{},TE:{},MISS:{}});D.T.forEach((x,i)=>{if(!(x[0]in numIx))numIx[x[0]]=i});D.E.forEach((E,k)=>evIx[E[0]]=k);ME=numIx[MYN];$('#hTeam').textContent=MYQ==='guest'?'Scouting':MYN;$('#hSeason').textContent=MYQ==='guest'?'Raid Zero\'s season':MYN+"'s season";route()})
  .catch(()=>{$('#hCards').innerHTML='<p class="muted">Couldn\'t load the event data file. Reload the page.</p>'});
