@@ -205,7 +205,7 @@ body:has(#v-wb:not([hidden])) #nav{position:static}
 .th #tJJ{margin-left:auto;align-self:center;color:var(--ink)}
 .jj{display:inline-block;vertical-align:middle;flex:none;overflow:visible}.jj .o{fill:none;stroke:currentColor;stroke-opacity:.4;stroke-width:1.2}.jj .s{stroke:currentColor;stroke-opacity:.18;stroke-width:.8}.jj .f{fill:currentColor;fill-opacity:.42;stroke:currentColor;stroke-width:1.2;stroke-linejoin:round}
 .mr .jj{margin-left:4px}.jjw{display:inline-flex;align-items:center;gap:10px}.jjw>span{display:block}
-.jjbig{max-width:340px;margin:6px 0 14px}.jjbig svg{display:block;width:100%;height:auto}
+.jjbig{max-width:360px;margin:8px 0 14px;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:6px}.jjbig svg{display:block;width:100%;height:auto}
 .th .who strong{display:block;font-size:18px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-bottom:22px;border-top:1px solid var(--line)}
 .tile{padding:12px 14px 12px 0;border-bottom:1px solid var(--line)}
@@ -842,14 +842,17 @@ function hexP(vs,R){return vs.map((v,i)=>{const a=i*Math.PI/3;return(Math.sin(a)
 function jjLabel(r){return 'Scout chart: '+CATS.map(([c,l])=>l+' '+GR(r[c])).join(', ')}
 function mini(n,sz){const r=catR(n),g=CATS.map(([c])=>(r[c]||0)/7);if(!g.some(Boolean))return '';
  return '<svg class="jj" width="'+sz+'" height="'+sz+'" viewBox="-11 -11 22 22" role="img" aria-label="'+esc(jjLabel(r))+'"><title>'+esc(CATS.map(([c,l])=>l+' '+GR(r[c])).join(' · '))+'</title><polygon class="o" points="'+hexP([1,1,1,1,1,1],10)+'"/>'+[0,1,2].map(i=>{const a=i*Math.PI/3;return '<line class="s" x1="'+(-Math.sin(a)*10).toFixed(1)+'" y1="'+(Math.cos(a)*10).toFixed(1)+'" x2="'+(Math.sin(a)*10).toFixed(1)+'" y2="'+(-Math.cos(a)*10).toFixed(1)+'"/>'}).join('')+'<polygon class="f" points="'+hexP(g,10)+'"/></svg>'}
-function jojo(r){const RI=77,g=CATS.map(([c])=>(r[c]||0)/7),pt=(i,rad)=>{const a=i*Math.PI/3;return[Math.sin(a)*rad,-Math.cos(a)*rad]};
- let h='<svg viewBox="-160 -160 320 320" role="img" aria-label="'+esc(jjLabel(r))+'"><circle r="152" fill="#c9a227"/><circle r="144" fill="none" stroke="#8a6d12" stroke-width="1.5" stroke-dasharray="1.5 2.5"/><circle r="139" fill="light-dark(#fffdf6,#1a1f1a)" style="fill:light-dark(#fffdf6,#1a1f1a)" stroke="#8a6d12" stroke-width="1.5"/><circle r="'+RI+'" fill="none" stroke="currentColor" stroke-width="1.3"/>';
- h+='<polygon points="'+hexP(g,RI)+'" fill="#5bb8e0" fill-opacity=".78" stroke="#2f8fc0" stroke-width="1.2" stroke-linejoin="round"/>';
- for(let i=0;i<6;i++){const[x,y]=pt(i,RI);h+='<line x1="0" y1="0" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="currentColor" stroke-width="1.2"/>';for(let k=1;k<=7;k++){const[a,b]=pt(i,RI*k/7);h+='<circle cx="'+a.toFixed(1)+'" cy="'+b.toFixed(1)+'" r="2" fill="currentColor"/>'}}
- GRS.slice(1).forEach((L,k)=>{h+='<text x="5" y="'+(-RI*(k+1)/7+3.5).toFixed(1)+'" font-size="9" font-family="Figtree,sans-serif" fill="currentColor">'+L+'</text>'});
- CATS.forEach(([c,l],i)=>{const[gx,gy]=pt(i,98),G=GR(r[c]),nx=gx,ny=gy<0?gy-28:gy+28;
-  h+='<text x="'+nx.toFixed(1)+'" y="'+(ny+5).toFixed(1)+'" text-anchor="middle" font-size="13" font-weight="700" font-family="Figtree,sans-serif" fill="currentColor">'+l+'</text>';
-  h+='<text x="'+gx.toFixed(1)+'" y="'+(gy+10).toFixed(1)+'" text-anchor="middle" font-size="30" font-weight="600" font-family="Fredoka,Figtree,sans-serif" fill="'+(r[c]?'#d4202a':'#8a8f86')+'">'+G+'</text>'});
+function jojo(r){const RI=84,v=CATS.map(([c])=>r[c]||0),g=v.map(x=>x/7),pt=(i,rad)=>{const a=i*Math.PI/3;return[Math.sin(a)*rad,-Math.cos(a)*rad]},f=n=>n.toFixed(1);
+ const sc=v.filter(Boolean),avg=sc.length?sc.reduce((a,b)=>a+b,0)/sc.length:0,col=x=>'hsl('+hue(x)+' 72% 44%)';
+ let h='<svg viewBox="-160 -146 320 292" role="img" aria-label="'+esc(jjLabel(r))+'">';
+ for(let k=7;k>=1;k--)h+='<polygon points="'+hexP([1,1,1,1,1,1],RI*k/7)+'" style="fill:'+(k===7?'var(--soft)':'none')+';stroke:var(--line);stroke-width:'+(k===7?1.6:1)+'"/>';
+ for(let i=0;i<3;i++){const[x,y]=pt(i,RI);h+='<line x1="'+f(-x)+'" y1="'+f(-y)+'" x2="'+f(x)+'" y2="'+f(y)+'" style="stroke:var(--line);stroke-width:1"/>'}
+ GRS.slice(1).forEach((L,k)=>{h+='<text x="4" y="'+f(-RI*(k+1)/7+3)+'" font-size="8" font-weight="700" font-family="Figtree,sans-serif" style="fill:var(--mute)">'+L+'</text>'});
+ if(sc.length){const c=col(avg);h+='<polygon points="'+hexP(g,RI)+'" style="fill:'+c+';fill-opacity:.28;stroke:'+c+';stroke-width:2;stroke-linejoin:round"/>';
+  v.forEach((x,i)=>{if(!x)return;const[a,b]=pt(i,RI*x/7);h+='<circle cx="'+f(a)+'" cy="'+f(b)+'" r="4" style="fill:'+col(x)+';stroke:var(--card);stroke-width:1.5"/>'})}
+ CATS.forEach(([c,l],i)=>{const[gx,gy]=pt(i,110),ny=gy<0?gy-24:gy+26,G=GR(r[c]);
+  h+='<text x="'+f(gx)+'" y="'+f(ny+4)+'" text-anchor="middle" font-size="12" font-weight="700" font-family="Figtree,sans-serif" letter-spacing=".04em" style="fill:var(--mute)">'+l.toUpperCase()+'</text>';
+  h+='<text x="'+f(gx)+'" y="'+f(gy+10)+'" text-anchor="middle" font-size="30" font-weight="600" font-family="Fredoka,Figtree,sans-serif" style="fill:'+(r[c]?col(r[c]):'var(--mute)')+'">'+G+'</text>'});
  return h+'</svg>'}
 function paintJJ(){const el=$('#tJJ');if(el)el.innerHTML=mini(sid(),64)}
 function alliance(ts,t){return ts.map(x=>{const n=esc(num(x)),raw=num(x),rt=x>=0&&raw!=='?'?rtag(raw)+mini(raw,18):'';return '<span class="tm">'+(x===t?'<span class="me">'+n+'</span>':x>=0&&raw!=='?'?'<a href="#team-'+n+'">'+n+'</a>':n)+rt+'</span>'}).join(' ')}
@@ -1154,7 +1157,7 @@ window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#event'))
 $('#navSel').addEventListener('change',e=>{location.hash=e.target.value});
 
 /* stale-page guard: GitHub Pages and phone browsers cache the page for a while; reload once when a newer build is live */
-const APPV='2026-12-08.2';
+const APPV='2026-12-08.3';
 if(location.protocol.startsWith('http')&&!window.claude){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{if(t&&!t.includes(APPV)){let n=0;try{n=+sessionStorage.getItem('vx.rl')||0}catch(e){}if(n<1){try{sessionStorage.setItem('vx.rl',n+1)}catch(e){}location.reload()}}}).catch(()=>{})}
 fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;Object.assign(D,{TID:{},DIV:{},ETL:{},TE:{},MISS:{}});D.T.forEach((x,i)=>{if(!(x[0]in numIx))numIx[x[0]]=i});D.E.forEach((E,k)=>evIx[E[0]]=k);ME=numIx[MYN];$('#hTeam').textContent=MYQ==='guest'?'Scouting':MYN;$('#hSeason').textContent=MYQ==='guest'?'Raid Zero\'s season':MYN+"'s season";route()})
  .catch(()=>{$('#hCards').innerHTML='<p class="muted">Couldn\'t load the event data file. Reload the page.</p>'});
