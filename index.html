@@ -203,8 +203,9 @@ body:has(#v-wb:not([hidden])) #nav{position:static}
 .th .num{font:600 clamp(40px,9vw,56px)/1 Fredoka,Figtree,sans-serif}
 .th .who{padding-bottom:6px}
 .th #tJJ{margin-left:auto;align-self:center;color:var(--ink)}
-.jj{display:inline-block;vertical-align:middle;flex:none;overflow:visible}.jj .o{fill:none;stroke:currentColor;stroke-opacity:.4;stroke-width:1.2}.jj .s{stroke:currentColor;stroke-opacity:.18;stroke-width:.8}.jj .f{fill:currentColor;fill-opacity:.42;stroke:currentColor;stroke-width:1.2;stroke-linejoin:round}
+.jj{display:inline-block;vertical-align:middle;flex:none;overflow:visible}.jj .o{fill:none;stroke:var(--mute);stroke-opacity:.6;stroke-width:1}.jj .s{stroke:var(--mute);stroke-opacity:.3;stroke-width:.6}.jj .f{fill-opacity:.45;stroke-width:1.1;stroke-linejoin:round}.jj .ab{font:800 4px Figtree,sans-serif;fill:var(--mute)}
 .mr .jj{margin-left:4px}
+.jkey{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;color:var(--ink)}.jkey p{margin:0;font-size:13px;line-height:1.45;color:var(--mute)}.jkey b{color:var(--ink)}
 .mc{border:1px solid var(--line);border-radius:6px;background:var(--card);padding:12px;margin:0 0 12px}
 .mc .mh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}.mc .mh .lb{font:600 22px/1 Fredoka,Figtree,sans-serif}.mc .mh small{color:var(--mute);font-weight:600;font-size:13px}
 .mc .ms{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
@@ -212,8 +213,8 @@ body:has(#v-wb:not([hidden])) #nav{position:static}
 .mc .side.r{background:color-mix(in srgb,#d8352b 13%,transparent)}.mc .side.b{background:color-mix(in srgb,#2a6be0 13%,transparent)}
 .mc .side.win{box-shadow:inset 0 0 0 2px currentColor}
 .mc .sh{display:flex;justify-content:space-between;align-items:center;min-height:30px;font-size:12px;letter-spacing:.06em;text-transform:uppercase}.mc .sh b{font:600 28px/1 Fredoka,Figtree,sans-serif;letter-spacing:0;font-variant-numeric:tabular-nums}
-.mc .mt{display:flex;align-items:center;gap:10px;margin-top:8px;min-width:0}.mc .mt .jj{margin:0}.mc .jj.e .o{stroke-dasharray:2 2}
-.mc .mtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;font-size:18px;line-height:1.15;min-width:0}
+.mc .mt{display:flex;align-items:center;gap:6px;margin-top:6px;min-width:0}.mc .mt .jj{margin-left:-6px}.mc .mt .jj{margin:0}.mc .jj.e .o{stroke-dasharray:2 2}
+.mc .mtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;font-size:16px;line-height:1.15;min-width:0}
 .mc .rt{font-size:12px;font-weight:800;padding:1px 5px;border-radius:3px;background:color-mix(in srgb,currentColor 14%,transparent);font-variant-numeric:tabular-nums}.mc .rt.none{opacity:.55}
 .mc a{color:inherit;text-decoration:none}.mc a:hover{text-decoration:underline}.mc .me{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;font-weight:800}
 .wbar{display:flex;height:26px;border-radius:4px;overflow:hidden;margin-top:10px;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
@@ -856,8 +857,13 @@ const GRS=['','FF','F','D','C','B','A','S'],GR=v=>v?GRS[Math.max(1,Math.min(7,Ma
 function catR(n){try{return getS(n).r||{}}catch(e){return{}}}
 function hexP(vs,R){return vs.map((v,i)=>{const a=i*Math.PI/3;return(Math.sin(a)*R*v).toFixed(1)+','+(-Math.cos(a)*R*v).toFixed(1)}).join(' ')}
 function jjLabel(r){return 'Scout chart: '+CATS.map(([c,l])=>l+' '+GR(r[c])).join(', ')}
-function mini(n,sz){const r=catR(n),g=CATS.map(([c])=>(r[c]||0)/7);if(!g.some(Boolean))return '';
- return '<svg class="jj" width="'+sz+'" height="'+sz+'" viewBox="-11 -11 22 22" role="img" aria-label="'+esc(jjLabel(r))+'"><title>'+esc(CATS.map(([c,l])=>l+' '+GR(r[c])).join(' · '))+'</title><polygon class="o" points="'+hexP([1,1,1,1,1,1],10)+'"/>'+[0,1,2].map(i=>{const a=i*Math.PI/3;return '<line class="s" x1="'+(-Math.sin(a)*10).toFixed(1)+'" y1="'+(Math.cos(a)*10).toFixed(1)+'" x2="'+(Math.sin(a)*10).toFixed(1)+'" y2="'+(-Math.cos(a)*10).toFixed(1)+'"/>'}).join('')+'<polygon class="f" points="'+hexP(g,10)+'"/></svg>'}
+const AB=['SC','CY','TG','DR','DF','AU'];
+function hexSvg(r,sz,lab){const v=CATS.map(([c])=>r[c]||0),sc=v.filter(Boolean),avg=sc.length?sc.reduce((a,b)=>a+b,0)/sc.length:0,c='hsl('+hue(avg||1)+' 70% 50%)',W=lab?15.6:11;
+ let h='<svg class="jj" width="'+sz+'" height="'+sz+'" viewBox="'+(-W)+' '+(-W)+' '+2*W+' '+2*W+'" role="img" aria-label="'+esc(jjLabel(r))+'"><title>'+esc(CATS.map(([k,l])=>l+' '+GR(r[k])).join(' · '))+'</title><polygon class="o" points="'+hexP([1,1,1,1,1,1],10)+'"/>'+[0,1,2].map(i=>{const a=i*Math.PI/3;return '<line class="s" x1="'+(-Math.sin(a)*10).toFixed(1)+'" y1="'+(Math.cos(a)*10).toFixed(1)+'" x2="'+(Math.sin(a)*10).toFixed(1)+'" y2="'+(-Math.cos(a)*10).toFixed(1)+'"/>'}).join('');
+ if(sc.length)h+='<polygon class="f" points="'+hexP(v.map(x=>x/7),10)+'" style="fill:'+c+';stroke:'+c+'"/>';
+ if(lab)AB.forEach((t,i)=>{const a=i*Math.PI/3;h+='<text class="ab" x="'+(Math.sin(a)*13.1).toFixed(1)+'" y="'+(-Math.cos(a)*13.1+1.5).toFixed(1)+'" text-anchor="middle">'+t+'</text>'});
+ return h+'</svg>'}
+function mini(n,sz,lab){const r=catR(n);if(!CATS.some(([c])=>r[c]))return '';return hexSvg(r,sz,lab)}
 function jojo(r){const RI=84,v=CATS.map(([c])=>r[c]||0),g=v.map(x=>x/7),pt=(i,rad)=>{const a=i*Math.PI/3;return[Math.sin(a)*rad,-Math.cos(a)*rad]},f=n=>n.toFixed(1);
  const sc=v.filter(Boolean),avg=sc.length?sc.reduce((a,b)=>a+b,0)/sc.length:0,col=x=>'hsl('+hue(x)+' 72% 44%)';
  let h='<svg viewBox="-160 -146 320 292" role="img" aria-label="'+esc(jjLabel(r))+'">';
@@ -872,9 +878,9 @@ function jojo(r){const RI=84,v=CATS.map(([c])=>r[c]||0),g=v.map(x=>x/7),pt=(i,ra
  return h+'</svg>'}
 function paintJJ(){const el=$('#tJJ');if(el)el.innerHTML=mini(sid(),64)}
 function alliance(ts,t){return ts.map(x=>{const n=esc(num(x)),raw=num(x),rt=x>=0&&raw!=='?'?rtag(raw)+mini(raw,18):'';return '<span class="tm">'+(x===t?'<span class="me">'+n+'</span>':x>=0&&raw!=='?'?'<a href="#team-'+n+'">'+n+'</a>':n)+rt+'</span>'}).join(' ')}
-function chartOr(raw,sz){return mini(raw,sz)||'<svg class="jj e" width="'+sz+'" height="'+sz+'" viewBox="-11 -11 22 22" aria-hidden="true"><polygon class="o" points="'+hexP([1,1,1,1,1,1],10)+'"/></svg>'}
+function chartOr(raw,sz){return mini(raw,sz,1)||hexSvg({},sz,1).replace('class="jj"','class="jj e"')}
 function tmCell(x,t){const raw=num(x),n=esc(raw),ok=x>=0&&raw!=='?';
- return '<div class="mt">'+chartOr(ok?raw:'',46)+'<div class="mtn">'+(x===t?'<span class="me">'+n+'</span>':ok?'<a href="#team-'+n+'">'+n+'</a>':n)+(ok?rtag(raw):'')+'</div></div>'}
+ return '<div class="mt">'+chartOr(ok?raw:'',72)+'<div class="mtn">'+(x===t?'<span class="me">'+n+'</span>':ok?'<a href="#team-'+n+'">'+n+'</a>':n)+(ok?rtag(raw):'')+'</div></div>'}
 function matchRow(m,t){const pl=played(m),rw=pl&&m[6]>m[7],bw=pl&&m[7]>m[6],p=winChance(m[4].map(num),m[5].map(num));
  const when=[!pl&&m[9]?new Date(m[9]).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'',m[8]||''].filter(Boolean).join(' · ');
  const side=(c,ts,sc,w)=>'<div class="side '+c+(c==='r'?' red':' blue')+(w?' win':'')+'"><div class="sh"><span>'+(c==='r'?'Red':'Blue')+(w?' · won':'')+'</span><b>'+(pl?sc:'')+'</b></div>'+ts.map(x=>tmCell(x,t)).join('')+'</div>';
@@ -885,7 +891,7 @@ function matchRow(m,t){const pl=played(m),rw=pl&&m[6]>m[7],bw=pl&&m[7]>m[6],p=wi
  return '<div class="mc"><div class="mh"><span class="lb">'+esc(label(m))+'</span><small>'+esc(when)+'</small></div><div class="ms">'+side('r',m[4],m[6],rw)+side('b',m[5],m[7],bw)+'</div>'+bar+'</div>'}
 const MF=[['all','All matches'],['q','Quals'],['e','Elims'],['p','Practice']];let mF=store.get('vx.mf','all');
 const mPass=m=>mF==='all'||(mF==='q'?m[1]===2:mF==='p'?m[1]===1:m[1]!==1&&m[1]!==2);
-function mfCtl(){return '<div class="ctl"><label class="small muted" for="mF">Show</label><select id="mF">'+MF.map(([v,l])=>'<option value="'+v+'"'+(v===mF?' selected':'')+'>'+l+'</option>').join('')+'</select></div>'}
+function mfCtl(){return '<div class="ctl"><label class="small muted" for="mF">Show</label><select id="mF">'+MF.map(([v,l])=>'<option value="'+v+'"'+(v===mF?' selected':'')+'>'+l+'</option>').join('')+'</select></div><div class="jkey">'+hexSvg({scoring:6,cycling:5,toggles:4,driving:6,defense:3,auton:5},74,1)+'<p><b>Scout chart.</b> '+CATS.map(([c,l],i)=>'<b>'+AB[i]+'</b> '+l).join(' · ')+'.<br>Bigger shape = stronger robot. Colour = overall rating, green high, red low. Dashed = not scouted.</p></div>'}
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='mF'){mF=e.target.value;store.set('vx.mf',mF);route()}});
 const mNone=()=>'<p class="muted">No '+({q:'qualification',e:'elimination',p:'practice'}[mF]||'')+' matches yet.</p>';
 
@@ -981,7 +987,7 @@ $('#tTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 /* ---------- scouting: Claude db inside the Claude link, Supabase everywhere else ---------- */
 const SB='https://hnzaunfebluluecfkazn.supabase.co/rest/v1/rpc/',SBK='sb_publishable_MmRL_ZS29p1u_mvJYUoM3Q_PO5wuuRb';
 let db=null,assets=null,mode='connecting',scout={},hasImg={},imgCache={},sNote='Connecting…',readOnly=false,code=store.get('sc.code',''),since=null,poll=0;
-const hue=k=>Math.round((k-1)/6*125);
+function hue(k){return Math.round((k-1)/6*125)}
 /* one scouting sheet per robot, shared across every event; older per-event sheets fold in */
 const sid=()=>$('#tNum').textContent;
 function legacy(id){let best=null;const re=new RegExp('^([0-9]+|season)_'+id.replace(/[^A-Za-z0-9]/g,'')+'$');
@@ -1185,7 +1191,7 @@ window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#event'))
 $('#navSel').addEventListener('change',e=>{location.hash=e.target.value});
 
 /* stale-page guard: GitHub Pages and phone browsers cache the page for a while; reload once when a newer build is live */
-const APPV='2026-12-08.4';
+const APPV='2026-12-08.5';
 if(location.protocol.startsWith('http')&&!window.claude){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{if(t&&!t.includes(APPV)){let n=0;try{n=+sessionStorage.getItem('vx.rl')||0}catch(e){}if(n<1){try{sessionStorage.setItem('vx.rl',n+1)}catch(e){}location.reload()}}}).catch(()=>{})}
 fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;Object.assign(D,{TID:{},DIV:{},ETL:{},TE:{},MISS:{}});D.T.forEach((x,i)=>{if(!(x[0]in numIx))numIx[x[0]]=i});D.E.forEach((E,k)=>evIx[E[0]]=k);ME=numIx[MYN];$('#hTeam').textContent=MYQ==='guest'?'Scouting':MYN;$('#hSeason').textContent=MYQ==='guest'?'Raid Zero\'s season':MYN+"'s season";route()})
  .catch(()=>{$('#hCards').innerHTML='<p class="muted">Couldn\'t load the event data file. Reload the page.</p>'});
