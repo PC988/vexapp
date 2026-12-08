@@ -204,7 +204,23 @@ body:has(#v-wb:not([hidden])) #nav{position:static}
 .th .who{padding-bottom:6px}
 .th #tJJ{margin-left:auto;align-self:center;color:var(--ink)}
 .jj{display:inline-block;vertical-align:middle;flex:none;overflow:visible}.jj .o{fill:none;stroke:currentColor;stroke-opacity:.4;stroke-width:1.2}.jj .s{stroke:currentColor;stroke-opacity:.18;stroke-width:.8}.jj .f{fill:currentColor;fill-opacity:.42;stroke:currentColor;stroke-width:1.2;stroke-linejoin:round}
-.mr .jj{margin-left:4px}.jjw{display:inline-flex;align-items:center;gap:10px}.jjw>span{display:block}
+.mr .jj{margin-left:4px}
+.mc{border:1px solid var(--line);border-radius:6px;background:var(--card);padding:12px;margin:0 0 12px}
+.mc .mh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}.mc .mh .lb{font:600 22px/1 Fredoka,Figtree,sans-serif}.mc .mh small{color:var(--mute);font-weight:600;font-size:13px}
+.mc .ms{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.mc .side{border-radius:4px;padding:8px 10px 10px;font-weight:700;min-width:0}
+.mc .side.r{background:color-mix(in srgb,#d8352b 13%,transparent)}.mc .side.b{background:color-mix(in srgb,#2a6be0 13%,transparent)}
+.mc .side.win{box-shadow:inset 0 0 0 2px currentColor}
+.mc .sh{display:flex;justify-content:space-between;align-items:center;min-height:30px;font-size:12px;letter-spacing:.06em;text-transform:uppercase}.mc .sh b{font:600 28px/1 Fredoka,Figtree,sans-serif;letter-spacing:0;font-variant-numeric:tabular-nums}
+.mc .mt{display:flex;align-items:center;gap:10px;margin-top:8px;min-width:0}.mc .mt .jj{margin:0}.mc .jj.e .o{stroke-dasharray:2 2}
+.mc .mtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;font-size:18px;line-height:1.15;min-width:0}
+.mc .rt{font-size:12px;font-weight:800;padding:1px 5px;border-radius:3px;background:color-mix(in srgb,currentColor 14%,transparent);font-variant-numeric:tabular-nums}.mc .rt.none{opacity:.55}
+.mc a{color:inherit;text-decoration:none}.mc a:hover{text-decoration:underline}.mc .me{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;font-weight:800}
+.wbar{display:flex;height:26px;border-radius:4px;overflow:hidden;margin-top:10px;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
+.wbar span{display:flex;align-items:center;padding:0 10px;color:#fff;min-width:0;white-space:nowrap}
+.wbar .r{background:#d8352b}.wbar .b{background:#2a6be0;justify-content:flex-end}
+.wbar .r.lose{background:color-mix(in srgb,#d8352b 20%,var(--card));color:#d8352b}.wbar .b.lose{background:color-mix(in srgb,#2a6be0 20%,var(--card));color:#2a6be0}
+.wcap{margin:6px 0 0;font-size:13px;font-weight:700;color:var(--mute)}.jjw{display:inline-flex;align-items:center;gap:10px}.jjw>span{display:block}
 .jjbig{max-width:360px;margin:8px 0 14px;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:6px}.jjbig svg{display:block;width:100%;height:auto}
 .th .who strong{display:block;font-size:18px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-bottom:22px;border-top:1px solid var(--line)}
@@ -856,10 +872,22 @@ function jojo(r){const RI=84,v=CATS.map(([c])=>r[c]||0),g=v.map(x=>x/7),pt=(i,ra
  return h+'</svg>'}
 function paintJJ(){const el=$('#tJJ');if(el)el.innerHTML=mini(sid(),64)}
 function alliance(ts,t){return ts.map(x=>{const n=esc(num(x)),raw=num(x),rt=x>=0&&raw!=='?'?rtag(raw)+mini(raw,18):'';return '<span class="tm">'+(x===t?'<span class="me">'+n+'</span>':x>=0&&raw!=='?'?'<a href="#team-'+n+'">'+n+'</a>':n)+rt+'</span>'}).join(' ')}
-function matchRow(m,t){const rw=played(m)&&m[6]>m[7],bw=played(m)&&m[7]>m[6];
- const when=!played(m)&&m[9]?'<small class="muted" style="display:block;font-weight:600;font-size:12px">'+esc(new Date(m[9]).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))+(m[8]?' · '+esc(m[8]):'')+'</small>':'';
- const od=oddsTag(m);
- return '<div class="mr"><span class="lb">'+esc(label(m))+when+'</span><div class="side r red'+(rw?' win':'')+'"><span>'+alliance(m[4],t)+'</span><span class="scr">'+od[0]+(played(m)?m[6]:'')+'</span></div><div class="side b blue'+(bw?' win':'')+'"><span>'+alliance(m[5],t)+'</span><span class="scr">'+od[1]+(played(m)?m[7]:'')+'</span></div></div>'}
+function chartOr(raw,sz){return mini(raw,sz)||'<svg class="jj e" width="'+sz+'" height="'+sz+'" viewBox="-11 -11 22 22" aria-hidden="true"><polygon class="o" points="'+hexP([1,1,1,1,1,1],10)+'"/></svg>'}
+function tmCell(x,t){const raw=num(x),n=esc(raw),ok=x>=0&&raw!=='?';
+ return '<div class="mt">'+chartOr(ok?raw:'',46)+'<div class="mtn">'+(x===t?'<span class="me">'+n+'</span>':ok?'<a href="#team-'+n+'">'+n+'</a>':n)+(ok?rtag(raw):'')+'</div></div>'}
+function matchRow(m,t){const pl=played(m),rw=pl&&m[6]>m[7],bw=pl&&m[7]>m[6],p=winChance(m[4].map(num),m[5].map(num));
+ const when=[!pl&&m[9]?new Date(m[9]).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'',m[8]||''].filter(Boolean).join(' · ');
+ const side=(c,ts,sc,w)=>'<div class="side '+c+(c==='r'?' red':' blue')+(w?' win':'')+'"><div class="sh"><span>'+(c==='r'?'Red':'Blue')+(w?' · won':'')+'</span><b>'+(pl?sc:'')+'</b></div>'+ts.map(x=>tmCell(x,t)).join('')+'</div>';
+ let bar='';const redW=pl?(rw?1:bw?0:.5):p==null?.5:p>=.5?1:0;
+ if(p!=null||pl){const rp=p==null?(rw?1:bw?0:.5):p,L=redW===1?'':' lose',Rb=redW===0?'':' lose';
+  const cap=pl?(rw?'Red won':bw?'Blue won':'Tie')+(p!=null?' · model gave red '+pct(p):''):p>=.5?'Red favored':'Blue favored';
+  bar='<div class="wbar" role="img" aria-label="'+esc(cap+(p!=null?', red '+pct(p)+', blue '+pct(1-p):''))+'"><span class="r'+(redW===.5?' lose':L)+'" style="flex:'+Math.max(rp,.12).toFixed(3)+'">'+(p!=null?pct(p):'')+'</span><span class="b'+(redW===.5?' lose':Rb)+'" style="flex:'+Math.max(1-rp,.12).toFixed(3)+'">'+(p!=null?pct(1-p):'')+'</span></div><p class="wcap">'+esc(cap)+'</p>'}
+ return '<div class="mc"><div class="mh"><span class="lb">'+esc(label(m))+'</span><small>'+esc(when)+'</small></div><div class="ms">'+side('r',m[4],m[6],rw)+side('b',m[5],m[7],bw)+'</div>'+bar+'</div>'}
+const MF=[['all','All matches'],['q','Quals'],['e','Elims'],['p','Practice']];let mF=store.get('vx.mf','all');
+const mPass=m=>mF==='all'||(mF==='q'?m[1]===2:mF==='p'?m[1]===1:m[1]!==1&&m[1]!==2);
+function mfCtl(){return '<div class="ctl"><label class="small muted" for="mF">Show</label><select id="mF">'+MF.map(([v,l])=>'<option value="'+v+'"'+(v===mF?' selected':'')+'>'+l+'</option>').join('')+'</select></div>'}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='mF'){mF=e.target.value;store.set('vx.mf',mF);route()}});
+const mNone=()=>'<p class="muted">No '+({q:'qualification',e:'elimination',p:'practice'}[mF]||'')+' matches yet.</p>';
 
 /* ---------- home ---------- */
 const MYQ=store.get('sc.squad',''),MYN=MYQ==='4253S'?'4253S':'4253Z';
@@ -912,7 +940,7 @@ function renderEvent(id){clearTimeout(evTimer);
  $('#eName').textContent=E[2];$('#eMeta').textContent=[dfmt(E[3],E[4]),E[5],E[6],E[7]!=='Other'?E[7]:'',ts.length+' teams',E[1]].filter(Boolean).join(' · ');
  document.querySelectorAll('#eTabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===eTab));
  const note=full?'':'<p class="small muted">'+(liveOK()?'Loading the full event…':'Partial event: only teams tied to 4253Z\'s events are in the saved snapshot.')+'</p>';
- if(eTab==='matches'){needTS(ems.flatMap(m=>m[4].concat(m[5])).map(num));$('#eBody').innerHTML=note+(ems.length?ems.map(m=>matchRow(m,-9)).join(''):'<p class="muted">Schedule not posted yet. It shows up here once the event publishes it and the data is refreshed.</p>');return}
+ if(eTab==='matches'){needTS(ems.flatMap(m=>m[4].concat(m[5])).map(num));const fm=ems.filter(mPass);$('#eBody').innerHTML=note+(ems.length?mfCtl()+(fm.length?fm.map(m=>matchRow(m,-9)).join(''):mNone()):'<p class="muted">Schedule not posted yet. It shows up here once the event publishes it and the data is refreshed.</p>');return}
  const sort=eSort||'num';
  const rk=t=>(D.R[t]||[]).find(r=>r[0]===k);
  const sk=t=>{const s=(D.S[t]||[])[0];return s?s[1]+s[2]:-1};
@@ -945,8 +973,8 @@ function renderTeam(n,eid){clearTimeout(evTimer);
   h+='<div class="scroll"><table class="tb"><thead><tr><th>Event</th><th>Rank</th><th>W-L-T</th><th>WP</th><th>AP</th><th>SP</th><th>Avg</th><th>OPR</th></tr></thead><tbody>'+
    (rs.length?rs.map(r=>{const E=ev(r[0]),go=r[2]+r[3]+r[4]>0;return '<tr><td><a href="#event-'+E[0]+'">'+esc(short(E[2]))+'</a><div class="small muted">'+esc(dfmt(E[3],E[4]))+'</div></td><td>'+(go?'#'+r[1]:'–')+'</td><td>'+(go?r[2]+'-'+r[3]+'-'+r[4]:'–')+'</td><td>'+r[5]+'</td><td>'+r[6]+'</td><td>'+r[7]+'</td><td>'+(go?r[9]:'–')+'</td><td>'+f1(o.e[r[0]]?o.e[r[0]][0]:null)+'</td></tr>'}).join(''):'<tr><td colspan="8" class="muted">No ranked events yet.</td></tr>')+'</tbody></table></div>';
   body.innerHTML=h;return}
- if(tTab==='matches'){const ms=mOf(t);needTS(ms.flatMap(m=>m[4].concat(m[5])).map(num));const g={};ms.forEach(m=>(g[m[0]]=g[m[0]]||[]).push(m));
-  body.innerHTML=Object.keys(g).map(Number).sort((a,b)=>D.E[b][3]<D.E[a][3]?-1:1).map(k=>'<h3 class="eg"><a href="#event-'+ev(k)[0]+'">'+esc(short(ev(k)[2]))+'</a> <span class="small muted">'+esc(dfmt(ev(k)[3],ev(k)[4]))+'</span></h3>'+g[k].map(m=>matchRow(m,t)).join('')).join('')||'<p class="muted">No matches yet.</p>';return}
+ if(tTab==='matches'){const all=mOf(t),ms=all.filter(mPass);needTS(ms.flatMap(m=>m[4].concat(m[5])).map(num));const g={};ms.forEach(m=>(g[m[0]]=g[m[0]]||[]).push(m));
+  body.innerHTML=Object.keys(g).map(Number).sort((a,b)=>D.E[b][3]<D.E[a][3]?-1:1).map(k=>'<h3 class="eg"><a href="#event-'+ev(k)[0]+'">'+esc(short(ev(k)[2]))+'</a> <span class="small muted">'+esc(dfmt(ev(k)[3],ev(k)[4]))+'</span></h3>'+g[k].map(m=>matchRow(m,t)).join('')).join('');body.innerHTML=(all.length?mfCtl():'')+(body.innerHTML||(all.length?mNone():'<p class="muted">No matches yet.</p>'));return}
  renderScout()}
 $('#tTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tTab=b.dataset.t;route()});
 
@@ -1157,7 +1185,7 @@ window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#event'))
 $('#navSel').addEventListener('change',e=>{location.hash=e.target.value});
 
 /* stale-page guard: GitHub Pages and phone browsers cache the page for a while; reload once when a newer build is live */
-const APPV='2026-12-08.3';
+const APPV='2026-12-08.4';
 if(location.protocol.startsWith('http')&&!window.claude){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{if(t&&!t.includes(APPV)){let n=0;try{n=+sessionStorage.getItem('vx.rl')||0}catch(e){}if(n<1){try{sessionStorage.setItem('vx.rl',n+1)}catch(e){}location.reload()}}}).catch(()=>{})}
 fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;Object.assign(D,{TID:{},DIV:{},ETL:{},TE:{},MISS:{}});D.T.forEach((x,i)=>{if(!(x[0]in numIx))numIx[x[0]]=i});D.E.forEach((E,k)=>evIx[E[0]]=k);ME=numIx[MYN];$('#hTeam').textContent=MYQ==='guest'?'Scouting':MYN;$('#hSeason').textContent=MYQ==='guest'?'Raid Zero\'s season':MYN+"'s season";route()})
  .catch(()=>{$('#hCards').innerHTML='<p class="muted">Couldn\'t load the event data file. Reload the page.</p>'});
