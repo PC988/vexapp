@@ -191,7 +191,7 @@ body:has(#v-wb:not([hidden])) #nav{position:static}
  <h2 class="eh" id="eName"></h2>
  <p class="muted" id="eMeta"></p>
  <p class="small muted" id="eLive" aria-live="polite"></p>
- <div class="tabs" role="tablist" id="eTabs"><button role="tab" data-t="teams" aria-selected="true">Teams</button><button role="tab" data-t="matches" aria-selected="false">Matches</button></div>
+ <div class="tabs" role="tablist" id="eTabs"><button role="tab" data-t="teams" aria-selected="true">Teams</button><button role="tab" data-t="matches" aria-selected="false">Matches</button><button role="tab" data-t="awards" aria-selected="false">Awards</button></div>
  <div id="eBody"></div>
 </div>
 </div>
@@ -205,6 +205,14 @@ body:has(#v-wb:not([hidden])) #nav{position:static}
 .th #tJJ{margin-left:auto;align-self:center;color:var(--ink)}
 .jj{display:inline-block;vertical-align:middle;flex:none;overflow:visible}.jj .o{fill:none;stroke:var(--mute);stroke-opacity:.6;stroke-width:1}.jj .s{stroke:var(--mute);stroke-opacity:.3;stroke-width:.6}.jj .f{fill-opacity:.45;stroke-width:1.1;stroke-linejoin:round}.jj .ab{font:800 4px Figtree,sans-serif;fill:var(--mute)}
 .mr .jj{margin-left:4px}
+.awc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.aw{display:inline-flex;flex-direction:column;padding:4px 8px;border:1px solid var(--line);border-radius:4px;font-size:13px;font-weight:800;line-height:1.25;color:var(--ink);text-align:left}.aw small{font-weight:600;color:var(--mute);font-size:11px}
+.aw.gold,.awr.gold{border-color:color-mix(in srgb,#c9a227 70%,var(--line));background:color-mix(in srgb,#c9a227 12%,transparent)}.aw.more{justify-content:center;color:var(--mute)}
+.awl{display:grid;gap:8px;margin:6px 0 14px}.awr{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+.awt{font-weight:800;line-height:1.3}.awt small,.aww small{display:block;font-weight:600;font-size:12px;color:var(--mute)}
+.aww{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;text-align:right;font-weight:800}.aww a{color:inherit;text-decoration:none;padding:2px 6px;border-radius:3px;background:var(--soft)}.aww a:hover{text-decoration:underline}.aww a.me{background:var(--ink);color:var(--card)}
+.awr .aww{flex-direction:column;align-items:flex-end;gap:0}.awr .aww a+a{margin-top:4px}
+.awin{display:block;font-size:12px;font-weight:800;color:light-dark(#8a6d12,#d9b84a);margin-top:2px}
 .jkey{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;color:var(--ink)}.jkey p{margin:0;font-size:13px;line-height:1.45;color:var(--mute)}.jkey b{color:var(--ink)}
 .mc{border:1px solid var(--line);border-radius:6px;background:var(--card);padding:12px;margin:0 0 12px}
 .mc .mh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}.mc .mh .lb{font:600 22px/1 Fredoka,Figtree,sans-serif}.mc .mh small{color:var(--mute);font-weight:600;font-size:13px}
@@ -908,7 +916,7 @@ function card(t,removable){
  const m=nx||lp;
  if(m){const o2=outcome(m,t);h+='<p class="ml">'+(nx?'Next: ':'Last match: ')+esc(label(m))+(nx&&m[8]?' · '+esc(m[8]):'')+(nx&&m[9]?' · '+esc(new Date(m[9]).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})):'')+(o2?' · '+o2+' '+(m[4].includes(t)?m[6]+'–'+m[7]:m[7]+'–'+m[6]):'')+' <span class="small muted">'+esc(short(ev(m[0])[2]))+'</span></p>'+(()=>{needTS(m[4].concat(m[5]).map(num));const p=winChance(m[4].map(num),m[5].map(num));if(p==null)return'';const mine=m[4].includes(t)?p:1-p;return '<p class="small" style="margin:4px 0 0;font-weight:700">'+(nx?'Win chance: ':'Predicted win chance was ')+pct(mine)+' <span class="muted" style="font-weight:600">(red '+pct(p)+' · blue '+pct(1-p)+')</span></p>'})()+'<div class="al"><span class="red">'+m[4].map(x=>esc(num(x))).join(' ')+'</span><span class="blue">'+m[5].map(x=>esc(num(x))).join(' ')+'</span></div>'}
  else h+='<p class="ml muted">No matches yet. Schedule posts at the event.</p>';
- h+='<div class="nums"><div><span>OPR</span><strong>'+f1(o.s&&o.s[0])+'</strong></div><div><span>DPR</span><strong>'+f1(o.s&&o.s[1])+'</strong></div><div><span>CCWM</span><strong>'+f1(o.s&&o.s[2])+'</strong></div></div>';
+ h+='<div class="nums"><div><span>OPR</span><strong>'+f1(o.s&&o.s[0])+'</strong></div><div><span>DPR</span><strong>'+f1(o.s&&o.s[1])+'</strong></div><div><span>CCWM</span><strong>'+f1(o.s&&o.s[2])+'</strong></div></div>'+awChips(t,3);
  return '<div style="position:relative"><button class="tc" data-go="'+(target!=null?'event-'+ev(target)[0]:'team-'+esc(num(t)))+'" aria-label="'+esc(num(t))+' event details">'+'<div class="small muted" style="font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px"><span>'+esc(num(t))+' · '+esc(T(t)[1]||'')+'</span><span style="color:var(--ink);display:flex">'+mini(num(t),30)+'</span></div>'+h+'</button>'+(removable?'<button class="x" data-rm="'+esc(num(t))+'" aria-label="Remove '+esc(num(t))+'">×</button>':'')+'</div>'}
 function renderHome(){
  $('#hCards').innerHTML=follow.map((n,i)=>numIx[n]!=null?card(numIx[n],i>0):(liveOK()&&!D.MISS[n]?'<p class="muted">Loading '+esc(n)+'…</p>':'')).join('');
@@ -947,7 +955,10 @@ function renderEvent(id){clearTimeout(evTimer);
  document.querySelectorAll('#eTabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===eTab));
  const note=full?'':'<p class="small muted">'+(liveOK()?'Loading the full event…':'Partial event: only teams tied to 4253Z\'s events are in the saved snapshot.')+'</p>';
  if(eTab==='matches'){needTS(ems.flatMap(m=>m[4].concat(m[5])).map(num));const fm=ems.filter(mPass);$('#eBody').innerHTML=note+(ems.length?mfCtl()+(fm.length?fm.map(m=>matchRow(m,-9)).join(''):mNone()):'<p class="muted">Schedule not posted yet. It shows up here once the event publishes it and the data is refreshed.</p>');return}
+ if(eTab==='awards'){const A=D.AW[k];$('#eBody').innerHTML=A===false?'<p class="muted">Couldn\'t load awards from VEX. Try again in a minute.</p>':!A?'<p class="muted">'+(liveOK()?'Loading awards…':'Awards need live data.')+'</p>':!A.length?'<p class="muted">No awards posted yet. They show up here once the event hands them out.</p>':
+  '<div class="awl">'+A.map(a=>'<div class="awr'+(/^(Excellence|Tournament Champions|Robot Skills Champion)/i.test(a.ti)?' gold':'')+'"><div class="awt">'+esc(a.ti)+(a.q.length?'<small>Qualifies for '+esc(a.q.join(', '))+'</small>':'')+'</div><div class="aww">'+(a.w.length?a.w.map(t=>'<a href="#team-'+esc(num(t))+'-'+id+'"'+(t===ME?' class="me"':'')+'>'+esc(num(t))+'</a>').join(''):'<span class="muted">Not awarded yet</span>')+'</div></div>').join('')+'</div>';return}
  const sort=eSort||'num';
+ const wonHere=t=>(D.AW[k]||[]).filter(a=>a.w.includes(t)).map(a=>a.ti);
  const rk=t=>(D.R[t]||[]).find(r=>r[0]===k);
  const sk=t=>{const s=(D.S[t]||[])[0];return s?s[1]+s[2]:-1};
  const sc=scoutAvg;
@@ -957,7 +968,7 @@ function renderEvent(id){clearTimeout(evTimer);
  const opts=[['num','Team number'],['rank','Event rank'],['scout','Scout rating'],['opr','Season OPR'],['skills','Best skills']].map(([v,l])=>'<option value="'+v+'"'+(v===sort?' selected':'')+'>'+l+'</option>').join('');
  $('#eBody').innerHTML='<div class="ctl"><input id="eQ" type="search" placeholder="Find a team" value="'+esc(eQ)+'" aria-label="Find a team"><label class="small muted" for="eSort">Sort</label><select id="eSort">'+opts+'</select></div>'+note+
   rows.map(x=>{const st=sort==='scout'?(x.sc?x.sc.toFixed(1)+'<small>scout rating / 7</small>':'–<small>not scouted yet</small>'):x.r&&(x.r[2]+x.r[3]+x.r[4])?'#'+x.r[1]+'<small>'+x.r[2]+'-'+x.r[3]+'-'+x.r[4]+' · OPR '+f1(O(x.t).e[k]?O(x.t).e[k][0]:null)+'</small>':f1(x.o.s&&x.o.s[0])+'<small>season OPR · '+rec(x.t)+'</small>';
-   return '<button class="tr'+(x.t===ME?' me':'')+'" data-go="team-'+esc(x.n)+'-'+id+'"><span class="n">'+esc(x.n)+'</span><span class="nm">'+esc(T(x.t)[1]||'')+'</span><span class="st"><span class="jjw">'+mini(x.n,36)+'<span>'+st+'</span></span></span><span class="org">'+esc(T(x.t)[2]||'')+'</span></button>'}).join('');
+   return '<button class="tr'+(x.t===ME?' me':'')+'" data-go="team-'+esc(x.n)+'-'+id+'"><span class="n">'+esc(x.n)+'</span><span class="nm">'+esc(T(x.t)[1]||'')+'</span><span class="st"><span class="jjw">'+mini(x.n,36)+'<span>'+st+'</span></span></span><span class="org">'+esc(T(x.t)[2]||'')+(wonHere(x.t).length?'<b class="awin">'+esc(wonHere(x.t).join(' · '))+'</b>':'')+'</span></button>'}).join('');
  $('#eSort').onchange=e=>{eSort=e.target.value;renderEvent(id)};
  const q=$('#eQ');q.oninput=()=>{eQ=q.value.trim().toLowerCase();const p=q.selectionStart;renderEvent(id);const n=$('#eQ');n.focus();n.setSelectionRange(p,p)}}
 $('#eTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;eTab=b.dataset.t;route()});
@@ -978,6 +989,7 @@ function renderTeam(n,eid){clearTimeout(evTimer);
   let h='<div class="tiles"><div class="tile"><span>OPR</span><strong>'+f1(o.s&&o.s[0])+'</strong><em>'+(o.s?o.s[3]+' qual matches':'no matches yet')+'</em></div><div class="tile"><span>DPR</span><strong>'+f1(o.s&&o.s[1])+'</strong><em>lower is better</em></div><div class="tile"><span>CCWM</span><strong>'+f1(o.s&&o.s[2])+'</strong><em>OPR minus DPR</em></div>'+(()=>{needTS([n]);const r=TS[n];return '<div class="tile"><span>EPA</span><strong>'+(r?tsShow(r).toFixed(1):'–')+'</strong><em>'+(r?'#'+r.rank+' in the world · off '+r.off_epa.toFixed(1)+' def '+r.def_epa.toFixed(1)+' · '+r.matches+' matches':liveOK()?'not rated yet':'needs live data')+'</em></div>'})()+'<div class="tile"><span>Qual record</span><strong>'+rec(t)+'</strong><em>'+rs.length+' events</em></div><div class="tile"><span>'+esc(skLabel(t))+'</span><strong>'+skNow(t)+'</strong><em>'+esc(wsLine(n))+'</em></div></div>';
   h+='<div class="scroll"><table class="tb"><thead><tr><th>Event</th><th>Rank</th><th>W-L-T</th><th>WP</th><th>AP</th><th>SP</th><th>Avg</th><th>OPR</th></tr></thead><tbody>'+
    (rs.length?rs.map(r=>{const E=ev(r[0]),go=r[2]+r[3]+r[4]>0;return '<tr><td><a href="#event-'+E[0]+'">'+esc(short(E[2]))+'</a><div class="small muted">'+esc(dfmt(E[3],E[4]))+'</div></td><td>'+(go?'#'+r[1]:'–')+'</td><td>'+(go?r[2]+'-'+r[3]+'-'+r[4]:'–')+'</td><td>'+r[5]+'</td><td>'+r[6]+'</td><td>'+r[7]+'</td><td>'+(go?r[9]:'–')+'</td><td>'+f1(o.e[r[0]]?o.e[r[0]][0]:null)+'</td></tr>'}).join(''):'<tr><td colspan="8" class="muted">No ranked events yet.</td></tr>')+'</tbody></table></div>';
+  const A=D.TA[t];h+='<h3 class="eg">Awards this season</h3>'+(A===false?'<p class="muted">Couldn\'t load awards from VEX. Try again in a minute.</p>':!A?'<p class="muted">'+(liveOK()?'Loading awards…':'Awards need live data.')+'</p>':!A.length?'<p class="muted">No awards yet this season.</p>':'<div class="awl">'+A.map(a=>{const E=ev(a.k);return '<div class="awr'+(/^(Excellence|Tournament Champions|Robot Skills Champion)/i.test(a.ti)?' gold':'')+'"><div class="awt">'+esc(a.ti)+(a.q.length?'<small>Qualifies for '+esc(a.q.join(', '))+'</small>':'')+'</div><div class="aww"><a href="#event-'+E[0]+'">'+esc(short(E[2]))+'</a><small>'+esc(dfmt(E[3],E[4]))+'</small></div></div>'}).join('')+'</div>');
   body.innerHTML=h;return}
  if(tTab==='matches'){const all=mOf(t),ms=all.filter(mPass);needTS(ms.flatMap(m=>m[4].concat(m[5])).map(num));const g={};ms.forEach(m=>(g[m[0]]=g[m[0]]||[]).push(m));
   body.innerHTML=Object.keys(g).map(Number).sort((a,b)=>D.E[b][3]<D.E[a][3]?-1:1).map(k=>'<h3 class="eg"><a href="#event-'+ev(k)[0]+'">'+esc(short(ev(k)[2]))+'</a> <span class="small muted">'+esc(dfmt(ev(k)[3],ev(k)[4]))+'</span></h3>'+g[k].map(m=>matchRow(m,t)).join('')).join('');body.innerHTML=(all.length?mfCtl():'')+(body.innerHTML||(all.length?mNone():'<p class="muted">No matches yet.</p>'));return}
@@ -1118,16 +1130,21 @@ async function eventMatches(k){const id=D.E[k][0];if(liveEv[k])return;
  return once('em:'+id,5*60e3,async()=>{let divs=D.DIV[k];if(!divs){const e=await api('/events/'+id);eIdx(e);divs=D.DIV[k]||[1]}
   const per=await Promise.all(divs.map(d=>api('/events/'+id+'/divisions/'+d+'/matches',true)));putMatches(per.flat().map(m=>mRow(m,k)),{event:k});liveEv[k]=true;eventOPR(k)})}
 const ongoing=k=>D.E[k]&&D.E[k][3]<=TODAY&&D.E[k][4]>=TODAY;
+const awT=s=>String(s||'Award').replace(/\s*\([^)]*\)\s*$/,'').trim();
+function awRow(a){const k=evIx[a.event.id]??eIdx({id:a.event.id,name:a.event.name,sku:a.event.code});return{k,ti:awT(a.title),o:a.order||99,q:(a.qualifications||[]).filter(Boolean),w:(a.teamWinners||[]).map(x=>tIdx(x.team)).filter(t=>t>=0)}}
+function putEventAwards(k,list){D.AW[k]=list.map(awRow).sort((a,b)=>a.o-b.o);for(const a of D.AW[k])for(const t of a.w){const cur=(D.TA[t]||[]).filter(x=>!(x.k===k&&x.ti===a.ti));cur.push(a);D.TA[t]=cur}}
+function putTeamAwards(t,list){D.TA[t]=list.map(awRow).sort((a,b)=>(D.E[b.k][3]<D.E[a.k][3]?-1:1)||a.o-b.o)}
+function awChips(t,max){const l=D.TA[t]||[];if(!l.length)return'';const sh=l.slice(0,max);return '<div class="awc">'+sh.map(a=>'<span class="aw'+(/^(Excellence|Tournament Champions|Robot Skills Champion)/i.test(a.ti)?' gold':'')+'">'+esc(a.ti)+'<small>'+esc(short(ev(a.k)[2]))+'</small></span>').join('')+(l.length>max?'<span class="aw more">+'+(l.length-max)+' more</span>':'')+'</div>'}
 function loadEvent(id){const k0=evIx[id];return once('e:'+id,k0!=null&&ongoing(k0)?50e3:5*60e3,async()=>{
  const e=await api('/events/'+id),k=eIdx(e),divs=D.DIV[k]||[1];
- const[teams,sk,...per]=await Promise.all([api('/events/'+id+'/teams',true),api('/events/'+id+'/skills',true),...divs.flatMap(d=>[api('/events/'+id+'/divisions/'+d+'/matches',true),api('/events/'+id+'/divisions/'+d+'/rankings',true)])]);
+ const[teams,sk,aw,...per]=await Promise.all([api('/events/'+id+'/teams',true),api('/events/'+id+'/skills',true),api('/events/'+id+'/awards',true).catch(()=>null),...divs.flatMap(d=>[api('/events/'+id+'/divisions/'+d+'/matches',true),api('/events/'+id+'/divisions/'+d+'/rankings',true)])]);
  D.ETL[k]=teams.map(tIdx);const ms=[],rks=[];for(let i=0;i<per.length;i+=2){ms.push(...per[i]);rks.push(...per[i+1])}
- putMatches(ms.map(m=>mRow(m,k)),{event:k});liveEv[k]=true;for(const r of rks){const t=tIdx(r.team);if(t>=0)putRank(t,k,r)}putSkills(sk,k);eventOPR(k)})}
+ putMatches(ms.map(m=>mRow(m,k)),{event:k});liveEv[k]=true;for(const r of rks){const t=tIdx(r.team);if(t>=0)putRank(t,k,r)}putSkills(sk,k);if(aw)putEventAwards(k,aw);else if(!D.AW[k])D.AW[k]=false;eventOPR(k)})}
 function loadTeam(n){return once('t:'+n,5*60e3,async()=>{
  const tj=await api('/teams?number[]='+encodeURIComponent(n)+'&program[]=1'),a=(tj.data||[])[0];if(!a){D.MISS[n]=1;return}
- const t=tIdx(a),id=a.id;const[evs,ms,rk,sk]=await Promise.all(['events','matches','rankings','skills'].map(x=>api('/teams/'+id+'/'+x+'?season[]='+SEASON,true)));
+ const t=tIdx(a),id=a.id;const[evs,ms,rk,sk,aw]=await Promise.all(['events','matches','rankings','skills','awards'].map(x=>api('/teams/'+id+'/'+x+'?season[]='+SEASON,true).catch(e=>{if(x==='awards')return null;throw e})));
  D.TE[t]=evs.map(eIdx);putMatches(ms.map(m=>mRow(m,evIx[m.event.id]??eIdx({id:m.event.id,name:m.event.name,sku:m.event.code}))),{team:t});
- D.R[t]=[];for(const r of rk){const k=evIx[r.event.id];if(k!=null)putRank(t,k,r)}putSkills(sk);
+ D.R[t]=[];for(const r of rk){const k=evIx[r.event.id];if(k!=null)putRank(t,k,r)}putSkills(sk);if(aw)putTeamAwards(t,aw);else if(!D.TA[t])D.TA[t]=false;
  const ks=[...new Set(D.M.filter(m=>m[1]===2&&played(m)&&(m[4].includes(t)||m[5].includes(t))).map(m=>m[0]))];
  for(let i=0;i<ks.length;i+=3)await Promise.all(ks.slice(i,i+3).map(k=>eventMatches(k).catch(()=>{})));seasonOPR(t)})}
 function liveLine(key){if(!liveOK())return'Saved snapshot from '+snapAt()+'. Live data needs the team code on the GitHub site.';const a=liveAt[key];
@@ -1191,9 +1208,9 @@ window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#event'))
 $('#navSel').addEventListener('change',e=>{location.hash=e.target.value});
 
 /* stale-page guard: GitHub Pages and phone browsers cache the page for a while; reload once when a newer build is live */
-const APPV='2026-12-08.5';
+const APPV='2026-12-08.6';
 if(location.protocol.startsWith('http')&&!window.claude){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{if(t&&!t.includes(APPV)){let n=0;try{n=+sessionStorage.getItem('vx.rl')||0}catch(e){}if(n<1){try{sessionStorage.setItem('vx.rl',n+1)}catch(e){}location.reload()}}}).catch(()=>{})}
-fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;Object.assign(D,{TID:{},DIV:{},ETL:{},TE:{},MISS:{}});D.T.forEach((x,i)=>{if(!(x[0]in numIx))numIx[x[0]]=i});D.E.forEach((E,k)=>evIx[E[0]]=k);ME=numIx[MYN];$('#hTeam').textContent=MYQ==='guest'?'Scouting':MYN;$('#hSeason').textContent=MYQ==='guest'?'Raid Zero\'s season':MYN+"'s season";route()})
+fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;Object.assign(D,{TID:{},DIV:{},ETL:{},TE:{},MISS:{},AW:{},TA:{}});D.T.forEach((x,i)=>{if(!(x[0]in numIx))numIx[x[0]]=i});D.E.forEach((E,k)=>evIx[E[0]]=k);ME=numIx[MYN];$('#hTeam').textContent=MYQ==='guest'?'Scouting':MYN;$('#hSeason').textContent=MYQ==='guest'?'Raid Zero\'s season':MYN+"'s season";route()})
  .catch(()=>{$('#hCards').innerHTML='<p class="muted">Couldn\'t load the event data file. Reload the page.</p>'});
 route();
 }
