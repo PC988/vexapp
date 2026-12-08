@@ -202,6 +202,10 @@ body:has(#v-wb:not([hidden])) #nav{position:static}
 .th{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;margin:2px 0 8px}
 .th .num{font:600 clamp(40px,9vw,56px)/1 Fredoka,Figtree,sans-serif}
 .th .who{padding-bottom:6px}
+.th #tJJ{margin-left:auto;align-self:center;color:var(--ink)}
+.jj{display:inline-block;vertical-align:middle;flex:none;overflow:visible}.jj .o{fill:none;stroke:currentColor;stroke-opacity:.4;stroke-width:1.2}.jj .s{stroke:currentColor;stroke-opacity:.18;stroke-width:.8}.jj .f{fill:currentColor;fill-opacity:.42;stroke:currentColor;stroke-width:1.2;stroke-linejoin:round}
+.mr .jj{margin-left:4px}.jjw{display:inline-flex;align-items:center;gap:10px}.jjw>span{display:block}
+.jjbig{max-width:340px;margin:6px 0 14px}.jjbig svg{display:block;width:100%;height:auto}
 .th .who strong{display:block;font-size:18px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-bottom:22px;border-top:1px solid var(--line)}
 .tile{padding:12px 14px 12px 0;border-bottom:1px solid var(--line)}
@@ -240,7 +244,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:15px}
 <div class="wrap">
  <a class="back" id="tBack" href="#home">← Back</a>
  <p class="small muted" id="tLive" aria-live="polite" style="margin:0"></p>
- <div class="th"><div class="num" id="tNum"></div><div class="who"><strong id="tName"></strong><span class="muted small" id="tOrg"></span></div></div>
+ <div class="th"><div class="num" id="tNum"></div><div class="who"><strong id="tName"></strong><span class="muted small" id="tOrg"></span></div><div id="tJJ"></div></div>
  <div class="tabs" role="tablist" id="tTabs"><button role="tab" data-t="stats" aria-selected="true">Stats</button><button role="tab" data-t="matches" aria-selected="false">Matches</button><button role="tab" data-t="scout" aria-selected="false">Scouting</button></div>
  <div id="tBody"></div>
 </div>
@@ -832,7 +836,23 @@ function upcoming(t){const ks=new Set([...Object.keys(D.ET).map(Number).filter(k
 function outcome(m,t){const red=m[4].includes(t);const my=red?m[6]:m[7],op=red?m[7]:m[6];return!played(m)?'':my>op?'W':my<op?'L':'T'}
 function scoutAvg(n){try{const r=(getS(n).r)||{},v=CATS.map(([c])=>r[c]).filter(Boolean);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0}catch(e){return 0}}
 function rtag(n){const a=scoutAvg(n);return '<small class="rt'+(a?'':' none')+'" title="Scout rating out of 7">'+(a?a.toFixed(1):'–')+'</small>'}
-function alliance(ts,t){return ts.map(x=>{const n=esc(num(x)),raw=num(x),rt=x>=0&&raw!=='?'?rtag(raw):'';return '<span class="tm">'+(x===t?'<span class="me">'+n+'</span>':x>=0&&raw!=='?'?'<a href="#team-'+n+'">'+n+'</a>':n)+rt+'</span>'}).join(' ')}
+const GR=v=>!v?'–':v>=7?'A':v>=6?'B':v>=5?'C':v>=4?'D':'E',GV={A:5,B:4,C:3,D:2,E:1};
+function catR(n){try{return getS(n).r||{}}catch(e){return{}}}
+function hexP(vs,R){return vs.map((v,i)=>{const a=i*Math.PI/3;return(Math.sin(a)*R*v).toFixed(1)+','+(-Math.cos(a)*R*v).toFixed(1)}).join(' ')}
+function jjLabel(r){return 'Scout chart: '+CATS.map(([c,l])=>l+' '+GR(r[c])).join(', ')}
+function mini(n,sz){const r=catR(n),g=CATS.map(([c])=>r[c]?GV[GR(r[c])]/5:0);if(!g.some(Boolean))return '';
+ return '<svg class="jj" width="'+sz+'" height="'+sz+'" viewBox="-11 -11 22 22" role="img" aria-label="'+esc(jjLabel(r))+'"><title>'+esc(CATS.map(([c,l])=>l+' '+GR(r[c])).join(' · '))+'</title><polygon class="o" points="'+hexP([1,1,1,1,1,1],10)+'"/>'+[0,1,2].map(i=>{const a=i*Math.PI/3;return '<line class="s" x1="'+(-Math.sin(a)*10).toFixed(1)+'" y1="'+(Math.cos(a)*10).toFixed(1)+'" x2="'+(Math.sin(a)*10).toFixed(1)+'" y2="'+(-Math.cos(a)*10).toFixed(1)+'"/>'}).join('')+'<polygon class="f" points="'+hexP(g,10)+'"/></svg>'}
+function jojo(r){const RI=70,g=CATS.map(([c])=>r[c]?GV[GR(r[c])]/5:0),pt=(i,rad)=>{const a=i*Math.PI/3;return[Math.sin(a)*rad,-Math.cos(a)*rad]};
+ let h='<svg viewBox="-160 -160 320 320" role="img" aria-label="'+esc(jjLabel(r))+'"><circle r="152" fill="#c9a227"/><circle r="144" fill="none" stroke="#8a6d12" stroke-width="1.5" stroke-dasharray="1.5 2.5"/><circle r="139" fill="light-dark(#fffdf6,#1a1f1a)" style="fill:light-dark(#fffdf6,#1a1f1a)" stroke="#8a6d12" stroke-width="1.5"/><circle r="'+RI+'" fill="none" stroke="currentColor" stroke-width="1.3"/>';
+ h+='<polygon points="'+hexP(g,RI)+'" fill="#5bb8e0" fill-opacity=".78" stroke="#2f8fc0" stroke-width="1.2" stroke-linejoin="round"/>';
+ for(let i=0;i<6;i++){const[x,y]=pt(i,RI);h+='<line x1="0" y1="0" x2="'+x.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="currentColor" stroke-width="1.2"/>';for(let k=1;k<=5;k++){const[a,b]=pt(i,RI*k/5);h+='<circle cx="'+a.toFixed(1)+'" cy="'+b.toFixed(1)+'" r="2.3" fill="currentColor"/>'}}
+ 'EDCBA'.split('').forEach((L,k)=>{h+='<text x="6" y="'+(-RI*(k+1)/5+4).toFixed(1)+'" font-size="10" font-family="Figtree,sans-serif" fill="currentColor">'+L+'</text>'});
+ CATS.forEach(([c,l],i)=>{const[gx,gy]=pt(i,92),G=GR(r[c]),nx=gx,ny=gy<0?gy-29:gy+29;
+  h+='<text x="'+nx.toFixed(1)+'" y="'+(ny+5).toFixed(1)+'" text-anchor="middle" font-size="13" font-weight="700" font-family="Figtree,sans-serif" fill="currentColor">'+l+'</text>';
+  h+='<text x="'+gx.toFixed(1)+'" y="'+(gy+10).toFixed(1)+'" text-anchor="middle" font-size="30" font-weight="600" font-family="Fredoka,Figtree,sans-serif" fill="'+(r[c]?'#d4202a':'#8a8f86')+'">'+G+'</text>'});
+ return h+'</svg>'}
+function paintJJ(){const el=$('#tJJ');if(el)el.innerHTML=mini(sid(),64)}
+function alliance(ts,t){return ts.map(x=>{const n=esc(num(x)),raw=num(x),rt=x>=0&&raw!=='?'?rtag(raw)+mini(raw,18):'';return '<span class="tm">'+(x===t?'<span class="me">'+n+'</span>':x>=0&&raw!=='?'?'<a href="#team-'+n+'">'+n+'</a>':n)+rt+'</span>'}).join(' ')}
 function matchRow(m,t){const rw=played(m)&&m[6]>m[7],bw=played(m)&&m[7]>m[6];
  const when=!played(m)&&m[9]?'<small class="muted" style="display:block;font-weight:600;font-size:12px">'+esc(new Date(m[9]).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}))+(m[8]?' · '+esc(m[8]):'')+'</small>':'';
  const od=oddsTag(m);
@@ -852,7 +872,7 @@ function card(t,removable){
  if(m){const o2=outcome(m,t);h+='<p class="ml">'+(nx?'Next: ':'Last match: ')+esc(label(m))+(nx&&m[8]?' · '+esc(m[8]):'')+(nx&&m[9]?' · '+esc(new Date(m[9]).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})):'')+(o2?' · '+o2+' '+(m[4].includes(t)?m[6]+'–'+m[7]:m[7]+'–'+m[6]):'')+' <span class="small muted">'+esc(short(ev(m[0])[2]))+'</span></p>'+(()=>{needTS(m[4].concat(m[5]).map(num));const p=winChance(m[4].map(num),m[5].map(num));if(p==null)return'';const mine=m[4].includes(t)?p:1-p;return '<p class="small" style="margin:4px 0 0;font-weight:700">'+(nx?'Win chance: ':'Predicted win chance was ')+pct(mine)+' <span class="muted" style="font-weight:600">(red '+pct(p)+' · blue '+pct(1-p)+')</span></p>'})()+'<div class="al"><span class="red">'+m[4].map(x=>esc(num(x))).join(' ')+'</span><span class="blue">'+m[5].map(x=>esc(num(x))).join(' ')+'</span></div>'}
  else h+='<p class="ml muted">No matches yet. Schedule posts at the event.</p>';
  h+='<div class="nums"><div><span>OPR</span><strong>'+f1(o.s&&o.s[0])+'</strong></div><div><span>DPR</span><strong>'+f1(o.s&&o.s[1])+'</strong></div><div><span>CCWM</span><strong>'+f1(o.s&&o.s[2])+'</strong></div></div>';
- return '<div style="position:relative"><button class="tc" data-go="'+(target!=null?'event-'+ev(target)[0]:'team-'+esc(num(t)))+'" aria-label="'+esc(num(t))+' event details">'+'<div class="small muted" style="font-weight:700;margin-bottom:6px">'+esc(num(t))+' · '+esc(T(t)[1]||'')+'</div>'+h+'</button>'+(removable?'<button class="x" data-rm="'+esc(num(t))+'" aria-label="Remove '+esc(num(t))+'">×</button>':'')+'</div>'}
+ return '<div style="position:relative"><button class="tc" data-go="'+(target!=null?'event-'+ev(target)[0]:'team-'+esc(num(t)))+'" aria-label="'+esc(num(t))+' event details">'+'<div class="small muted" style="font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px"><span>'+esc(num(t))+' · '+esc(T(t)[1]||'')+'</span><span style="color:var(--ink);display:flex">'+mini(num(t),30)+'</span></div>'+h+'</button>'+(removable?'<button class="x" data-rm="'+esc(num(t))+'" aria-label="Remove '+esc(num(t))+'">×</button>':'')+'</div>'}
 function renderHome(){
  $('#hCards').innerHTML=follow.map((n,i)=>numIx[n]!=null?card(numIx[n],i>0):(liveOK()&&!D.MISS[n]?'<p class="muted">Loading '+esc(n)+'…</p>':'')).join('');
  if(liveOK()&&!homeBusy){const need=follow.filter(n=>!loaded['t:'+n]||Date.now()-loaded['t:'+n]>5*60e3);if(need.length){homeBusy=true;Promise.all(need.map(n=>loadTeam(n).catch(()=>{}))).then(()=>{homeBusy=false;if(!$('#v-home').hidden)renderHome()})}}
@@ -900,7 +920,7 @@ function renderEvent(id){clearTimeout(evTimer);
  const opts=[['num','Team number'],['rank','Event rank'],['scout','Scout rating'],['opr','Season OPR'],['skills','Best skills']].map(([v,l])=>'<option value="'+v+'"'+(v===sort?' selected':'')+'>'+l+'</option>').join('');
  $('#eBody').innerHTML='<div class="ctl"><input id="eQ" type="search" placeholder="Find a team" value="'+esc(eQ)+'" aria-label="Find a team"><label class="small muted" for="eSort">Sort</label><select id="eSort">'+opts+'</select></div>'+note+
   rows.map(x=>{const st=sort==='scout'?(x.sc?x.sc.toFixed(1)+'<small>scout rating / 7</small>':'–<small>not scouted yet</small>'):x.r&&(x.r[2]+x.r[3]+x.r[4])?'#'+x.r[1]+'<small>'+x.r[2]+'-'+x.r[3]+'-'+x.r[4]+' · OPR '+f1(O(x.t).e[k]?O(x.t).e[k][0]:null)+'</small>':f1(x.o.s&&x.o.s[0])+'<small>season OPR · '+rec(x.t)+'</small>';
-   return '<button class="tr'+(x.t===ME?' me':'')+'" data-go="team-'+esc(x.n)+'-'+id+'"><span class="n">'+esc(x.n)+'</span><span class="nm">'+esc(T(x.t)[1]||'')+'</span><span class="st">'+st+'</span><span class="org">'+esc(T(x.t)[2]||'')+'</span></button>'}).join('');
+   return '<button class="tr'+(x.t===ME?' me':'')+'" data-go="team-'+esc(x.n)+'-'+id+'"><span class="n">'+esc(x.n)+'</span><span class="nm">'+esc(T(x.t)[1]||'')+'</span><span class="st"><span class="jjw">'+mini(x.n,36)+'<span>'+st+'</span></span></span><span class="org">'+esc(T(x.t)[2]||'')+'</span></button>'}).join('');
  $('#eSort').onchange=e=>{eSort=e.target.value;renderEvent(id)};
  const q=$('#eQ');q.oninput=()=>{eQ=q.value.trim().toLowerCase();const p=q.selectionStart;renderEvent(id);const n=$('#eQ');n.focus();n.setSelectionRange(p,p)}}
 $('#eTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;eTab=b.dataset.t;route()});
@@ -910,7 +930,7 @@ let tTab='stats',cur={t:null,e:null};
 function renderTeam(n,eid){clearTimeout(evTimer);
  if(liveOK()&&tTab!=='scout'){loadTeam(n).then(ch=>{if(ch&&location.hash.startsWith('#team-'+n)&&tTab!=='scout')renderTeam(n,eid)}).catch(()=>{});}
  const t=numIx[n];cur={t,e:eid?+eid:null};paintLive('#tLive','t:'+n);
- $('#tNum').textContent=n;$('#tName').textContent=t!=null?(T(t)[1]||''):'';$('#tOrg').textContent=t!=null?[T(t)[2],T(t)[3]].filter(Boolean).join(' · '):'';
+ $('#tNum').textContent=n;$('#tName').textContent=t!=null?(T(t)[1]||''):'';$('#tOrg').textContent=t!=null?[T(t)[2],T(t)[3]].filter(Boolean).join(' · '):'';paintJJ();
  const b=$('#tBack');if(eid&&evIx[eid]!=null){b.href='#event-'+eid;b.textContent='← '+short(ev(evIx[eid])[2])}else{b.href='#home';b.textContent='← Home'}
  document.querySelectorAll('#tTabs button').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===tTab));$('#tHead').textContent={stats:'Stats',matches:'Matches',scout:'Scouting'}[tTab];
  const body=$('#tBody');
@@ -969,11 +989,11 @@ function renderScout(){const body=$('#tBody');
   $('#cForm').onsubmit=e=>{e.preventDefault();const c=$('#cIn').value.trim();if(!c)return;$('#cMsg').textContent='Checking…';rpc('scout_check',{code:c}).then(ok=>{if(ok===true){code=c;store.set('sc.code',c);startSb();window.dispatchEvent(new Event('vx-code'))}else $('#cMsg').textContent='That code isn\'t right. Ask your team captain for it.'}).catch(()=>{$('#cMsg').textContent='Couldn\'t reach the scouting server. Check your connection.'})};return}
  const id=sid(),s=getS(id),r=s.r||{},nt=s.n||{};
  const vals=CATS.map(([k])=>r[k]).filter(Boolean),avg=vals.length?(vals.reduce((a,b)=>a+b,0)/vals.length):0,ph=photoList(id,s);
- let h='<div class="sc"><div><p class="ovr">Overall '+(avg?avg.toFixed(1)+' / 7':'–')+'</p><p class="small muted">'+'One sheet for this robot, shared across every event. <span id="sNote">'+esc(sNote)+'</span></p>'+
+ let h='<div class="sc"><div><p class="ovr">Overall '+(avg?avg.toFixed(1)+' / 7':'–')+'</p><div class="jjbig">'+jojo(r)+'</div><p class="small muted">'+'One sheet for this robot, shared across every event. <span id="sNote">'+esc(sNote)+'</span></p>'+
   '<div class="gal">'+ph.map(p=>'<div class="ph has" style="background-image:url(&quot;'+esc(p.src)+'&quot;)"><button class="view" data-view="'+esc(p.src)+'" aria-label="View photo"></button>'+(readOnly?'':'<button class="pdel" data-pid="'+esc(p.id)+'" aria-label="Delete photo">×</button>')+'</div>').join('')+
   (readOnly||ph.length>=12?'':'<label class="ph add">+ Add photo<input type="file" accept="image/*" multiple id="sImg" hidden></label>')+'</div></div>';
  for(const[k,l]of CATS){const v=r[k]||0;h+='<div class="cat"><div class="row"><h4>'+l+'</h4><div class="bub">'+bubbles(k,v)+'</div><span class="lvl">'+(v?v+'/7':'')+'</span></div><textarea data-n="'+k+'" placeholder="'+l+' notes"'+(readOnly?' readonly':'')+'>'+esc(nt[k]||'')+'</textarea></div>'}
- body.innerHTML=h;
+ body.innerHTML=h;paintJJ();
  const f=$('#sImg');if(f)f.onchange=e=>{const fs=[...e.target.files].slice(0,12-ph.length);fs.forEach(file=>saveImg(id,file));e.target.value=''}}
 function saveImg(id,file){const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const sc=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
  const addLocal=v=>{const cur=getS(id),l=(cur.imgs||[]).slice();if(cur.img&&!l.includes(cur.img))l.unshift(cur.img);l.push(v);writeS(id,{imgs:l,img:null});renderScout()};
@@ -1134,7 +1154,7 @@ window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#event'))
 $('#navSel').addEventListener('change',e=>{location.hash=e.target.value});
 
 /* stale-page guard: GitHub Pages and phone browsers cache the page for a while; reload once when a newer build is live */
-const APPV='2026-12-07.9';
+const APPV='2026-12-08.1';
 if(location.protocol.startsWith('http')&&!window.claude){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{if(t&&!t.includes(APPV)){let n=0;try{n=+sessionStorage.getItem('vx.rl')||0}catch(e){}if(n<1){try{sessionStorage.setItem('vx.rl',n+1)}catch(e){}location.reload()}}}).catch(()=>{})}
 fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;Object.assign(D,{TID:{},DIV:{},ETL:{},TE:{},MISS:{}});D.T.forEach((x,i)=>{if(!(x[0]in numIx))numIx[x[0]]=i});D.E.forEach((E,k)=>evIx[E[0]]=k);ME=numIx[MYN];$('#hTeam').textContent=MYQ==='guest'?'Scouting':MYN;$('#hSeason').textContent=MYQ==='guest'?'Raid Zero\'s season':MYN+"'s season";route()})
  .catch(()=>{$('#hCards').innerHTML='<p class="muted">Couldn\'t load the event data file. Reload the page.</p>'});
