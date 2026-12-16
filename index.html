@@ -356,6 +356,21 @@ header p{margin:4px 0 0;font-size:15px;opacity:.85}
 .zoom button:disabled{opacity:.35;cursor:default}
 .zoom span{font-size:12px;font-weight:800;color:var(--mute);font-variant-numeric:tabular-nums}
 #board.erase #cv{cursor:cell}
+#match{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 18px;max-width:720px;margin:0 auto 10px}
+.mgrp{display:flex;align-items:center;gap:6px}
+.mlab{font-size:13px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.mseg{display:flex;border:1.5px solid var(--line);border-radius:6px;overflow:hidden}
+.mseg button{min-height:44px;min-width:56px;padding:6px 12px;border:0;border-left:1.5px solid var(--line);background:var(--card);font-weight:700;cursor:pointer;color:var(--ink)}
+.mseg button:first-child{border-left:0}
+.mseg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.mseg button.r[aria-pressed=true]{background:#d8352b;color:#fff}.mseg button.b[aria-pressed=true]{background:#2a6be0;color:#fff}
+.msc input{width:76px;min-height:44px;padding:6px 8px;border:2px solid;border-radius:6px;background:var(--card);color:var(--ink);font:800 20px/1 Figtree,sans-serif;text-align:center;font-variant-numeric:tabular-nums}
+.msc.r input{border-color:#d8352b}.msc.b input{border-color:#2a6be0}
+.mdash{font-weight:800;color:var(--mute)}
+#mRes{font-size:14px;min-width:0}#mRes.r{color:#d8352b}#mRes.b{color:light-dark(#1d4fb0,#8fb4ff)}
+#match button:disabled,#match input:disabled{opacity:.55;cursor:not-allowed}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#v-wb{touch-action:manipulation}
 .bar{display:flex;justify-content:center;gap:clamp(2px,1.5vw,14px);margin:14px auto 0;max-width:720px}
 .bar button{flex:1 1 0;max-width:96px;min-height:64px;display:grid;justify-items:center;gap:2px;padding:8px 2px;border:0;border-radius:6px;background:transparent;cursor:pointer;font-size:13px;font-weight:600;color:var(--mute)}
 .bar button svg{width:32px;height:32px;stroke:var(--ink);stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -408,6 +423,10 @@ header p{margin:4px 0 0;font-size:15px;opacity:.85}
 #pop .sw{width:40px;height:40px;min-height:0;border-radius:4px;border:3px solid var(--line);cursor:pointer}
 #pop .sw[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 3px var(--bg) inset}
 </style>
+<div id="match" role="group" aria-label="Match result">
+ <div class="mgrp"><span class="mlab">Auton</span><div class="mseg" role="group" aria-label="Who won auton"><button type="button" data-a="red" class="r" aria-pressed="false">Red</button><button type="button" data-a="tie" aria-pressed="false">Tie</button><button type="button" data-a="blue" class="b" aria-pressed="false">Blue</button></div></div>
+ <div class="mgrp"><span class="mlab">Score</span><label class="msc r"><span class="vh">Red score</span><input id="mR" type="number" inputmode="numeric" min="0" max="999" placeholder="Red"></label><span class="mdash">–</span><label class="msc b"><span class="vh">Blue score</span><input id="mB" type="number" inputmode="numeric" min="0" max="999" placeholder="Blue"></label><b id="mRes" aria-live="polite"></b></div>
+</div>
 <div id="board" aria-label="Field whiteboard"><canvas id="cv"></canvas><div id="bots"></div><div id="texts"></div><div id="tags"></div></div>
 <div class="zoom" role="group" aria-label="Board size"><button id="zIn" aria-label="Make the board bigger">+</button><span id="zPct">100%</span><button id="zOut" aria-label="Make the board smaller">−</button></div>
 <div class="bar">
@@ -514,10 +533,13 @@ const HINT={draw:'Normal lines stay until you undo or clear.',fade:'Disappearing
 const SAMPLE={id:'s1',name:'Example: red opening (sample)',at:Date.now(),s:[{kind:'num',color:'#d8352b',size:2,arrow:true,pts:[[.09,.86],[.19,.67]],n:1,note:'Grab red 2'},{kind:'num',color:'#d8352b',size:2,arrow:true,pts:[[.22,.62],[.46,.52]],n:2,note:'Score center'},{kind:'draw',color:'#2a6be0',size:2,arrow:false,pts:[[.9,.2],[.86,.25],[.8,.3],[.74,.33],[.68,.37],[.62,.42]]}],r:[{id:'r1',x:.12,y:.8,c:'red',a:0,t:'4253Z'},{id:'r2',x:.88,y:.2,c:'blue',a:180,t:''}]};
 
 /* a play is a list of steps; st is the step on screen. Old single-step data loads as one step. */
-const nstep=v=>({s:(v&&v.s)||[],r:((v&&v.r)||[]).map((r,i)=>Object.assign({id:'r'+i},r)),t:(v&&v.t)||[],g:(v&&v.g)||{}});
+const nstep=v=>({s:(v&&v.s)||[],r:((v&&v.r)||[]).map((r,i)=>Object.assign({id:'r'+i},r)),t:(v&&v.t)||[],g:(v&&v.g)||{},tg:(v&&v.tg)||{}});
+const TG=x=>x.tg||(x.tg={});
 const GS=x=>x.g||(x.g={});
 const TX=x=>x.t||(x.t=[]);
-const toPlay=v=>{if(Array.isArray(v))return{steps:[{s:v,r:[]}],i:0};if(v&&Array.isArray(v.steps)&&v.steps.length){const steps=v.steps.map(nstep);return{steps,i:Math.min(Math.max(v.i||0,0),steps.length-1)}}return{steps:[nstep(v)],i:0}};
+const nm=m=>({a:(m&&m.a)||'',r:(m&&m.r!=null)?String(m.r):'',b:(m&&m.b!=null)?String(m.b):''});
+const toPlay=v=>{if(Array.isArray(v))return{steps:[{s:v,r:[]}],i:0,m:nm()};if(v&&Array.isArray(v.steps)&&v.steps.length){const steps=v.steps.map(nstep);return{steps,i:Math.min(Math.max(v.i||0,0),steps.length-1),m:nm(v.m)}}return{steps:[nstep(v)],i:0,m:nm(v&&v.m)}};
+const MT=()=>play.m||(play.m=nm());
 const opt=Object.assign({mode:'draw',fade:5,arrow:false,color:'#d8352b',size:2},LS.get('vwb.opt',{}));
 const SQ=(()=>{try{const q=JSON.parse(localStorage.getItem('sc.squad')||'""');return q==='4253S'?'4253S':'4253Z'}catch(e){return'4253Z'}})();
 const K=k=>k+'.'+SQ;
@@ -535,14 +557,14 @@ let undo=[],redo=[],fades=[],cur=null,W=0,raf=0;
 function tell(m){say.textContent=m;clearTimeout(tell.t);tell.t=setTimeout(()=>say.textContent='',3500)}
 function snap(){undo.push(JSON.stringify(play));if(undo.length>150)undo.shift();redo=[]}
 function save(){LS.set(K('vwb.cur'),play);LS.set(K('vwb.on'),onBoard)}
-function after(){save();renderTags();renderBots();renderTexts();draw();sync();renderList();renderSteps()}
-const playEmpty=()=>play.steps.every(x=>!x.s.length&&!x.r.length&&!TX(x).length&&!Object.values(GS(x)).some(a=>a.length));
+function after(){save();renderTags();renderBots();renderTexts();draw();sync();renderList();renderSteps();renderMatch()}
+const playEmpty=()=>play.steps.every(x=>!x.s.length&&!x.r.length&&!TX(x).length&&!Object.values(GS(x)).some(a=>a.length)&&!Object.values(TG(x)).some(Boolean))&&!(MT().a||MT().r||MT().b);
 /* lock: a loaded play is read-only until Unlock, so a stray touch can't change it. Flipping steps still works. */
 let locked=!!LS.get(K('vwb.lock'),false);
 function setLock(v){locked=!!v;LS.set(K('vwb.lock'),locked);closePop();if(!$('#stPanel').hidden)renderLayers();applyLock()}
 function applyLock(){board.classList.toggle('locked',locked);const b=$('#bLock');b.setAttribute('aria-pressed',locked);b.lastChild.textContent=locked?'Unlock':'Lock';
  b.title=locked?'Play is locked. Tap to edit it.':'Lock the board so it can\'t be changed by accident';$('#lockArc').setAttribute('d',locked?'M8 11V7a4 4 0 0 1 8 0v4':'M8 11V7a4 4 0 0 1 7.5-2');
- for(const id of['#bErase','#bBot','#bText','#stAdd','#spAdd'])$(id).disabled=locked;sync()}
+ for(const id of['#bErase','#bBot','#bText','#stAdd','#spAdd'])$(id).disabled=locked;document.querySelectorAll('#match button,#match input').forEach(x=>x.disabled=locked);sync()}
 function sync(){$('#bUndo').disabled=locked||!undo.length;$('#bRedo').disabled=locked||!redo.length;$('#bClear').disabled=locked||playEmpty()}
 const lockedMsg=()=>tell('This play is locked. Tap Unlock under the board to edit it.');
 
@@ -585,10 +607,18 @@ function drawStacks(g,S,stack){for(const[id,,gx,gy]of GOALS){const a=stack[id];i
   g.save();g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=S*.006;
   a.forEach((c,k)=>{const y=base-(k+1)*h-k*gap;pill(g,x,y,w,h);g.fillStyle=PIN[c];g.fill();g.shadowColor='transparent';g.lineWidth=Math.max(1,S*.0018);g.strokeStyle='rgba(0,0,0,.75)';g.stroke()});
   g.restore()}}
+/* toggles: the four yellow bars on the field perimeter (measured from field.jpg). Tap to flip: neutral, red, blue */
+const TOGS=[['t','Top toggle',.4989,.01,1],['b','Bottom toggle',.4989,.9883,1],['l','Left toggle',.0106,.4989,0],['r','Right toggle',.9883,.4989,0]];
+const TGC={r:'#d8352b',b:'#2a6be0'};
+function toggleAt(p){return TOGS.find(([,,x,y,h])=>h?Math.abs(p[0]-x)<.11&&Math.abs(p[1]-y)<.065:Math.abs(p[1]-y)<.11&&Math.abs(p[0]-x)<.065)}
+function drawToggles(g,S,T){for(const[k,,x,y,h]of TOGS){const c=T[k];if(!c)continue;const L=S*.19,D=Math.max(6,S*.026),w=h?L:D,hh=h?D:L;
+  let x0=x*S-w/2,y0=y*S-hh/2;x0=Math.max(0,Math.min(S-w,x0));y0=Math.max(0,Math.min(S-hh,y0));
+  g.save();g.fillStyle=TGC[c];g.strokeStyle='rgba(0,0,0,.8)';g.lineWidth=Math.max(1,S*.0025);g.shadowColor='rgba(0,0,0,.4)';g.shadowBlur=S*.006;
+  g.fillRect(x0,y0,w,hh);g.shadowColor='transparent';g.strokeRect(x0,y0,w,hh);g.restore()}}
 function draw(){if(!W)return;ctx.clearRect(0,0,W,W);
  for(let k=0;k<play.i;k++)for(const s of play.steps[k].s){paint(s,.28);ghostNum(s)}
  for(const s of st.s){paint(s,1);if(s.kind==='num')leader(s,.8)}
- drawStacks(ctx,W,GS(st));
+ drawStacks(ctx,W,GS(st));drawToggles(ctx,W,TG(st));
  const now=performance.now();fades=fades.filter(f=>now-f.t<f.life*1000);
  for(const f of fades)paint(f,Math.min(1,(f.life*1000-(now-f.t))/800));
  if(cur)paint(cur,1);
@@ -619,6 +649,7 @@ function end(){
  if(!cur)return;const s=cur;cur=null;
  s.pts=s.pts.map(q=>[+q[0].toFixed(4),+q[1].toFixed(4)]);
  const span=Math.max(...s.pts.map(q=>Math.hypot(q[0]-s.pts[0][0],q[1]-s.pts[0][1])));
+ if(span<.012&&tool==='pen'){const k=toggleAt(s.pts[0]);if(k){snap();const T=TG(st),v=T[k[0]];T[k[0]]=v==='r'?'b':v==='b'?'':'r';after();tell(k[1]+': '+(T[k[0]]==='r'?'red':T[k[0]]==='b'?'blue':'neutral')+'. Tap again to flip.');return}}
  if(span<.012&&tool==='pen'){const g=goalAt(s.pts[0]);if(g){draw();goalPop(g,anchorAt([g[2],g[3]]));return}}
  if(span<.012){const h=hitStroke(s.pts[0]);if(h){draw();linePop(h,anchorAt(s.pts[0]));return}}
  if(s.arrow&&(s.pts.length<2||Math.hypot(s.pts[1][0]-s.pts[0][0],s.pts[1][1]-s.pts[0][1])<.015)){draw();return}
@@ -715,8 +746,25 @@ $('#bBot').addEventListener('click',e=>{const b=e.currentTarget;
 /* toolbar */
 function swap(from,to){if(!from.length)return;to.push(JSON.stringify(play));setPlay(toPlay(JSON.parse(from.pop())));closePop();after()}
 $('#bUndo').addEventListener('click',()=>swap(undo,redo));
+/* match result above the field: who won auton, and the final score */
+function renderMatch(){const m=MT();document.querySelectorAll('#match [data-a]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===m.a));
+ for(const[id,k]of[['#mR','r'],['#mB','b']]){const i=$(id);if(document.activeElement!==i)i.value=m[k]}
+ const r=$('#mRes'),R=parseInt(m.r,10),B=parseInt(m.b,10);r.className='';
+ if(isNaN(R)||isNaN(B))r.textContent='';else if(R===B)r.textContent='Tie';else{r.className=R>B?'r':'b';r.textContent=(R>B?'Red':'Blue')+' by '+Math.abs(R-B)}}
+$('#match').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(locked){lockedMsg();return}snap();const m=MT();m.a=m.a===b.dataset.a?'':b.dataset.a;after()});
+for(const[id,k]of[['#mR','r'],['#mB','b']]){const i=$(id);
+ i.addEventListener('change',()=>{if(locked)return;let v=i.value.trim();if(v!==''){v=String(Math.max(0,Math.min(999,Math.round(+v)||0)))}if(v===MT()[k])return;snap();MT()[k]=v;after()});
+ i.addEventListener('keydown',e=>{if(e.key==='Enter')i.blur()})}
+/* no pinch or double-tap zoom on the whiteboard: pinching the page fights with drawing */
+const wbView=$('#v-wb'),vp=document.querySelector('meta[name=viewport]'),VP0=vp.content,wbOn=()=>!wbView.hidden;
+function zoomLock(){vp.content=wbOn()?'width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no':VP0}
+new MutationObserver(zoomLock).observe(wbView,{attributes:true,attributeFilter:['hidden']});zoomLock();
+for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>{if(wbOn())e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{if(wbOn()&&e.touches.length>1)e.preventDefault()},{passive:false});
+document.addEventListener('wheel',e=>{if(wbOn()&&e.ctrlKey)e.preventDefault()},{passive:false});
+document.addEventListener('keydown',e=>{if(wbOn()&&(e.ctrlKey||e.metaKey)&&['=','+','-','0'].includes(e.key))e.preventDefault()});
 $('#bRedo').addEventListener('click',()=>swap(redo,undo));
-$('#bClear').addEventListener('click',()=>{if(playEmpty())return;snap();setPlay({steps:[{s:[],r:[],t:[]}],i:0});fades=[];onBoard=null;closePop();after();tell('Board cleared. Undo brings it back.')});
+$('#bClear').addEventListener('click',()=>{if(playEmpty())return;snap();setPlay({steps:[{s:[],r:[],t:[]}],i:0,m:nm()});fades=[];onBoard=null;closePop();after();tell('Board cleared. Undo brings it back.')});
 function setTool(t){tool=t;$('#bErase').setAttribute('aria-pressed',t==='erase');$('#bPen').setAttribute('aria-pressed',t==='pen');board.classList.toggle('erase',t==='erase');if(t==='erase')tell('Eraser on: tap or swipe over lines. Tap Pen to draw again.')}
 $('#bPen').addEventListener('click',()=>{const p=$('#pen');if(tool!=='pen'){setTool('pen');p.hidden=false}else p.hidden=!p.hidden;if(!p.hidden)p.scrollIntoView({block:'nearest',behavior:'smooth'})});
 $('#bErase').addEventListener('click',()=>{closePop();setTool(tool==='erase'?'pen':'erase')});
@@ -728,8 +776,8 @@ $('#bSave').addEventListener('click',()=>{if(playEmpty()){tell('Draw something f
 $('#saveCancel').addEventListener('click',()=>{box.hidden=true});
 $('#saveForm').addEventListener('submit',e=>{e.preventDefault();const name=$('#saveName').value.trim();if(!name)return;
  const ex=saved.find(x=>x.name.toLowerCase()===name.toLowerCase()),data=clone(play.steps);
- if(ex){ex.steps=data;ex.s=data[0].s;ex.r=data[0].r;ex.at=Date.now();onBoard=ex.id;tell('Updated "'+name+'".')}
- else{const id='s'+Date.now();saved.unshift({id,name,at:Date.now(),steps:data,s:data[0].s,r:data[0].r});onBoard=id;tell('Saved "'+name+'".')}
+ if(ex){ex.steps=data;ex.s=data[0].s;ex.r=data[0].r;ex.m=clone(MT());ex.at=Date.now();onBoard=ex.id;tell('Updated "'+name+'".')}
+ else{const id='s'+Date.now();saved.unshift({id,name,at:Date.now(),steps:data,s:data[0].s,r:data[0].r,m:clone(MT())});onBoard=id;tell('Saved "'+name+'".')}
  if(!LS.set(K('vwb.saved'),saved))tell('Could not save: browser storage is full or blocked.');
  box.hidden=true;after();teamPush(saved.find(x=>x.id===onBoard))});
 
@@ -787,7 +835,7 @@ $('#stPrev').addEventListener('click',()=>goStep(play.i-1));$('#stNext').addEven
 function thumb(c,step){const S=56,d=window.devicePixelRatio||1;c.width=S*d;c.height=S*d;const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);c.style.backgroundImage=board.style.backgroundImage;
  g.lineCap=g.lineJoin='round';for(const x of step.s){if(!x.pts.length)continue;const P=x.arrow?[x.pts[0],x.pts[x.pts.length-1]]:x.pts;g.strokeStyle=x.color;g.lineWidth=2;g.beginPath();g.moveTo(P[0][0]*S,P[0][1]*S);for(const q of P.slice(1))g.lineTo(q[0]*S,q[1]*S);g.stroke()}
  for(const r of step.r){g.fillStyle=r.c==='red'?'#d8352b':'#2a6be0';g.fillRect(r.x*S-3.5,r.y*S-3.5,7,7)}
- drawStacks(g,S,GS(step));
+ drawStacks(g,S,GS(step));drawToggles(g,S,TG(step));
  for(const b of TX(step)){g.fillStyle=b.c;g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=1;g.fillRect(b.x*S-7,b.y*S-3,14,6);g.strokeRect(b.x*S-7,b.y*S-3,14,6)}}
 function renderLayers(){const L=$('#spList');L.textContent='';const n=play.steps.length;$('#spHint').textContent=locked?'Locked: tap to view':'Drag to reorder';
  play.steps.forEach((step,i)=>{const li=mk('li','spr'+(i===play.i?' on':''));li.setAttribute('aria-current',i===play.i?'step':'false');li.tabIndex=0;
@@ -811,19 +859,19 @@ $('#stLayers').addEventListener('click',()=>openLayers($('#stPanel').hidden));
 $('#spAdd').addEventListener('click',()=>$('#stAdd').click());
 document.addEventListener('pointerdown',e=>{if(!$('#stPanel').hidden&&!e.target.closest('#stPanel,#stLayers,#stAdd'))openLayers(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#stPanel').hidden)openLayers(false)});
-$('#stAdd').addEventListener('click',()=>{snap();const r=clone(st.r);play.steps.splice(play.i+1,0,{s:[],r,t:[],g:clone(GS(st))});closePop();goStep(play.i+1);after();tell('Step '+(play.i+1)+': draw what happens next. Drag robots to where they end up.')});
+$('#stAdd').addEventListener('click',()=>{snap();const r=clone(st.r);play.steps.splice(play.i+1,0,{s:[],r,t:[],g:clone(GS(st)),tg:clone(TG(st))});closePop();goStep(play.i+1);after();tell('Step '+(play.i+1)+': draw what happens next. Drag robots to where they end up.')});
 document.addEventListener('keydown',e=>{if(document.getElementById('v-wb').hidden||e.target.closest('input,textarea,select'))return;if(e.key==='ArrowRight')goStep(play.i+1);else if(e.key==='ArrowLeft')goStep(play.i-1)});
 
 /* team sharing: saved strategies sync through the team code */
 let tSince=null,syncing=false,tSync=0;
 function shareUI(){const T=window.VXSB,on=!!(T&&T.code());$('#wbShare').textContent=on?(teamSync.ok===false?'Team code set, but the team server can\'t be reached here. Saving on this device.':SQ+' plays: saved plays sync for '+SQ+' only. The other team can\'t see them.'):'Saved in this browser only. Enter the team code to share plays with your team.';$('#wbJoin').hidden=on||!T}
-function teamPush(x){const T=window.VXSB;if(!x||!T||!T.code())return;T.rpc('strat_save',{code:T.code(),squad:SQ,pw:T.zpw()||null,sid:x.id,sname:x.name,sdata:{s:x.s,r:x.r,steps:x.steps||[{s:x.s,r:x.r}]}}).then(()=>{x.sh=true;LS.set(K('vwb.saved'),saved);teamSync.ok=true;shareUI()}).catch(e=>{if(e.bad)T.lost();else if(e.badSquad)T.lostSquad();else{teamSync.ok=false;shareUI()}})}
+function teamPush(x){const T=window.VXSB;if(!x||!T||!T.code())return;T.rpc('strat_save',{code:T.code(),squad:SQ,pw:T.zpw()||null,sid:x.id,sname:x.name,sdata:{s:x.s,r:x.r,steps:x.steps||[{s:x.s,r:x.r}],m:x.m||null}}).then(()=>{x.sh=true;LS.set(K('vwb.saved'),saved);teamSync.ok=true;shareUI()}).catch(e=>{if(e.bad)T.lost();else if(e.badSquad)T.lostSquad();else{teamSync.ok=false;shareUI()}})}
 async function teamSync(){const T=window.VXSB;if(!T||!T.code()||syncing)return;syncing=true;
  try{const rows=await T.rpc('strat_list',{code:T.code(),squad:SQ,pw:T.zpw()||null,since:tSince});let ch=false;
   if(tSince===null){for(const x of saved)if(!x.sh&&x.id!=='s1')teamPush(x)}
   for(const r of rows||[]){const i=saved.findIndex(x=>x.id===r.id);
    if(r.deleted){if(i>=0){saved.splice(i,1);if(onBoard===r.id)onBoard=null;ch=true}}
-   else{const v={id:r.id,name:r.name,at:Date.parse(r.updated_at)||Date.now(),s:(r.data&&r.data.s)||[],r:(r.data&&r.data.r)||[],steps:(r.data&&r.data.steps)||null,sh:true};if(i>=0)saved[i]=v;else saved.unshift(v);ch=true}
+   else{const v={id:r.id,name:r.name,at:Date.parse(r.updated_at)||Date.now(),s:(r.data&&r.data.s)||[],r:(r.data&&r.data.r)||[],steps:(r.data&&r.data.steps)||null,m:(r.data&&r.data.m)||null,sh:true};if(i>=0)saved[i]=v;else saved.unshift(v);ch=true}
    if(!tSince||r.updated_at>tSince)tSince=r.updated_at}
   if(ch){saved.sort((a,b)=>b.at-a.at);LS.set(K('vwb.saved'),saved);renderList()}teamSync.ok=true}
  catch(e){if(e.bad)T.lost();else if(e.badSquad)T.lostSquad();else teamSync.ok=false}
@@ -842,7 +890,7 @@ function renderList(){const ul=$('#list');ul.textContent='';
   const P=toPlay(s.steps?{steps:s.steps}:s),nl=P.steps.reduce((a,x)=>a+x.s.length,0),nr=P.steps[0].r.length;
   const m=mk('span',null,new Date(s.at).toLocaleDateString(undefined,{month:'short',day:'numeric'})+' · '+(P.steps.length>1?P.steps.length+' steps, ':'')+nl+' lines'+(nr?', '+nr+' robots':''));
   b.append(mk('strong',null,s.name),m);
-  b.addEventListener('click',()=>{snap();setPlay(toPlay(clone(s.steps?{steps:s.steps}:s)));play.i=0;st=play.steps[0];fades=[];onBoard=s.id;closePop();locked=true;LS.set(K('vwb.lock'),true);applyLock();after();tell('Loaded "'+s.name+'" and locked it. Tap Unlock to edit.');board.scrollIntoView({block:'nearest',behavior:'smooth'})});
+  b.addEventListener('click',()=>{snap();setPlay(toPlay(clone(s.steps?{steps:s.steps,m:s.m}:s)));play.i=0;st=play.steps[0];fades=[];onBoard=s.id;closePop();locked=true;LS.set(K('vwb.lock'),true);applyLock();after();tell('Loaded "'+s.name+'" and locked it. Tap Unlock to edit.');board.scrollIntoView({block:'nearest',behavior:'smooth'})});
   const d=mk('button','del','Delete');d.setAttribute('aria-label','Delete '+s.name);
   d.addEventListener('click',()=>{if(!d.classList.contains('arm')){d.classList.add('arm');d.textContent='Sure?';setTimeout(()=>{d.classList.remove('arm');d.textContent='Delete'},3000);return}
    saved=saved.filter(x=>x.id!==s.id);if(onBoard===s.id)onBoard=null;LS.set(K('vwb.saved'),saved);after();tell('Deleted "'+s.name+'".');
@@ -860,7 +908,7 @@ const ar=$('#arrow');ar.checked=opt.arrow;ar.addEventListener('change',()=>{opt.
 document.addEventListener('keydown',e=>{if(document.getElementById('v-wb').hidden||locked||e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||!(e.ctrlKey||e.metaKey))return;const k=e.key.toLowerCase();
  if(k==='z'&&!e.shiftKey){e.preventDefault();$('#bUndo').click()}else if(k==='y'||(k==='z'&&e.shiftKey)){e.preventDefault();$('#bRedo').click()}});
 
-save();renderTags();renderBots();renderTexts();renderList();renderSteps();applyLock();size();
+save();renderTags();renderBots();renderTexts();renderList();renderSteps();renderMatch();applyLock();size();
 $('#bLock').addEventListener('click',()=>{setLock(!locked);tell(locked?'Locked. Back, Next and Steps still work.':'Unlocked. You can edit this play now.')});
 }
 </script>
@@ -1317,7 +1365,7 @@ window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#event'))
 $('#navSel').addEventListener('change',e=>{location.hash=e.target.value});
 
 /* stale-page guard: GitHub Pages and phone browsers cache the page for a while; reload once when a newer build is live */
-const APPV='2026-12-16.1';
+const APPV='2026-12-17.1';
 if(location.protocol.startsWith('http')&&!window.claude){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{if(t&&!t.includes(APPV)){let n=0;try{n=+sessionStorage.getItem('vx.rl')||0}catch(e){}if(n<1){try{sessionStorage.setItem('vx.rl',n+1)}catch(e){}location.reload()}}}).catch(()=>{})}
 fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;Object.assign(D,{TID:{},DIV:{},ETL:{},TE:{},MISS:{},AW:{},TA:{}});D.T.forEach((x,i)=>{if(!(x[0]in numIx))numIx[x[0]]=i});D.E.forEach((E,k)=>evIx[E[0]]=k);ME=numIx[MYN];$('#hTeam').textContent=MYQ==='guest'?'Scouting':MYN;$('#hSeason').textContent=MYQ==='guest'?'Raid Zero\'s season':MYN+"'s season";route()})
  .catch(()=>{$('#hCards').innerHTML='<p class="muted">Couldn\'t load the event data file. Reload the page.</p>'});
