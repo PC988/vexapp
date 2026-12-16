@@ -75,7 +75,7 @@ body:has(#v-wb:not([hidden])) #nav{position:static}
 <nav id="nav"><b>Raid Zero</b>
  <div class="sq" id="sqSw" role="group" aria-label="Team" hidden><button data-sq="4253Z" aria-pressed="false">4253Z</button><button data-sq="4253S" aria-pressed="false">4253S</button><button data-sq="guest" aria-pressed="false">Guest</button></div>
  <label class="small muted goto" for="navSel">Go to</label>
- <select id="navSel" aria-label="Go to"><option value="home">Home</option><option value="whiteboard">Whiteboard</option><option value="epa">EPA</option></select>
+ <select id="navSel" aria-label="Go to"><option value="home">Home</option><option value="worlds">Worlds</option><option value="whiteboard">Whiteboard</option><option value="epa">EPA</option></select>
 </nav>
 
 <div id="v-home" class="view">
@@ -161,6 +161,39 @@ body:has(#v-wb:not([hidden])) #nav{position:static}
 </div>
 </div>
 
+<div id="v-wq" class="view" hidden>
+<style>
+.wqf{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:4px 0 8px}
+.wqf div{border:1px solid var(--line);border-radius:6px;background:var(--card);padding:10px 12px}
+.wqf b{display:block;font:600 30px/1.1 Fredoka,Figtree,sans-serif;font-variant-numeric:tabular-nums}
+.wqf span{font-size:13px;color:var(--mute)}
+.wqr{display:grid;grid-template-columns:44px 78px minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:100%;text-align:left;padding:10px 6px;border:0;border-top:1px solid var(--line);background:none;cursor:pointer;color:inherit;font:inherit}
+.wqr:hover{background:var(--soft)}
+.wqr.q{background:color-mix(in srgb,var(--green) 26%,transparent)}
+.wqr.me{box-shadow:inset 4px 0 0 var(--ink);font-weight:700}
+.wqr .rk{font-weight:800;color:var(--mute);font-variant-numeric:tabular-nums}
+.wqr .n{font-weight:800;font-size:17px}
+.wqr .nm{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.wqr .nm small{display:block;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wqr .v{text-align:right;font-weight:800;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wqr .v small{display:block;font-size:12px;font-weight:600;color:var(--mute)}
+.vc{display:inline-block;font-size:12px;font-weight:700;padding:1px 6px;border-radius:3px;background:color-mix(in srgb,#2a6be0 14%,transparent);margin:3px 4px 0 0;white-space:normal}
+.vc.rd{background:color-mix(in srgb,#c9a227 22%,transparent)}
+.wqkey{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin:0 0 6px}
+.wqkey i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:5px;border:1px solid var(--line)}
+.wqkey i.q{background:color-mix(in srgb,var(--green) 40%,transparent)}
+.wqev{border:1px solid var(--line);border-radius:6px;background:var(--card);padding:10px 12px;margin:0 0 8px}
+.wqev h3{margin:0;font-size:16px}.wqev h3 a{color:inherit}
+.wqev p{margin:4px 0 0;font-size:14px}.wqev p a{font-weight:800;color:inherit;margin-right:6px}
+</style>
+<header><h1>Worlds</h1><p>2027 VEX Robotics World Championship · V5RC High School</p></header>
+<div class="wrap">
+ <p class="small muted" id="wqStatus" aria-live="polite"></p>
+ <div class="tabs" role="tablist" id="wTabs"><button role="tab" data-t="taiwan" aria-selected="true">Taiwan</button><button role="tab" data-t="qualified" aria-selected="false">Qualified</button><button role="tab" data-t="skills" aria-selected="false">World skills</button></div>
+ <div id="wBody"></div>
+</div>
+</div>
+
 <div id="v-event" class="view" hidden>
 <style>
 .eh{margin:4px 0 6px;font:600 clamp(24px,5vw,34px)/1.15 Fredoka,Figtree,sans-serif;text-wrap:balance}
@@ -212,6 +245,10 @@ body:has(#v-wb:not([hidden])) #nav{position:static}
 .awt{font-weight:800;line-height:1.3}.awt small,.aww small{display:block;font-weight:600;font-size:12px;color:var(--mute)}
 .aww{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;text-align:right;font-weight:800}.aww a{color:inherit;text-decoration:none;padding:2px 6px;border-radius:3px;background:var(--soft)}.aww a:hover{text-decoration:underline}.aww a.me{background:var(--ink);color:var(--card)}
 .awr .aww{flex-direction:column;align-items:flex-end;gap:0}.awr .aww a+a{margin-top:4px}
+.aw.wq,.awr.wq{border-color:color-mix(in srgb,#2a6be0 70%,var(--line));background:color-mix(in srgb,#2a6be0 10%,transparent)}
+.wqb{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:3px;font-size:11px;font-weight:800;letter-spacing:.02em;background:#2a6be0;color:#fff;vertical-align:1px;white-space:nowrap}
+.wqt{display:inline-block;margin-left:6px;font-size:12px;font-weight:800;color:light-dark(#1d4fb0,#8fb4ff);white-space:nowrap}
+.wqbox{border:1px solid color-mix(in srgb,#2a6be0 45%,var(--line));border-radius:6px;background:var(--card);padding:12px 14px;margin:6px 0 16px}.wqbox h3{margin:0 0 6px;font:600 18px/1.2 Fredoka,Figtree,sans-serif}.wqbox p{margin:6px 0;font-size:14px}.wqbox ol{margin:6px 0 0;padding-left:22px;font-size:14px}.wqbox li{margin:2px 0}.wqbox li.q{color:var(--mute)}
 .awin{display:block;font-size:12px;font-weight:800;color:light-dark(#8a6d12,#d9b84a);margin-top:2px}
 .jkey{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;color:var(--ink)}.jkey p{margin:0;font-size:13px;line-height:1.45;color:var(--mute)}.jkey b{color:var(--ink)}
 .mc{border:1px solid var(--line);border-radius:6px;background:var(--card);padding:12px;margin:0 0 12px}
@@ -946,7 +983,7 @@ document.addEventListener('click',e=>{const rm=e.target.closest('[data-rm]');if(
 
 /* ---------- event ---------- */
 let eTab='teams',eSort=null,eQ='';
-function renderEvent(id){clearTimeout(evTimer);
+function renderEvent(id){clearTimeout(evTimer);loadWQ().then(ch=>{if(ch&&location.hash==='#event-'+id)renderEvent(id)}).catch(()=>{});
  if(liveOK()){const key='e:'+id;loadEvent(id).then(ch=>{if(ch&&location.hash==='#event-'+id)renderEvent(id)}).catch(()=>{if(location.hash==='#event-'+id)paintLive('#eLive',key)});
   const k1=evIx[id];if(k1!=null&&ongoing(k1))evTimer=setTimeout(()=>{if(location.hash==='#event-'+id)renderEvent(id)},60e3)}
  const k=evIx[id];paintLive('#eLive','e:'+id);if(k==null){$('#eName').textContent=liveOK()?'Loading event…':'Event not in the saved snapshot';$('#eMeta').textContent='';$('#eBody').innerHTML='';return}
@@ -955,8 +992,8 @@ function renderEvent(id){clearTimeout(evTimer);
  document.querySelectorAll('#eTabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===eTab));
  const note=full?'':'<p class="small muted">'+(liveOK()?'Loading the full event…':'Partial event: only teams tied to 4253Z\'s events are in the saved snapshot.')+'</p>';
  if(eTab==='matches'){needTS(ems.flatMap(m=>m[4].concat(m[5])).map(num));const fm=ems.filter(mPass);$('#eBody').innerHTML=note+(ems.length?mfCtl()+(fm.length?fm.map(m=>matchRow(m,-9)).join(''):mNone()):'<p class="muted">Schedule not posted yet. It shows up here once the event publishes it and the data is refreshed.</p>');return}
- if(eTab==='awards'){const A=D.AW[k];$('#eBody').innerHTML=A===false?'<p class="muted">Couldn\'t load awards from VEX. Try again in a minute.</p>':!A?'<p class="muted">'+(liveOK()?'Loading awards…':'Awards need live data.')+'</p>':!A.length?'<p class="muted">No awards posted yet. They show up here once the event hands them out.</p>':
-  '<div class="awl">'+A.map(a=>'<div class="awr'+(/^(Excellence|Tournament Champions|Robot Skills Champion)/i.test(a.ti)?' gold':'')+'"><div class="awt">'+esc(a.ti)+(a.q.length?'<small>Qualifies for '+esc(a.q.join(', '))+'</small>':'')+'</div><div class="aww">'+(a.w.length?a.w.map(t=>'<a href="#team-'+esc(num(t))+'-'+id+'"'+(t===ME?' class="me"':'')+'>'+esc(num(t))+'</a>').join(''):'<span class="muted">Not awarded yet</span>')+'</div></div>').join('')+'</div>';return}
+ if(eTab==='awards'){const A=D.AW[k];$('#eBody').innerHTML=A===false?'<p class="muted">Couldn\'t load awards from VEX. Try again in a minute.</p>':!A?'<p class="muted">'+(liveOK()?'Loading awards…':'Awards need live data.')+'</p>':!A.length?wSpotsBox(k)+'<p class="muted">No awards posted yet. They show up here once the event hands them out.</p>':
+  wSpotsBox(k)+'<div class="awl">'+A.map(a=>'<div class="awr'+(/^(Excellence|Tournament Champions|Robot Skills Champion)/i.test(a.ti)?' gold':'')+(isW(a)?' wq':'')+'"><div class="awt">'+esc(a.ti)+(isW(a)?'<span class="wqb">Worlds</span>':'')+(a.q.length?'<small>Qualifies for '+esc(a.q.join(', '))+'</small>':'')+'</div><div class="aww">'+(a.w.length?a.w.map(t=>'<a href="#team-'+esc(num(t))+'-'+id+'"'+(t===ME?' class="me"':'')+'>'+esc(num(t))+'</a>').join(''):'<span class="muted">Not awarded yet</span>')+'</div></div>').join('')+'</div>';return}
  const sort=eSort||'num';
  const wonHere=t=>(D.AW[k]||[]).filter(a=>a.w.includes(t)).map(a=>a.ti);
  const rk=t=>(D.R[t]||[]).find(r=>r[0]===k);
@@ -968,14 +1005,14 @@ function renderEvent(id){clearTimeout(evTimer);
  const opts=[['num','Team number'],['rank','Event rank'],['scout','Scout rating'],['opr','Season OPR'],['skills','Best skills']].map(([v,l])=>'<option value="'+v+'"'+(v===sort?' selected':'')+'>'+l+'</option>').join('');
  $('#eBody').innerHTML='<div class="ctl"><input id="eQ" type="search" placeholder="Find a team" value="'+esc(eQ)+'" aria-label="Find a team"><label class="small muted" for="eSort">Sort</label><select id="eSort">'+opts+'</select></div>'+note+
   rows.map(x=>{const st=sort==='scout'?(x.sc?x.sc.toFixed(1)+'<small>scout rating / 7</small>':'–<small>not scouted yet</small>'):x.r&&(x.r[2]+x.r[3]+x.r[4])?'#'+x.r[1]+'<small>'+x.r[2]+'-'+x.r[3]+'-'+x.r[4]+' · OPR '+f1(O(x.t).e[k]?O(x.t).e[k][0]:null)+'</small>':f1(x.o.s&&x.o.s[0])+'<small>season OPR · '+rec(x.t)+'</small>';
-   return '<button class="tr'+(x.t===ME?' me':'')+'" data-go="team-'+esc(x.n)+'-'+id+'"><span class="n">'+esc(x.n)+'</span><span class="nm">'+esc(T(x.t)[1]||'')+'</span><span class="st"><span class="jjw">'+mini(x.n,36)+'<span>'+st+'</span></span></span><span class="org">'+esc(T(x.t)[2]||'')+(wonHere(x.t).length?'<b class="awin">'+esc(wonHere(x.t).join(' · '))+'</b>':'')+'</span></button>'}).join('');
+   return '<button class="tr'+(x.t===ME?' me':'')+'" data-go="team-'+esc(x.n)+'-'+id+'"><span class="n">'+esc(x.n)+'</span><span class="nm">'+esc(T(x.t)[1]||'')+'</span><span class="st"><span class="jjw">'+mini(x.n,36)+'<span>'+st+'</span></span></span><span class="org">'+esc(T(x.t)[2]||'')+(wqOf(x.n)?'<b class="wqt">Worlds qualified</b>':'')+(wonHere(x.t).length?'<b class="awin">'+esc(wonHere(x.t).join(' · '))+'</b>':'')+'</span></button>'}).join('');
  $('#eSort').onchange=e=>{eSort=e.target.value;renderEvent(id)};
  const q=$('#eQ');q.oninput=()=>{eQ=q.value.trim().toLowerCase();const p=q.selectionStart;renderEvent(id);const n=$('#eQ');n.focus();n.setSelectionRange(p,p)}}
 $('#eTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;eTab=b.dataset.t;route()});
 
 /* ---------- team ---------- */
 let tTab='stats',cur={t:null,e:null};
-function renderTeam(n,eid){clearTimeout(evTimer);
+function renderTeam(n,eid){clearTimeout(evTimer);loadWQ().then(ch=>{if(ch&&location.hash.startsWith('#team-'+n))renderTeam(n,eid)}).catch(()=>{});
  if(liveOK()&&tTab!=='scout'){loadTeam(n).then(ch=>{if(ch&&location.hash.startsWith('#team-'+n)&&tTab!=='scout')renderTeam(n,eid)}).catch(()=>{});}
  const t=numIx[n];cur={t,e:eid?+eid:null};paintLive('#tLive','t:'+n);
  $('#tNum').textContent=n;$('#tName').textContent=t!=null?(T(t)[1]||''):'';$('#tOrg').textContent=t!=null?[T(t)[2],T(t)[3]].filter(Boolean).join(' · '):'';paintJJ();
@@ -989,8 +1026,8 @@ function renderTeam(n,eid){clearTimeout(evTimer);
   let h='<div class="tiles"><div class="tile"><span>OPR</span><strong>'+f1(o.s&&o.s[0])+'</strong><em>'+(o.s?o.s[3]+' qual matches':'no matches yet')+'</em></div><div class="tile"><span>DPR</span><strong>'+f1(o.s&&o.s[1])+'</strong><em>lower is better</em></div><div class="tile"><span>CCWM</span><strong>'+f1(o.s&&o.s[2])+'</strong><em>OPR minus DPR</em></div>'+(()=>{needTS([n]);const r=TS[n];return '<div class="tile"><span>EPA</span><strong>'+(r?tsShow(r).toFixed(1):'–')+'</strong><em>'+(r?'#'+r.rank+' in the world · off '+r.off_epa.toFixed(1)+' def '+r.def_epa.toFixed(1)+' · '+r.matches+' matches':liveOK()?'not rated yet':'needs live data')+'</em></div>'})()+'<div class="tile"><span>Qual record</span><strong>'+rec(t)+'</strong><em>'+rs.length+' events</em></div><div class="tile"><span>'+esc(skLabel(t))+'</span><strong>'+skNow(t)+'</strong><em>'+esc(wsLine(n))+'</em></div></div>';
   h+='<div class="scroll"><table class="tb"><thead><tr><th>Event</th><th>Rank</th><th>W-L-T</th><th>WP</th><th>AP</th><th>SP</th><th>Avg</th><th>OPR</th></tr></thead><tbody>'+
    (rs.length?rs.map(r=>{const E=ev(r[0]),go=r[2]+r[3]+r[4]>0;return '<tr><td><a href="#event-'+E[0]+'">'+esc(short(E[2]))+'</a><div class="small muted">'+esc(dfmt(E[3],E[4]))+'</div></td><td>'+(go?'#'+r[1]:'–')+'</td><td>'+(go?r[2]+'-'+r[3]+'-'+r[4]:'–')+'</td><td>'+r[5]+'</td><td>'+r[6]+'</td><td>'+r[7]+'</td><td>'+(go?r[9]:'–')+'</td><td>'+f1(o.e[r[0]]?o.e[r[0]][0]:null)+'</td></tr>'}).join(''):'<tr><td colspan="8" class="muted">No ranked events yet.</td></tr>')+'</tbody></table></div>';
-  const A=D.TA[t];h+='<h3 class="eg">Awards this season</h3>'+(A===false?'<p class="muted">Couldn\'t load awards from VEX. Try again in a minute.</p>':!A?'<p class="muted">'+(liveOK()?'Loading awards…':'Awards need live data.')+'</p>':!A.length?'<p class="muted">No awards yet this season.</p>':'<div class="awl">'+A.map(a=>{const E=ev(a.k);return '<div class="awr'+(/^(Excellence|Tournament Champions|Robot Skills Champion)/i.test(a.ti)?' gold':'')+'"><div class="awt">'+esc(a.ti)+(a.q.length?'<small>Qualifies for '+esc(a.q.join(', '))+'</small>':'')+'</div><div class="aww"><a href="#event-'+E[0]+'">'+esc(short(E[2]))+'</a><small>'+esc(dfmt(E[3],E[4]))+'</small></div></div>'}).join('')+'</div>');
-  body.innerHTML=h;return}
+  const A=D.TA[t];h+='<h3 class="eg">Awards this season</h3>'+(A===false?'<p class="muted">Couldn\'t load awards from VEX. Try again in a minute.</p>':!A?'<p class="muted">'+(liveOK()?'Loading awards…':'Awards need live data.')+'</p>':!A.length?'<p class="muted">No awards yet this season.</p>':'<div class="awl">'+A.map(a=>{const E=ev(a.k);return '<div class="awr'+(/^(Excellence|Tournament Champions|Robot Skills Champion)/i.test(a.ti)?' gold':'')+(isW(a)?' wq':'')+'"><div class="awt">'+esc(a.ti)+(isW(a)?'<span class="wqb">Worlds</span>':'')+(a.q.length?'<small>Qualifies for '+esc(a.q.join(', '))+'</small>':'')+'</div><div class="aww"><a href="#event-'+E[0]+'">'+esc(short(E[2]))+'</a><small>'+esc(dfmt(E[3],E[4]))+'</small></div></div>'}).join('')+'</div>');
+  h+=wqTeamLine(num(t));body.innerHTML=h;return}
  if(tTab==='matches'){const all=mOf(t),ms=all.filter(mPass);needTS(ms.flatMap(m=>m[4].concat(m[5])).map(num));const g={};ms.forEach(m=>(g[m[0]]=g[m[0]]||[]).push(m));
   body.innerHTML=Object.keys(g).map(Number).sort((a,b)=>D.E[b][3]<D.E[a][3]?-1:1).map(k=>'<h3 class="eg"><a href="#event-'+ev(k)[0]+'">'+esc(short(ev(k)[2]))+'</a> <span class="small muted">'+esc(dfmt(ev(k)[3],ev(k)[4]))+'</span></h3>'+g[k].map(m=>matchRow(m,t)).join('')).join('');body.innerHTML=(all.length?mfCtl():'')+(body.innerHTML||(all.length?mNone():'<p class="muted">No matches yet.</p>'));return}
  renderScout()}
@@ -1030,7 +1067,8 @@ function skEvent(t){const S=D.S[t]||[];if(!S.length)return null;const ctx=cur.e!
 function skLabel(t){const x=skEvent(t);return x?'Skills · '+short(D.E[x[0]][2]):'Skills'}
 function skNow(t){const x=skEvent(t);return x?x[1]+'/'+x[2]:'–'}
 let WS=store.get('vx.ws',null),wsBusy=false;
-function wsLine(n){if(!WS||!WS.t){if(liveOK()&&!wsBusy){wsBusy=true;fetch(VXF+'?ws=1',{headers:{'x-team-code':code}}).then(r=>r.ok?r.json():null).then(j=>{wsBusy=false;if(j&&j.t){WS={at:Date.now(),t:j.t,total:j.total};store.set('vx.ws',WS);if(!$('#v-team').hidden&&tTab==='stats')route()}}).catch(()=>{wsBusy=false})}return liveOK()?'World skills loading…':'World skills needs live data'}
+const wsOld=()=>{if(!WS||!WS.t)return true;for(const k in WS.t)return WS.t[k].length<6;return false};
+function wsLine(n){if(wsOld()){if(liveOK()&&!wsBusy){wsBusy=true;fetch(VXF+'?ws=1',{headers:{'x-team-code':code}}).then(r=>r.ok?r.json():null).then(j=>{wsBusy=false;if(j&&j.t){WS={at:Date.now(),t:j.t,total:j.total};store.set('vx.ws',WS);if(!$('#v-team').hidden&&tTab==='stats')route()}}).catch(()=>{wsBusy=false})}return liveOK()?'World skills loading…':'World skills needs live data'}
  if(Date.now()-WS.at>36e5&&liveOK()&&!wsBusy){WS.at=Date.now();wsBusy=true;fetch(VXF+'?ws=1',{headers:{'x-team-code':code}}).then(r=>r.ok?r.json():null).then(j=>{wsBusy=false;if(j&&j.t){WS={at:Date.now(),t:j.t,total:j.total};store.set('vx.ws',WS)}}).catch(()=>{wsBusy=false})}
  const w=WS.t[n];return w?'World skills #'+w[0]+' of '+WS.total+' · '+w[1]+' ('+w[2]+'/'+w[3]+')':'Not ranked in world skills (HS) yet'}
 function renderScout(){const body=$('#tBody');
@@ -1134,7 +1172,7 @@ const awT=s=>String(s||'Award').replace(/\s*\([^)]*\)\s*$/,'').trim();
 function awRow(a){const k=evIx[a.event.id]??eIdx({id:a.event.id,name:a.event.name,sku:a.event.code});return{k,ti:awT(a.title),o:a.order||99,q:(a.qualifications||[]).filter(Boolean),w:(a.teamWinners||[]).map(x=>tIdx(x.team)).filter(t=>t>=0)}}
 function putEventAwards(k,list){D.AW[k]=list.map(awRow).sort((a,b)=>a.o-b.o);for(const a of D.AW[k])for(const t of a.w){const cur=(D.TA[t]||[]).filter(x=>!(x.k===k&&x.ti===a.ti));cur.push(a);D.TA[t]=cur}}
 function putTeamAwards(t,list){D.TA[t]=list.map(awRow).sort((a,b)=>(D.E[b.k][3]<D.E[a.k][3]?-1:1)||a.o-b.o)}
-function awChips(t,max){const l=D.TA[t]||[];if(!l.length)return'';const sh=l.slice(0,max);return '<div class="awc">'+sh.map(a=>'<span class="aw'+(/^(Excellence|Tournament Champions|Robot Skills Champion)/i.test(a.ti)?' gold':'')+'">'+esc(a.ti)+'<small>'+esc(short(ev(a.k)[2]))+'</small></span>').join('')+(l.length>max?'<span class="aw more">+'+(l.length-max)+' more</span>':'')+'</div>'}
+function awChips(t,max){const l=D.TA[t]||[];if(!l.length)return'';const sh=l.slice(0,max);return '<div class="awc">'+sh.map(a=>'<span class="aw'+(/^(Excellence|Tournament Champions|Robot Skills Champion)/i.test(a.ti)?' gold':'')+(isW(a)?' wq':'')+'">'+esc(a.ti)+(isW(a)?'<span class="wqb">Worlds</span>':'')+'<small>'+esc(short(ev(a.k)[2]))+'</small></span>').join('')+(l.length>max?'<span class="aw more">+'+(l.length-max)+' more</span>':'')+'</div>'}
 function loadEvent(id){const k0=evIx[id];return once('e:'+id,k0!=null&&ongoing(k0)?50e3:5*60e3,async()=>{
  const e=await api('/events/'+id),k=eIdx(e),divs=D.DIV[k]||[1];
  const[teams,sk,aw,...per]=await Promise.all([api('/events/'+id+'/teams',true),api('/events/'+id+'/skills',true),api('/events/'+id+'/awards',true).catch(()=>null),...divs.flatMap(d=>[api('/events/'+id+'/divisions/'+d+'/matches',true),api('/events/'+id+'/divisions/'+d+'/rankings',true)])]);
@@ -1195,20 +1233,91 @@ function predict(){const g=id=>$(id).value.trim().toUpperCase(),red=[g('#pr1'),g
   '<p class="tsnote">EPA: '+red.concat(blue).map(n=>esc(n)+' '+tsShow(TS[n]).toFixed(1)).join(' · ')+'</p>'}
 let pT=0;$('#tsPred').addEventListener('input',()=>{clearTimeout(pT);pT=setTimeout(predict,300)});$('#tsPred').addEventListener('submit',e=>{e.preventDefault();predict()});
 
+/* ---------- Worlds: who holds a 2027 Worlds spot, Worlds-qualifying awards, skills roll-down ---------- */
+/* Chinese Taipei V5RC High School allocation, GRSF Event Qualifying Criteria (updated Dec 1, 2026) */
+const TW_SPOTS=5;
+const isW=a=>!!a&&(a.q||[]).some(q=>/world/i.test(q));
+const isTW=c=>/taiwan|chinese taipei/i.test(c||'');
+const WLV=['Signature','National','Regional','State'];
+let WQ=store.get('vx.wq',null),wTab=store.get('vx.wtab','taiwan'),wQ='',wC='';
+const wqOf=n=>WQ&&WQ.teams&&WQ.teams[n]||null;
+function loadWQ(){if(!liveOK())return Promise.resolve(false);
+ return once('wq',15*60e3,async()=>{const r=await fetch(VXF+'?wq=1',{headers:{'x-team-code':code}});
+  if(r.status===403){lostCode();throw new Error('code')}if(!r.ok)throw new Error('VEX '+r.status);const j=await r.json();if(j&&j.teams){WQ=j;store.set('vx.wq',WQ)}})}
+function loadWS(){if(!liveOK())return Promise.resolve(false);if(!wsOld()&&Date.now()-WS.at<36e5)return Promise.resolve(false);
+ return once('ws',10*60e3,async()=>{const r=await fetch(VXF+'?ws=1',{headers:{'x-team-code':code}});if(!r.ok)throw new Error('VEX '+r.status);const j=await r.json();if(j&&j.t){WS={at:Date.now(),t:j.t,total:j.total};store.set('vx.ws',WS)}})}
+const wqEv=id=>WQ&&((WQ.events||[]).find(e=>e.id===id)||(WQ.worlds||[]).find(e=>e.id===id))||null;
+function viaChips(v){return (v||[]).map(x=>{const E=wqEv(x.e),k=evIx[x.e],nm=E?E.name:k!=null?ev(k)[2]:'';const where=x.how==='registered'||!nm?'':' · '+short(nm);
+ return '<span class="vc'+(x.how==='rolldown'?' rd':'')+'">'+esc(x.how==='registered'?'Registered at Worlds':x.t)+esc(where)+'</span>'}).join('')}
+function wqTeamLine(n){const w=wqOf(n);if(!w)return WQ?'<p class="small muted">No Worlds spot found for '+esc(n)+' yet. <a href="#worlds-taiwan">See Worlds</a></p>':'';
+ return '<h3 class="eg">Worlds</h3><div class="wqbox"><p><b>'+esc(n)+' holds a 2027 Worlds spot.</b></p><div>'+viaChips(w.via)+'</div></div>'}
+/* event-level roll-down: a double qualification passes to the top of that event's Robot Skills ranking */
+function evSkillsOrder(k){const out=[];for(const[t,l]of Object.entries(D.S))for(const x of l)if(x[0]===k&&x[3]>0)out.push({t:+t,r:x[3],s:x[1]+x[2],d:x[1],p:x[2]});return out.sort((a,b)=>a.r-b.r)}
+function wSpotsBox(k){const A=D.AW[k]||[],E=ev(k),slots=[];for(const a of A)if(isW(a))for(const t of a.w)slots.push({t,ti:a.ti});
+ const order=evSkillsOrder(k),li=(x,why)=>{const n=num(x.t),q=wqOf(n);return '<li'+(q?' class="q"':'')+'><a href="#team-'+esc(n)+'-'+E[0]+'">'+esc(n)+'</a> · skills #'+x.r+' ('+x.s+')'+(why?' · '+why:'')+(q&&!why?' · already Worlds qualified':'')+'</li>'};
+ if(slots.length){const holders=new Set(slots.map(x=>x.t)),extra=slots.length-holders.size;
+  let h='<div class="wqbox"><h3>Worlds spots at this event</h3><p>'+slots.length+' spot'+(slots.length>1?'s':'')+' from '+A.filter(isW).length+' Worlds-qualifying award'+(A.filter(isW).length>1?'s':'')+'.</p>';
+  if(extra>0){const picks=order.filter(x=>!holders.has(x.t)).slice(0,extra);
+   h+='<p><b>'+extra+' double qualification'+(extra>1?'s':'')+'.</b> The extra spot'+(extra>1?'s go':' goes')+' to the highest team on this event\'s skills ranking that didn\'t win a Worlds award here:</p>'+(picks.length?'<ol>'+picks.map(x=>li(x,'roll-down spot')).join('')+'</ol>':'<p class="muted">Skills ranking not loaded yet.</p>')}
+  else h+='<p class="muted">Every spot went to a different team, so nothing rolls down.</p>';
+  return h+'</div>'}
+ if(WLV.includes(E[7])&&E[4]>=TODAY||WLV.includes(E[7])&&!A.length){
+  return '<div class="wqbox"><h3>Worlds roll-down order</h3><p>If this event gives Worlds spots and one team wins two of them, the extra spot goes to the highest team on this event\'s skills ranking that didn\'t win a Worlds award here. Current order:</p>'+
+   (order.length?'<ol>'+order.slice(0,8).map(x=>li(x,'')).join('')+'</ol>':'<p class="muted">No skills runs posted at this event yet.</p>')+'</div>'}
+ return ''}
+function wqStatus(){const el=$('#wqStatus');if(!el)return;if(!liveOK()){el.textContent=WQ?'Saved copy from '+new Date(WQ.at).toLocaleString()+'. Live data needs the team code on the GitHub site.':'Worlds data needs live data: open the GitHub site with the team code.';return}
+ if(inflight.wq&&!WQ){el.textContent='Pulling Worlds-qualifying events from VEX… the first load can take a minute.';return}
+ if(!WQ){el.textContent='Worlds data unavailable right now. Try again in a minute.';return}
+ const a=new Date(WQ.at);el.textContent='From VEX · checked '+WQ.scanned+' of '+WQ.total+' finished Signature and championship events · updated '+a.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+(WQ.partial?' · still scanning, reload in a few minutes':'')+(WQ.failed?' · '+WQ.failed+' events failed to load':'')}
+function wqRow(o){return '<button class="wqr'+(o.q?' q':'')+(o.n===MYN?' me':'')+'" data-go="team-'+esc(o.n)+'"><span class="rk">'+esc(o.rk??'')+'</span><span class="n">'+esc(o.n)+'</span><span class="nm">'+esc(o.name||'')+'<small>'+esc(o.sub||'')+'</small>'+(o.via||'')+'</span><span class="v">'+(o.v??'')+'</span></button>'}
+const wsRows=()=>Object.entries((WS&&WS.t)||{}).map(([n,x])=>({n,rk:x[0],s:x[1],d:x[2],p:x[3],name:x[4]||'',ctry:x[5]||'',reg:x[6]||''})).sort((a,b)=>a.rk-b.rk);
+function renderWQ(tab){if(tab&&['taiwan','qualified','skills'].includes(tab)){wTab=tab;store.set('vx.wtab',wTab)}
+ document.querySelectorAll('#wTabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===wTab));
+ const again=ch=>{if(ch&&location.hash.startsWith('#worlds'))renderWQ()};
+ loadWQ().then(again).catch(()=>{wqStatus()});loadWS().then(again).catch(()=>{});wqStatus();
+ const body=$('#wBody'),T2=WQ?Object.entries(WQ.teams):[];
+ if(wTab==='taiwan'){const tw=T2.filter(([,x])=>isTW(x.country)),me=wqOf(MYN);
+  let h='<div class="wqf"><div><b>'+TW_SPOTS+'</b><span>Taiwan HS Worlds spots (GRSF allocation)</span></div><div><b>'+(WQ?tw.length:'–')+'</b><span>Taiwan HS teams holding a spot</span></div><div><b>'+(WQ?(me?'Yes':'No'):'–')+'</b><span>'+esc(MYN)+' qualified</span></div></div>';
+  h+='<h2 class="sec">Taiwan teams with a Worlds spot</h2>'+(!WQ?'<p class="muted">'+(liveOK()?'Loading…':'Needs live data.')+'</p>':tw.length?tw.sort((a,b)=>a[0].localeCompare(b[0],undefined,{numeric:true})).map(([n,x])=>wqRow({n,q:1,name:x.name,sub:x.org,via:'<div>'+viaChips(x.via)+'</div>'})).join(''):'<p class="muted">No Taiwan high school team holds a 2027 Worlds spot yet.</p>');
+  h+='<h2 class="sec">Where Taiwan\'s spots come from</h2><p class="small muted">Upcoming Taiwan events at Signature or championship level. Signature Events anywhere also give Worlds spots straight to their winners.</p><div id="wUp"><p class="muted">Loading events…</p></div>';
+  const ws=wsRows().filter(x=>isTW(x.ctry));
+  h+='<h2 class="sec">Skills roll-down line</h2><p class="small muted">If a team wins two Worlds-qualifying awards at an event, the extra spot goes to the highest team on <b>that event\'s</b> skills ranking that didn\'t win a Worlds award there, even if it qualified somewhere else. Before an event runs, this is the order by best season skills score. On the day, open the event\'s Awards tab for the real order.</p>'+
+   '<div class="wqkey"><span><i class="q"></i>Holds a Worlds spot</span><span>TW # = place among Taiwan HS teams</span></div>'+
+   (!WS||!WS.t?'<p class="muted">'+(liveOK()?'Loading world skills…':'Needs live data.')+'</p>':wsOld()?'<p class="muted">Loading team names and countries…</p>':ws.length?ws.map((x,i)=>wqRow({n:x.n,q:!!wqOf(x.n),rk:i+1,name:x.name,sub:'World #'+x.rk+(x.reg&&!isTW(x.reg)?' · '+x.reg:''),v:x.s+'<small>auto '+x.p+' · driver '+x.d+'</small>'})).join(''):'<p class="muted">No Taiwan HS skills scores yet.</p>');
+  body.innerHTML=h;
+  seasonEvents().then(list=>{const up=list.filter(E=>isTW(E[6])&&WLV.includes(E[7])&&E[4]>=TODAY&&!/middle school|\(MS\)/i.test(E[2])).sort((a,b)=>a[3]<b[3]?-1:1);const el=$('#wUp');if(el)el.innerHTML=up.length?up.map(evLine).join(''):'<p class="muted">None on the calendar right now.</p>'}).catch(()=>{const el=$('#wUp');if(el)el.innerHTML='<p class="muted">'+(liveOK()?'Couldn\'t load the season calendar.':'Needs live data.')+'</p>'});
+  return}
+ if(wTab==='qualified'){const ctl='<div class="ctl"><input id="wQ" type="search" placeholder="Find a team" value="'+esc(wQ)+'" aria-label="Find a team"><select id="wC" aria-label="Country"><option value="">All countries</option><option value="tw"'+(wC==='tw'?' selected':'')+'>Taiwan</option></select></div>';
+  const rows=T2.filter(([n,x])=>(!wC||isTW(x.country))&&(!wQ||(n+' '+x.name+' '+x.org+' '+x.country).toLowerCase().includes(wQ))).sort((a,b)=>a[0].localeCompare(b[0],undefined,{numeric:true}));
+  let h=ctl+(!WQ?'<p class="muted">'+(liveOK()?'Loading…':'Needs live data.')+'</p>':'<p class="small muted">'+T2.length+' HS teams hold a 2027 Worlds spot so far'+((WQ.worlds||[])[0]?', '+WQ.worlds[0].teams+' registered at Worlds':'')+'. Blue = award spot, gold = skills roll-down.</p>'+rows.map(([n,x])=>wqRow({n,q:1,name:x.name,sub:[x.org,x.country].filter(Boolean).join(' · '),via:'<div>'+viaChips(x.via)+'</div>'})).join(''));
+  if(WQ&&(WQ.events||[]).length&&!wQ)h+='<h2 class="sec">Events that gave Worlds spots</h2>'+WQ.events.filter(e=>!wC||isTW(e.country)||e.awards.some(a=>a.w.some(n=>wqOf(n)&&isTW(wqOf(n).country)))).map(e=>'<div class="wqev"><h3><a href="#event-'+e.id+'">'+esc(short(e.name))+'</a> <span class="small muted">'+esc(dfmt(e.start,e.end))+' · '+esc(e.country)+' · '+esc(e.level)+'</span></h3>'+
+   e.awards.map(a=>'<p>'+esc(a.t)+': '+a.w.map(n=>'<a href="#team-'+esc(n)+'">'+esc(n)+'</a>').join('')+'</p>').join('')+(e.rolled.length?'<p>Skills roll-down: '+e.rolled.map(n=>'<a href="#team-'+esc(n)+'">'+esc(n)+'</a>').join('')+'</p>':'')+'</div>').join('');
+  body.innerHTML=h;
+  const q=$('#wQ');q.oninput=()=>{wQ=q.value.trim().toLowerCase();const p=q.selectionStart;renderWQ();const n=$('#wQ');n.focus();n.setSelectionRange(p,p)};$('#wC').onchange=e=>{wC=e.target.value;renderWQ()};return}
+ /* world skills */
+ const all=wsRows(),ctry=[...new Set(all.map(x=>x.ctry).filter(Boolean))].sort();
+ const rows=all.filter(x=>(!wC||(wC==='tw'?isTW(x.ctry):x.ctry===wC))&&(!wQ||(x.n+' '+x.name+' '+x.ctry+' '+x.reg).toLowerCase().includes(wQ)));
+ let h='<div class="ctl"><input id="wQ" type="search" placeholder="Find a team" value="'+esc(wQ)+'" aria-label="Find a team"><select id="wC" aria-label="Country"><option value="">All countries</option><option value="tw"'+(wC==='tw'?' selected':'')+'>Taiwan</option>'+ctry.filter(c=>!isTW(c)).map(c=>'<option'+(c===wC?' selected':'')+'>'+esc(c)+'</option>').join('')+'</select></div>'+
+  '<div class="wqkey"><span><i class="q"></i>Holds a Worlds spot</span></div>';
+ h+=!WS||!WS.t||wsOld()?'<p class="muted">'+(liveOK()?'Loading world skills…':'Needs live data.')+'</p>':rows.length?'<p class="small muted">High school World Skills standings, '+(WS.total||all.length).toLocaleString()+' teams'+(rows.length>400?', showing the top 400 of '+rows.length.toLocaleString()+' that match':'')+'. For V5 High School, the World Skills Standings don\'t hand out Worlds spots on their own; spots come from event awards and event roll-down.</p>'+rows.slice(0,400).map(x=>wqRow({n:x.n,q:!!wqOf(x.n),rk:x.rk,name:x.name,sub:[x.reg,x.ctry].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(' · '),v:x.s+'<small>auto '+x.p+' · driver '+x.d+'</small>'})).join(''):'<p class="muted">No teams match.</p>';
+ body.innerHTML=h;
+ const q=$('#wQ');q.oninput=()=>{wQ=q.value.trim().toLowerCase();const p=q.selectionStart;renderWQ();const n=$('#wQ');n.focus();n.setSelectionRange(p,p)};$('#wC').onchange=e=>{wC=e.target.value;renderWQ()}}
+$('#wTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;wC='';location.hash='worlds-'+b.dataset.t});
+
 /* ---------- routing ---------- */
-const views={home:'#v-home',event:'#v-event',team:'#v-team',whiteboard:'#v-wb',epa:'#v-ts'};
+const views={home:'#v-home',event:'#v-event',team:'#v-team',whiteboard:'#v-wb',epa:'#v-ts',worlds:'#v-wq'};
 let lastView='';
 function route(){if(location.hash==='#trueskill')history.replaceState(null,'','#epa');const h=(location.hash||'#home').slice(1);const[v,a,b]=h.split('-');let view=views[v]?v:'home';if(view==='whiteboard'&&store.get('sc.squad','')==='guest')view='home';
  for(const[k,s]of Object.entries(views))$(s).hidden=k!==view;
- $('#navSel').value=view==='whiteboard'||view==='epa'?view:'home';
+ $('#navSel').value=['whiteboard','epa','worlds'].includes(view)?view:'home';
  if(view!==lastView||view==='event'||view==='team'){if(h!==route.prev)window.scrollTo(0,0)}route.prev=h;lastView=view;
  if(!D&&view!=='whiteboard')return;
- if(view==='home')renderHome();else if(view==='event')renderEvent(+a);else if(view==='team')renderTeam(a,b);else if(view==='epa'){renderTSView();if($('#pr1').value)predict()}}
+ if(view==='home')renderHome();else if(view==='event')renderEvent(+a);else if(view==='team')renderTeam(a,b);else if(view==='epa'){renderTSView();if($('#pr1').value)predict()}else if(view==='worlds')renderWQ(a)}
 window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#event'))eQ='';route()});
 $('#navSel').addEventListener('change',e=>{location.hash=e.target.value});
 
 /* stale-page guard: GitHub Pages and phone browsers cache the page for a while; reload once when a newer build is live */
-const APPV='2026-12-08.6';
+const APPV='2026-12-16.1';
 if(location.protocol.startsWith('http')&&!window.claude){fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{if(t&&!t.includes(APPV)){let n=0;try{n=+sessionStorage.getItem('vx.rl')||0}catch(e){}if(n<1){try{sessionStorage.setItem('vx.rl',n+1)}catch(e){}location.reload()}}}).catch(()=>{})}
 fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;Object.assign(D,{TID:{},DIV:{},ETL:{},TE:{},MISS:{},AW:{},TA:{}});D.T.forEach((x,i)=>{if(!(x[0]in numIx))numIx[x[0]]=i});D.E.forEach((E,k)=>evIx[E[0]]=k);ME=numIx[MYN];$('#hTeam').textContent=MYQ==='guest'?'Scouting':MYN;$('#hSeason').textContent=MYQ==='guest'?'Raid Zero\'s season':MYN+"'s season";route()})
  .catch(()=>{$('#hCards').innerHTML='<p class="muted">Couldn\'t load the event data file. Reload the page.</p>'});
