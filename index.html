@@ -300,6 +300,19 @@ table.tb{width:100%;border-collapse:collapse;font-size:15px}
 .bub button:first-child{border-radius:4px 2px 2px 4px}.bub button:last-child{border-radius:2px 4px 4px 2px}
 .bub button:hover{background:light-dark(#c9cdc5,#4a5249)}.bub button:active{transform:none}
 .cat .lvl{font-weight:800;min-width:34px}
+.cyc{padding:14px 0 6px;border-top:1px solid var(--line)}
+.cyc .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.cyc h4{margin:0}
+.cyc .lvl{min-width:56px;font-size:18px;font-variant-numeric:tabular-nums}
+.cyx{min-height:36px;padding:4px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font-weight:700;cursor:pointer}
+.cyt{position:relative;height:64px;margin:4px 0 0;touch-action:pan-y;cursor:pointer;outline:none;user-select:none;-webkit-user-select:none}
+.cyt[aria-disabled=true]{cursor:default;opacity:.7}
+.cyl{position:absolute;left:16px;right:16px;top:22px;height:6px;border-radius:3px;background:var(--line)}
+.cyf{position:absolute;left:16px;top:22px;height:6px;border-radius:3px;background:var(--ink)}
+.cyk{position:absolute;top:38px;transform:translateX(-50%);font-size:12px;font-weight:700;color:var(--mute)}
+.cyk::before{content:'';position:absolute;left:50%;top:-12px;width:2px;height:6px;background:var(--line);transform:translateX(-50%)}
+.cyd{position:absolute;top:11px;width:28px;height:28px;margin-left:-14px;border-radius:50%;background:var(--ink);border:3px solid var(--card);box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.cyt.empty .cyd{background:var(--card);border-color:var(--mute);border-style:dashed}.cyt.empty .cyf{display:none}
+.cyt:focus-visible .cyd{outline:3px solid #2a6be0;outline-offset:2px}
 .cat textarea{width:100%;margin-top:10px;min-height:52px;padding:8px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--card);font:16px/1.4 Figtree,sans-serif;resize:vertical}
 .ovr{font-weight:800;font-size:18px}
 @media(max-width:600px){.gal{grid-template-columns:repeat(3,minmax(0,1fr))}.bub{max-width:none}.cat h4{width:auto;flex:1 0 100%}}
@@ -1146,9 +1159,28 @@ function renderScout(){const body=$('#tBody');
  let h='<div class="sc"><div><p class="ovr">Overall '+(avg?avg.toFixed(1)+' / 7':'–')+'</p><div class="jjbig">'+jojo(r)+'</div><p class="small muted">'+'One sheet for this robot, shared across every event. <span id="sNote">'+esc(sNote)+'</span></p>'+
   '<div class="gal">'+ph.map(p=>'<div class="ph has" style="background-image:url(&quot;'+esc(p.src)+'&quot;)"><button class="view" data-view="'+esc(p.src)+'" aria-label="View photo"></button>'+(readOnly?'':'<button class="pdel" data-pid="'+esc(p.id)+'" aria-label="Delete photo">×</button>')+'</div>').join('')+
   (readOnly||ph.length>=12?'':'<label class="ph add">+ Add photo<input type="file" accept="image/*" multiple id="sImg" hidden></label>')+'</div></div>';
+ h+=cycHtml(s.cy);
  for(const[k,l]of CATS){const v=r[k]||0;h+='<div class="cat"><div class="row"><h4>'+l+'</h4><div class="bub">'+bubbles(k,v)+'</div><span class="lvl">'+(v?v+'/7':'')+'</span></div><textarea data-n="'+k+'" placeholder="'+l+' notes"'+(readOnly?' readonly':'')+'>'+esc(nt[k]||'')+'</textarea></div>'}
  body.innerHTML=h;paintJJ();
  const f=$('#sImg');if(f)f.onchange=e=>{const fs=[...e.target.files].slice(0,12-ph.length);fs.forEach(file=>saveImg(id,file));e.target.value=''}}
+/* cycle speed: seconds per scoring cycle, 3.0 to 10.0 in 0.1 steps, set by dragging a dot along a line */
+const CY0=3,CY1=10,cyPos=v=>'calc(16px + (100% - 32px) * '+((v-CY0)/(CY1-CY0))+')';
+function cycHtml(cy){const has=typeof cy==='number'&&cy>=CY0&&cy<=CY1,v=has?cy:6.5;let tk='';for(let x=CY0;x<=CY1;x++)tk+='<span class="cyk" style="left:'+cyPos(x)+'">'+x+'s</span>';
+ return '<div class="cyc"><div class="row"><h4>Cycle speed</h4><span class="lvl" id="cyV">'+(has?cy.toFixed(1)+' s':'–')+'</span>'+(has&&!readOnly?'<button type="button" class="cyx">Clear</button>':'')+'</div>'+
+  '<div class="cyt'+(has?'':' empty')+'" role="slider" tabindex="'+(readOnly?-1:0)+'" aria-label="Cycle speed, seconds per cycle" aria-valuemin="'+CY0+'" aria-valuemax="'+CY1+'"'+(has?' aria-valuenow="'+cy+'"':'')+' aria-valuetext="'+(has?cy.toFixed(1)+' seconds':'Not set')+'"'+(readOnly?' aria-disabled="true"':'')+'><div class="cyl"></div><div class="cyf" style="width:calc((100% - 32px) * '+((v-CY0)/(CY1-CY0))+')"></div>'+tk+'<div class="cyd" style="left:'+cyPos(v)+'"></div></div>'+
+  '<p class="small muted" style="margin:2px 0 0">Seconds per cycle. Drag the dot or tap the line; arrow keys move 0.1 s.</p></div>'}
+let cyDrag=null,cyKeyT=0;
+const cyRound=v=>Math.round(Math.min(CY1,Math.max(CY0,v))*10)/10;
+function cyPaint(t,v){t.classList.remove('empty');t.querySelector('.cyd').style.left=cyPos(v);t.querySelector('.cyf').style.width='calc((100% - 32px) * '+((v-CY0)/(CY1-CY0))+')';
+ t.setAttribute('aria-valuenow',v);t.setAttribute('aria-valuetext',v.toFixed(1)+' seconds');const l=$('#cyV');if(l)l.textContent=v.toFixed(1)+' s'}
+function cyAt(t,x){const b=t.getBoundingClientRect(),f=(x-b.left-16)/Math.max(1,b.width-32);return cyRound(CY0+f*(CY1-CY0))}
+function cySave(v){writeS(sid(),{cy:v});renderScout()}
+$('#tBody').addEventListener('pointerdown',e=>{const t=e.target.closest('.cyt');if(!t||readOnly)return;e.preventDefault();t.focus({preventScroll:true});try{t.setPointerCapture(e.pointerId)}catch{}cyDrag={t,v:cyAt(t,e.clientX)};cyPaint(t,cyDrag.v)});
+$('#tBody').addEventListener('pointermove',e=>{if(!cyDrag)return;const v=cyAt(cyDrag.t,e.clientX);if(v!==cyDrag.v){cyDrag.v=v;cyPaint(cyDrag.t,v)}});
+for(const ev of['pointerup','pointercancel'])$('#tBody').addEventListener(ev,()=>{if(!cyDrag)return;const v=cyDrag.v;cyDrag=null;cySave(v)});
+$('#tBody').addEventListener('keydown',e=>{const t=e.target.closest('.cyt');if(!t||readOnly)return;const cur=+t.getAttribute('aria-valuenow')||6.5,d={ArrowLeft:-.1,ArrowDown:-.1,ArrowRight:.1,ArrowUp:.1,PageDown:-1,PageUp:1}[e.key];
+ let v=d!=null?cyRound(cur+d):e.key==='Home'?CY0:e.key==='End'?CY1:null;if(v==null)return;e.preventDefault();cyPaint(t,v);clearTimeout(cyKeyT);cyKeyT=setTimeout(()=>{writeS(sid(),{cy:v});const x=$('#tBody .cyc .row');if(x&&!x.querySelector('.cyx')){const b=document.createElement('button');b.type='button';b.className='cyx';b.textContent='Clear';x.appendChild(b)}},600)});
+$('#tBody').addEventListener('click',e=>{if(!e.target.closest('.cyx')||readOnly)return;writeS(sid(),{cy:null});renderScout()});
 function saveImg(id,file){const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const sc=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
  const addLocal=v=>{const cur=getS(id),l=(cur.imgs||[]).slice();if(cur.img&&!l.includes(cur.img))l.unshift(cur.img);l.push(v);writeS(id,{imgs:l,img:null});renderScout()};
  if(mode==='sb'){const d=c.toDataURL('image/jpeg',.8),tmp={id:'tmp'+Math.random(),src:d};(photos[id]=photos[id]||[]).push(tmp);renderScout();sNote='Uploading photo…';paintNote();
@@ -1167,7 +1199,7 @@ const timers={};
 $('#tBody').addEventListener('input',e=>{const ta=e.target.closest('textarea[data-n]');if(!ta||readOnly)return;const id=sid(),k=ta.dataset.n;clearTimeout(timers[id+k]);timers[id+k]=setTimeout(()=>writeS(id,{n:{[k]:ta.value}}),800)});
 const scoutOpen=()=>!$('#v-team').hidden&&tTab==='scout';
 function refresh(){if(!$('#v-event').hidden&&!(document.activeElement&&document.activeElement.id==='eQ')&&(eTab==='matches'||eSort==='scout'))route();else if(!$('#v-team').hidden&&tTab==='matches')route();
- if(scoutOpen()&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('textarea,input')))renderScout();else paintNote()}
+ if(scoutOpen()&&!cyDrag&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('textarea,input,.cyt')))renderScout();else paintNote()}
 function lostCode(){code='';store.set('sc.code','');clearInterval(poll);if(mode!=='claude'){mode='needcode';stage('code')}if(scoutOpen())renderScout();window.dispatchEvent(new Event('vx-code'))}
 window.VXSB={code:()=>code,squad:()=>squad,zpw:()=>zpw,lostSquad:()=>lostSquad(),rpc,lost:()=>lostCode(),join:c=>rpc('scout_check',{code:c}).then(ok=>{if(ok===true){code=c;store.set('sc.code',c);if(mode!=='claude')startSb();window.dispatchEvent(new Event('vx-code'))}return ok===true})};
 const SQS=['4253Z','4253S','guest'];const GUEST=store.get('sc.squad','')==='guest';
@@ -1386,7 +1418,7 @@ window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#event'))
 $('#navSel').addEventListener('change',e=>{location.hash=e.target.value});
 
 /* stale-page guard: GitHub Pages and phone browsers cache the page for a while; reload once when a newer build is live */
-const APPV='2026-12-18.1';
+const APPV='2026-12-23.1';
 if(location.protocol.startsWith('http')&&!window.claude){fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{if(t&&!t.includes(APPV)){let n=0;try{n=+sessionStorage.getItem('vx.rl')||0}catch(e){}if(n<1){try{sessionStorage.setItem('vx.rl',n+1)}catch(e){}location.reload()}}}).catch(()=>{})}
 fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;Object.assign(D,{TID:{},DIV:{},ETL:{},TE:{},MISS:{},AW:{},TA:{}});D.T.forEach((x,i)=>{if(!(x[0]in numIx))numIx[x[0]]=i});D.E.forEach((E,k)=>evIx[E[0]]=k);ME=numIx[MYN];$('#hTeam').textContent=MYQ==='guest'?'Scouting':MYN;$('#hSeason').textContent=MYQ==='guest'?'Raid Zero\'s season':MYN+"'s season";route()})
  .catch(()=>{$('#hCards').innerHTML='<p class="muted">Couldn\'t load the event data file. Reload the page.</p>'});
