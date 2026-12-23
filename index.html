@@ -313,7 +313,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:15px}
 .cyd{position:absolute;top:11px;width:28px;height:28px;margin-left:-14px;border-radius:50%;background:var(--ink);border:3px solid var(--card);box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .cyt.empty .cyd{background:var(--card);border-color:var(--mute);border-style:dashed}.cyt.empty .cyf{display:none}
 .cyt:focus-visible .cyd{outline:3px solid #2a6be0;outline-offset:2px}
-.cat textarea{width:100%;margin-top:10px;min-height:52px;padding:8px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--card);font:16px/1.4 Figtree,sans-serif;resize:vertical}
+.cat textarea,.cyc textarea{width:100%;margin-top:10px;min-height:52px;padding:8px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--card);font:16px/1.4 Figtree,sans-serif;resize:vertical}
 .ovr{font-weight:800;font-size:18px}
 @media(max-width:600px){.gal{grid-template-columns:repeat(3,minmax(0,1fr))}.bub{max-width:none}.cat h4{width:auto;flex:1 0 100%}}
 </style>
@@ -959,10 +959,22 @@ function rec(t){let w=0,l=0,x=0;for(const r of D.R[t]||[]){w+=r[2];l+=r[3];x+=r[
 function evTeams(k){if(D.ETL&&D.ETL[k])return D.ETL[k];if(D.ET[k])return D.ET[k];const s=new Set();for(const m of D.M)if(m[0]===k)[...m[4],...m[5]].forEach(t=>t>=0&&s.add(t));return[...s]}
 function upcoming(t){const ks=new Set([...Object.keys(D.ET).map(Number).filter(k=>D.ET[k].includes(t)),...((D.TE&&D.TE[t])||[])]);return[...ks].filter(k=>D.E[k]&&D.E[k][4]>=TODAY).sort((a,b)=>D.E[a][3]<D.E[b][3]?-1:1)}
 function outcome(m,t){const red=m[4].includes(t);const my=red?m[6]:m[7],op=red?m[7]:m[6];return!played(m)?'':my>op?'W':my<op?'L':'T'}
-function scoutAvg(n){try{const r=(getS(n).r)||{},v=CATS.map(([c])=>r[c]).filter(Boolean);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0}catch(e){return 0}}
+/* Cycling is not rated by hand: it is the robot's cycle speed scored against every scouted robot at the event in view
+   (fastest = 7, the event average = 4, slowest = 1). Outside an event it is scored against every scouted robot. */
+function evCtxK(){if(!$('#v-event').hidden){const p=location.hash.split('-'),k=evIx[+p[1]];return k==null?null:k}return cur.e!=null&&evIx[cur.e]!=null?evIx[cur.e]:null}
+const cyOf=n=>{try{const c=getS(n).cy;return typeof c==='number'?c:null}catch(e){return null}};
+function cyNums(k){if(k==null)return Object.keys(scout);const s=new Set(evTeams(k).map(num)),id=ev(k)[0];for(const[n,x]of Object.entries(scout))if(x&&x.ev===id)s.add(n);return s.size?[...s]:Object.keys(scout)}
+function cyVals(ns){const out=[];for(const n of ns){const c=cyOf(n);if(c!=null)out.push(c)}return out}
+/* robots at the event with a cycle speed; with fewer than 2 there is nothing to compare, so use every scouted robot */
+function cyInfo(k){if(k!=null){const v=cyVals(cyNums(k));if(v.length>=2)return{v,at:k}}return{v:cyVals(Object.keys(scout)),at:null}}
+function cyPool(k){return cyInfo(k).v}
+function cyScore(n,k){const c=cyOf(n);if(c==null)return 0;const V=cyPool(k);if(!V.includes(c))V.push(c);const m=V.reduce((a,b)=>a+b,0)/V.length,lo=Math.min(...V),hi=Math.max(...V);
+ const v=c<=m?(m-lo>1e-9?4+3*(m-c)/(m-lo):4):(hi-m>1e-9?4-3*(c-m)/(hi-m):4);return Math.round(Math.min(7,Math.max(1,v))*10)/10}
+function effR(n){let r={};try{r=Object.assign({},getS(n).r||{})}catch(e){}delete r.cycling;const v=cyScore(n,evCtxK());if(v)r.cycling=v;return r}
+function scoutAvg(n){try{const r=effR(n),v=CATS.map(([c])=>r[c]).filter(Boolean);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0}catch(e){return 0}}
 function rtag(n){const a=scoutAvg(n);return '<small class="rt'+(a?'':' none')+'" title="Scout rating out of 7">'+(a?a.toFixed(1):'–')+'</small>'}
 const GRS=['','FF','F','D','C','B','A','S'],GR=v=>v?GRS[Math.max(1,Math.min(7,Math.round(v)))]:'–';
-function catR(n){try{return getS(n).r||{}}catch(e){return{}}}
+function catR(n){return effR(n)}
 function hexP(vs,R){return vs.map((v,i)=>{const a=i*Math.PI/3;return(Math.sin(a)*R*v).toFixed(1)+','+(-Math.cos(a)*R*v).toFixed(1)}).join(' ')}
 function jjLabel(r){return 'Scout chart: '+CATS.map(([c,l])=>l+' '+GR(r[c])).join(', ')}
 const AB=['SC','CY','TG','DR','DF','AU'];
@@ -1154,32 +1166,33 @@ function wsLine(n){if(wsOld()){if(liveOK()&&!wsBusy){wsBusy=true;fetch(VXF+'?ws=
 function renderScout(){const body=$('#tBody');
  if(mode==='needcode'){body.innerHTML='<form id="cForm" class="card" style="max-width:420px"><h2>Team code</h2><p class="small muted">Scouting is shared with your team. Enter the code once on this device.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="cIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Team code" aria-label="Team code" style="flex:1 1 180px;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);font-size:16px"><button class="btn">Join</button></div><p class="small" id="cMsg" role="alert" style="color:#b3261e;min-height:1.4em;margin:8px 0 0"></p></form>';
   $('#cForm').onsubmit=e=>{e.preventDefault();const c=$('#cIn').value.trim();if(!c)return;$('#cMsg').textContent='Checking…';rpc('scout_check',{code:c}).then(ok=>{if(ok===true){code=c;store.set('sc.code',c);startSb();window.dispatchEvent(new Event('vx-code'))}else $('#cMsg').textContent='That code isn\'t right. Ask your team captain for it.'}).catch(()=>{$('#cMsg').textContent='Couldn\'t reach the scouting server. Check your connection.'})};return}
- const id=sid(),s=getS(id),r=s.r||{},nt=s.n||{};
+ const id=sid(),s=getS(id),r=effR(id),nt=s.n||{};
  const vals=CATS.map(([k])=>r[k]).filter(Boolean),avg=vals.length?(vals.reduce((a,b)=>a+b,0)/vals.length):0,ph=photoList(id,s);
  let h='<div class="sc"><div><p class="ovr">Overall '+(avg?avg.toFixed(1)+' / 7':'–')+'</p><div class="jjbig">'+jojo(r)+'</div><p class="small muted">'+'One sheet for this robot, shared across every event. <span id="sNote">'+esc(sNote)+'</span></p>'+
   '<div class="gal">'+ph.map(p=>'<div class="ph has" style="background-image:url(&quot;'+esc(p.src)+'&quot;)"><button class="view" data-view="'+esc(p.src)+'" aria-label="View photo"></button>'+(readOnly?'':'<button class="pdel" data-pid="'+esc(p.id)+'" aria-label="Delete photo">×</button>')+'</div>').join('')+
   (readOnly||ph.length>=12?'':'<label class="ph add">+ Add photo<input type="file" accept="image/*" multiple id="sImg" hidden></label>')+'</div></div>';
- h+=cycHtml(s.cy);
- for(const[k,l]of CATS){const v=r[k]||0;h+='<div class="cat"><div class="row"><h4>'+l+'</h4><div class="bub">'+bubbles(k,v)+'</div><span class="lvl">'+(v?v+'/7':'')+'</span></div><textarea data-n="'+k+'" placeholder="'+l+' notes"'+(readOnly?' readonly':'')+'>'+esc(nt[k]||'')+'</textarea></div>'}
+ for(const[k,l]of CATS){const v=r[k]||0;if(k==='cycling'){h+=cycHtml(s.cy,v,nt[k]);continue}h+='<div class="cat"><div class="row"><h4>'+l+'</h4><div class="bub">'+bubbles(k,v)+'</div><span class="lvl">'+(v?v+'/7':'')+'</span></div><textarea data-n="'+k+'" placeholder="'+l+' notes"'+(readOnly?' readonly':'')+'>'+esc(nt[k]||'')+'</textarea></div>'}
  body.innerHTML=h;paintJJ();
  const f=$('#sImg');if(f)f.onchange=e=>{const fs=[...e.target.files].slice(0,12-ph.length);fs.forEach(file=>saveImg(id,file));e.target.value=''}}
 /* cycle speed: seconds per scoring cycle, 3.0 to 10.0 in 0.1 steps, set by dragging a dot along a line */
 const CY0=3,CY1=10,cyPos=v=>'calc(16px + (100% - 32px) * '+((v-CY0)/(CY1-CY0))+')';
-function cycHtml(cy){const has=typeof cy==='number'&&cy>=CY0&&cy<=CY1,v=has?cy:6.5;let tk='';for(let x=CY0;x<=CY1;x++)tk+='<span class="cyk" style="left:'+cyPos(x)+'">'+x+'s</span>';
- return '<div class="cyc"><div class="row"><h4>Cycle speed</h4><span class="lvl" id="cyV">'+(has?cy.toFixed(1)+' s':'–')+'</span>'+(has&&!readOnly?'<button type="button" class="cyx">Clear</button>':'')+'</div>'+
+function cycHtml(cy,score,note){const has=typeof cy==='number'&&cy>=CY0&&cy<=CY1,v=has?cy:6.5;let tk='';for(let x=CY0;x<=CY1;x++)tk+='<span class="cyk" style="left:'+cyPos(x)+'">'+x+'s</span>';
+ const I=cyInfo(evCtxK()),k=I.at,pool=I.v.length,where=k!=null?esc(short(ev(k)[2])):'all scouted robots';
+ return '<div class="cyc"><div class="row"><h4>Cycling</h4><span class="lvl" id="cyV">'+(has?cy.toFixed(1)+' s':'–')+'</span><span class="lvl" id="cyS">'+(score?score.toFixed(1)+'/7':'')+'</span>'+(has&&!readOnly?'<button type="button" class="cyx">Clear</button>':'')+'</div>'+
   '<div class="cyt'+(has?'':' empty')+'" role="slider" tabindex="'+(readOnly?-1:0)+'" aria-label="Cycle speed, seconds per cycle" aria-valuemin="'+CY0+'" aria-valuemax="'+CY1+'"'+(has?' aria-valuenow="'+cy+'"':'')+' aria-valuetext="'+(has?cy.toFixed(1)+' seconds':'Not set')+'"'+(readOnly?' aria-disabled="true"':'')+'><div class="cyl"></div><div class="cyf" style="width:calc((100% - 32px) * '+((v-CY0)/(CY1-CY0))+')"></div>'+tk+'<div class="cyd" style="left:'+cyPos(v)+'"></div></div>'+
-  '<p class="small muted" style="margin:2px 0 0">Seconds per cycle. Drag the dot or tap the line; arrow keys move 0.1 s.</p></div>'}
+  '<p class="small muted" style="margin:2px 0 6px">Seconds per cycle. Drag the dot or tap the line. Score is relative to '+(k!=null?pool+' scouted robots at '+where:'all '+pool+' scouted robot'+(pool===1?'':'s'))+': fastest 7, average 4, slowest 1.</p>'+
+  '<textarea data-n="cycling" placeholder="Cycling notes"'+(readOnly?' readonly':'')+'>'+esc(note||'')+'</textarea></div>'}
 let cyDrag=null,cyKeyT=0;
 const cyRound=v=>Math.round(Math.min(CY1,Math.max(CY0,v))*10)/10;
 function cyPaint(t,v){t.classList.remove('empty');t.querySelector('.cyd').style.left=cyPos(v);t.querySelector('.cyf').style.width='calc((100% - 32px) * '+((v-CY0)/(CY1-CY0))+')';
- t.setAttribute('aria-valuenow',v);t.setAttribute('aria-valuetext',v.toFixed(1)+' seconds');const l=$('#cyV');if(l)l.textContent=v.toFixed(1)+' s'}
+ t.setAttribute('aria-valuenow',v);t.setAttribute('aria-valuetext',v.toFixed(1)+' seconds');const l=$('#cyV');if(l)l.textContent=v.toFixed(1)+' s';const q=$('#cyS');if(q)q.textContent=''}
 function cyAt(t,x){const b=t.getBoundingClientRect(),f=(x-b.left-16)/Math.max(1,b.width-32);return cyRound(CY0+f*(CY1-CY0))}
 function cySave(v){writeS(sid(),{cy:v});renderScout()}
 $('#tBody').addEventListener('pointerdown',e=>{const t=e.target.closest('.cyt');if(!t||readOnly)return;e.preventDefault();t.focus({preventScroll:true});try{t.setPointerCapture(e.pointerId)}catch{}cyDrag={t,v:cyAt(t,e.clientX)};cyPaint(t,cyDrag.v)});
 $('#tBody').addEventListener('pointermove',e=>{if(!cyDrag)return;const v=cyAt(cyDrag.t,e.clientX);if(v!==cyDrag.v){cyDrag.v=v;cyPaint(cyDrag.t,v)}});
 for(const ev of['pointerup','pointercancel'])$('#tBody').addEventListener(ev,()=>{if(!cyDrag)return;const v=cyDrag.v;cyDrag=null;cySave(v)});
 $('#tBody').addEventListener('keydown',e=>{const t=e.target.closest('.cyt');if(!t||readOnly)return;const cur=+t.getAttribute('aria-valuenow')||6.5,d={ArrowLeft:-.1,ArrowDown:-.1,ArrowRight:.1,ArrowUp:.1,PageDown:-1,PageUp:1}[e.key];
- let v=d!=null?cyRound(cur+d):e.key==='Home'?CY0:e.key==='End'?CY1:null;if(v==null)return;e.preventDefault();cyPaint(t,v);clearTimeout(cyKeyT);cyKeyT=setTimeout(()=>{writeS(sid(),{cy:v});const x=$('#tBody .cyc .row');if(x&&!x.querySelector('.cyx')){const b=document.createElement('button');b.type='button';b.className='cyx';b.textContent='Clear';x.appendChild(b)}},600)});
+ let v=d!=null?cyRound(cur+d):e.key==='Home'?CY0:e.key==='End'?CY1:null;if(v==null)return;e.preventDefault();cyPaint(t,v);clearTimeout(cyKeyT);cyKeyT=setTimeout(()=>{writeS(sid(),{cy:v});renderScout();const n=$('#tBody .cyt');if(n)n.focus({preventScroll:true})},600)});
 $('#tBody').addEventListener('click',e=>{if(!e.target.closest('.cyx')||readOnly)return;writeS(sid(),{cy:null});renderScout()});
 function saveImg(id,file){const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const sc=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
  const addLocal=v=>{const cur=getS(id),l=(cur.imgs||[]).slice();if(cur.img&&!l.includes(cur.img))l.unshift(cur.img);l.push(v);writeS(id,{imgs:l,img:null});renderScout()};
@@ -1418,7 +1431,7 @@ window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#event'))
 $('#navSel').addEventListener('change',e=>{location.hash=e.target.value});
 
 /* stale-page guard: GitHub Pages and phone browsers cache the page for a while; reload once when a newer build is live */
-const APPV='2026-12-23.1';
+const APPV='2026-12-23.3';
 if(location.protocol.startsWith('http')&&!window.claude){fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{if(t&&!t.includes(APPV)){let n=0;try{n=+sessionStorage.getItem('vx.rl')||0}catch(e){}if(n<1){try{sessionStorage.setItem('vx.rl',n+1)}catch(e){}location.reload()}}}).catch(()=>{})}
 fetch('data.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{D=d;Object.assign(D,{TID:{},DIV:{},ETL:{},TE:{},MISS:{},AW:{},TA:{}});D.T.forEach((x,i)=>{if(!(x[0]in numIx))numIx[x[0]]=i});D.E.forEach((E,k)=>evIx[E[0]]=k);ME=numIx[MYN];$('#hTeam').textContent=MYQ==='guest'?'Scouting':MYN;$('#hSeason').textContent=MYQ==='guest'?'Raid Zero\'s season':MYN+"'s season";route()})
  .catch(()=>{$('#hCards').innerHTML='<p class="muted">Couldn\'t load the event data file. Reload the page.</p>'});
